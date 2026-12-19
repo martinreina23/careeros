@@ -8,9 +8,10 @@
 
    Sections:
    1 Helpers · 2 Data · 2b Saved data (browser or account)
-   3 Proof rules · 4 Measurement · 5 Menu · 6 Forms and dialogs
-   7 Check a job · 8 My proof · 9 My checks · 10 Universities form
-   11 Account · 12 Start
+   2c Applications · 3 Proof rules · 4 Measurement · 5 Menu
+   6 Forms and dialogs · 7 Check a job · 8 My proof
+   9 Applications page · 9b Today · 9c Interview sheet
+   10 Universities form · 11 Account · 12 Start
    ========================================================= */
 (function () {
   'use strict';
@@ -63,6 +64,73 @@
     return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
   }
 
+  // "Built a tracker" -> "built a tracker", but "SQL course" stays.
+  const lowerFirst = t => (/^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+  const endDot = t => (/[.!?]$/.test(t.trim()) ? t.trim() : t.trim() + '.');
+
+  // Dates are days without a time ("2026-12-24"), in the user's own time zone.
+  const isDay = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+  function toDay(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function fromDay(iso) {
+    const p = iso.split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+  function daysUntil(iso) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.round((fromDay(iso) - today) / 86400000);
+  }
+  function whenText(iso) {
+    const n = daysUntil(iso);
+    if (n === 0) return 'today';
+    if (n === 1) return 'tomorrow';
+    if (n === -1) return 'yesterday';
+    return n > 0 ? 'in ' + n + ' days' : (-n) + ' days ago';
+  }
+  const dayText = iso => fromDay(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+
+  // An icon from the sprite at the top of the page (decorative: hidden from screen readers).
+  function icon(id, cls) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', cls);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#' + id);
+    svg.append(use);
+    return svg;
+  }
+
+  // Makes a file in the browser and saves it: no server is needed.
+  function download(name, type, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: type }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // A one-day event in iCalendar format (RFC 5545): Google Calendar,
+  // Outlook and Apple Calendar open it. Text is escaped and long lines
+  // are folded, as the standard asks.
+  function calendarEvent(iso, title, details) {
+    const esc = t => String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+    const fold = line => line.match(/.{1,60}/g).join('\r\n ');
+    const next = fromDay(iso);
+    next.setDate(next.getDate() + 1);
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CareerOS//Student project//EN', 'BEGIN:VEVENT',
+      'UID:' + uid() + '@careeros', 'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + iso.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + toDay(next).replace(/-/g, ''),
+      fold('SUMMARY:' + esc(title)), fold('DESCRIPTION:' + esc(details)), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n') + '\r\n';
+  }
+
 
   /* 2. DATA -------------------------------------------------
      The demo reads offers with a list of keywords, not with AI.
@@ -92,6 +160,35 @@
     { id: 'leadership', label: 'Leadership', re: [/\bleadership\b/i, /\blead(?:ing)? (?:a )?teams?\b/i, /\bliderazgo\b/i] }
   ];
   const SKILL = Object.fromEntries(SKILLS.map(s => [s.id, s]));
+
+  // Missing skills that take minutes, not evenings: they come first.
+  const QUICK = { english: 'About 10 minutes', spanish: 'About 10 minutes', teamwork: 'About 15 minutes', leadership: 'About 15 minutes' };
+
+  // The question an interviewer is likely to ask for each skill
+  // (behaviour-based questions, as careers services teach them).
+  const QUESTIONS = {
+    excel: 'Tell me about a time you used Excel to organise or analyse information.',
+    teamwork: 'Tell me about a time you worked in a team. What was your part?',
+    communication: 'Tell me about a time you explained or presented something to a group.',
+    reporting: 'Tell me about a report you made. Who used it, and what did it change?',
+    english: 'Tell me about a project you did in English.',
+    spanish: 'Tell me about a project you did in Spanish.',
+    analytics: 'How have you measured the results of a website or a campaign?',
+    data: 'Tell me about a time you used data to answer a question.',
+    social: 'Tell me about content you made for social media. How did it perform?',
+    writing: 'Tell me about something you wrote. Who was it for, and did it work?',
+    design: 'Tell me about something you designed. What was the goal?',
+    sql: 'Tell me about a question you answered with SQL.',
+    python: 'Tell me about something you built or automated with Python.',
+    crm: 'How have you kept track of customers or contacts?',
+    seo: 'How would you get more people to find a website?',
+    pm: 'Tell me about a project you organised. How did you keep it on time?',
+    research: 'Tell me about a time you researched a market or competitors.',
+    customer: 'Tell me about a difficult customer and what you did.',
+    sales: 'Tell me about a time you convinced someone to say yes.',
+    leadership: 'Tell me about a time you led a group.',
+    abtest: 'Tell me about a time you tested two options to see which worked better.'
+  };
   const label = id => (SKILL[id] ? SKILL[id].label : id);
 
   // One concrete task per skill: what to do when it is missing.
@@ -242,6 +339,118 @@
   }
 
 
+  /* 2c. APPLICATIONS ---------------------------------------
+     Each saved check is one application. Its details live in
+     check.meta: company, status, deadline, link, notes, the answers
+     the student practised and the day planned for the next step. */
+  const STAGES = [
+    { id: 'preparing', label: 'Preparing' },
+    { id: 'applied', label: 'Applied' },
+    { id: 'interview', label: 'Interview' },
+    { id: 'offer', label: 'Offer' },
+    { id: 'closed', label: 'Closed' }
+  ];
+  const stageLabel = id => (STAGES.find(x => x.id === id) || STAGES[0]).label;
+
+  // The company is usually the second line of an offer: "Nomad Coffee, Barcelona".
+  function companyOf(text) {
+    const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
+    const second = lines[1] || '';
+    if (!second || second.length > 80 || /^(about|what|who|responsibilities|requirements|the role)\b/i.test(second)) return '';
+    return second.split(/\s[–-]\s|[,.·|]/)[0].trim().slice(0, 80);
+  }
+
+  function metaOf(c) {
+    const m = (c && c.meta) || {};
+    return {
+      company: typeof m.company === 'string' ? m.company : companyOf(c && c.text),
+      status: STAGES.some(x => x.id === m.status) ? m.status : 'preparing',
+      deadline: isDay(m.deadline) ? m.deadline : '',
+      url: typeof m.url === 'string' ? m.url : '',
+      notes: typeof m.notes === 'string' ? m.notes : '',
+      practiced: Array.isArray(m.practiced) ? m.practiced.filter(x => SKILL[x]) : [],
+      planned: isDay(m.planned) ? m.planned : ''
+    };
+  }
+  const isActive = c => ['offer', 'closed'].indexOf(metaOf(c).status) < 0;
+  const appName = c => (metaOf(c).company ? c.title + ' · ' + metaOf(c).company : c.title);
+
+  // Saves new details of one application (status, deadline…).
+  async function saveMeta(check, changes) {
+    const updated = Object.assign({}, check, { meta: Object.assign(metaOf(check), changes) });
+    await data.saveCheck(updated);
+    return updated;
+  }
+
+  // Active applications first, the closest deadline first, then the newest.
+  function sortApps(list) {
+    return list.slice().sort((a, b) => {
+      const ma = metaOf(a), mb = metaOf(b);
+      const act = Number(isActive(b)) - Number(isActive(a));
+      if (act) return act;
+      if (ma.deadline && mb.deadline && ma.deadline !== mb.deadline) return ma.deadline < mb.deadline ? -1 : 1;
+      if (ma.deadline !== mb.deadline) return ma.deadline ? -1 : 1;
+      return String(b.savedAt || '').localeCompare(String(a.savedAt || ''));
+    });
+  }
+
+  // One small line for a deadline: "Deadline in 3 days" (red when close).
+  function deadlineEl(iso) {
+    const span = document.createElement('span');
+    if (!iso) return span;
+    const n = daysUntil(iso);
+    span.textContent = (n < 0 ? 'Deadline passed ' : 'Deadline ') + whenText(iso) + ' (' + dayText(iso) + ')';
+    if (n >= 0 && n <= 3) span.className = 'due-soon';
+    return span;
+  }
+
+  // The proof of one application as a bar of three colours. Decorative:
+  // the words next to it ("3 of 6 proven…") say the same.
+  function proofBar(c) {
+    const bar = document.createElement('span');
+    bar.className = 'proofbar';
+    bar.setAttribute('aria-hidden', 'true');
+    [['proven', c.proven], ['partly', c.partly], ['missing', c.missing]].forEach(([k, n]) => {
+      if (!n) return;
+      const part = document.createElement('span');
+      part.className = 'pb-' + k;
+      part.style.flexGrow = n;
+      bar.append(part);
+    });
+    return bar;
+  }
+
+  function stageEl(id) {
+    const span = document.createElement('span');
+    span.className = 'stage';
+    span.dataset.stage = id;
+    span.textContent = stageLabel(id);
+    return span;
+  }
+
+  // The step for one application depends on where it is:
+  // preparing -> the proof step; interview -> practise the answers.
+  function stepFor(check) {
+    const m = metaOf(check);
+    const rows = buildRows(check.reqs || [], db.projects);
+    const n = rows.length ? nextStep(rows) : null;
+    if (m.status === 'interview') {
+      const total = rows.length;
+      const done = m.practiced.filter(sk => rows.some(r => r.skill === sk)).length;
+      if (done < total) {
+        return { type: 'practise', title: 'Practise your interview answers (' + done + ' of ' + total + ' done).', time: 'About 20 minutes', href: 'interview.html?id=' + encodeURIComponent(check.id), action: 'Open the interview sheet' };
+      }
+      return { type: 'ready', title: 'You are ready: read your sheet once more before the interview.', time: '', href: 'interview.html?id=' + encodeURIComponent(check.id), action: 'Open the interview sheet' };
+    }
+    if (!n) return { type: 'empty', title: 'Add the requirements of this offer.', time: '', href: 'check.html?id=' + encodeURIComponent(check.id), action: 'Open the check' };
+    if (n.type === 'ready' && m.status === 'preparing') {
+      return { type: 'apply', title: 'Send your application: every required skill is proven.', time: '', href: m.url && isUrl(m.url) ? m.url : 'checks.html', action: m.url && isUrl(m.url) ? 'Open the offer' : 'Mark it as applied' };
+    }
+    if (n.type === 'ready') return { type: 'ready', title: 'Prepare your interview with your proof.', time: 'About 20 minutes', href: 'interview.html?id=' + encodeURIComponent(check.id), action: 'Open the interview sheet' };
+    return { type: n.type, title: n.title, time: n.time, href: 'check.html?id=' + encodeURIComponent(check.id), action: n.type === 'result' ? 'Add the result' : 'Open the check' };
+  }
+
+
   /* 3. PROOF RULES ------------------------------------------
      The whole product logic in a few rules you can explain:
      - Proven  = a linked project that has a result.
@@ -357,14 +566,15 @@
         action: 'Add the result now'
       };
     }
-    const missing = required.find(r => r.status === 'missing');
+    const missingRows = required.filter(r => r.status === 'missing');
+    const missing = missingRows.find(r => QUICK[r.skill]) || missingRows[0];
     if (missing) {
       return {
         type: 'task',
         skill: missing.skill,
         title: TASKS[missing.skill] || 'Find one project that shows ' + label(missing.skill) + '.',
-        why: label(missing.skill) + ' is missing. This gives you a first proof you can show.',
-        time: 'One or two evenings',
+        why: label(missing.skill) + ' is missing. Already did something that shows it? Add it with the button. If not, this task gives you a first proof.',
+        time: QUICK[missing.skill] || 'One or two evenings',
         action: 'Add a project for it'
       };
     }
@@ -514,6 +724,13 @@
     $('#p-link').value = p ? p.link : '';
     const chosen = p ? p.skills : (o.skill ? [o.skill] : []);
     $$('input[name="skills"]', dialog).forEach(i => { i.checked = chosen.indexOf(i.value) >= 0; });
+    // The skills this offer asks for come first: less to read (Hick's law).
+    const box = $('#p-skills');
+    const first = o.first || [];
+    const optionEls = $$('.check-option', box);
+    const rank = el => { const i = first.indexOf($('input', el).value); return i < 0 ? 100 + SKILLS.findIndex(x => x.id === $('input', el).value) : i; };
+    optionEls.sort((a, b) => rank(a) - rank(b)).forEach(el => box.append(el));
+    $('legend', box).textContent = first.length ? 'What does this project prove? (The skills this offer asks for come first.)' : 'What does this project prove?';
     setError($('#p-name'), $('#p-name-error'), false);
     setError($('#p-link'), $('#p-link-error'), false);
     setError(null, $('#p-skills-error'), false);
@@ -546,6 +763,14 @@
     const addSelect = $('#add-req');
     const saveStatus = $('#save-status');
     let current = { id: null, title: '', text: '', reqs: [] };
+
+    // A new project is linked to every requirement it proves that had no proof yet.
+    function linkEverywhere(project) {
+      current.reqs.forEach(r => {
+        if (!r.projectId && project.skills.indexOf(r.skill) >= 0) r.projectId = project.id;
+      });
+    }
+    const offerSkills = () => current.reqs.map(r => r.skill);
 
     function setStep(n) {
       [1, 2, 3].forEach(i => {
@@ -583,7 +808,14 @@
             select.value = row.project ? row.project.id : '';
             openProjectDialog({
               skill: row.skill,
-              onSave: saved => { current.reqs[i].projectId = saved.id; refresh(); }
+              first: offerSkills(),
+              onSave: saved => {
+                current.reqs[i].projectId = saved.id;
+                linkEverywhere(saved);
+                refresh();
+                const again = $('#req-' + row.skill);
+                if (again) again.focus();
+              }
             });
             return;
           }
@@ -613,6 +845,12 @@
 
       $('#no-projects').hidden = projects.length > 0;
       $('#no-reqs').hidden = current.reqs.length > 0;
+      const unlinked = rows.filter(r => !r.optional && !r.project).length;
+      const note = $('#unlinked-note');
+      note.hidden = !unlinked || !projects.length;
+      note.textContent = unlinked === 1
+        ? '1 requirement has no project yet. If you already did something that shows it, link or add it first: otherwise it counts as missing.'
+        : unlinked + ' requirements have no project yet. If you already did something that shows them, link or add it first: otherwise they count as missing.';
       return rows;
     }
 
@@ -627,6 +865,9 @@
       }
       nextBox.hidden = false;
       $('#summary').textContent = summaryText(c);
+      const oldBar = $('#step-result .proofbar');
+      if (oldBar) oldBar.remove();
+      $('#summary').after(proofBar(c));
       const n = nextStep(rows);
       $('#next-title').textContent = n.title;
       $('#next-why').textContent = n.why;
@@ -643,14 +884,22 @@
         } else if (n.type === 'task') {
           openProjectDialog({
             skill: n.skill,
+            first: offerSkills(),
             onSave: saved => {
               const req = current.reqs.find(r => r.skill === n.skill);
               if (req) req.projectId = saved.id;
+              linkEverywhere(saved);
               refresh();
             }
           });
         }
       };
+      // Plan the step for a day: an if-then plan makes people act
+      // (Gollwitzer and Sheeran, 2006). Only a day, no time: less to decide.
+      const planDay = $('#plan-day');
+      planDay.min = toDay(new Date());
+      if (!planDay.value) planDay.value = metaOf(current).planned || toDay(new Date(Date.now() + 86400000));
+      $('#plan-box').hidden = n.type === 'ready';
       return { rows: rows, count: c, next: n };
     }
 
@@ -677,7 +926,9 @@
       stepResult.hidden = false;
       const r = renderResult();
       setStep(3);
-      $('#result-heading').focus();
+      const heading = $('#result-heading');
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'start' });
       if (r) {
         // Activation event: the user got value (a next step).
         track('next_step_shown', { proven: r.count.proven, partly: r.count.partly, missing: r.count.missing, type: r.next.type });
@@ -753,14 +1004,40 @@
 
     $('#to-result').addEventListener('click', showResult);
 
+    $('#add-first-project').addEventListener('click', () => openProjectDialog({
+      first: offerSkills(),
+      onSave: saved => {
+        linkEverywhere(saved);
+        refresh();
+        $('#proof-heading').focus();
+      }
+    }));
+
+    $('#plan-add').addEventListener('click', async () => {
+      const day = $('#plan-day').value;
+      const status = $('#plan-status');
+      if (!isDay(day)) { status.textContent = 'Choose a day first.'; return; }
+      const step = $('#next-title').textContent;
+      download('careeros-next-step.ics', 'text/calendar', calendarEvent(day, 'CareerOS: ' + step, appName(current) + '. ' + $('#next-why').textContent));
+      current.meta = Object.assign(metaOf(current), { planned: day });
+      if (current.id && db.checks.some(c => c.id === current.id)) {
+        try { await data.saveCheck(recordOf()); } catch (e) { /* the file is downloaded anyway */ }
+      }
+      status.textContent = 'Planned for ' + dayText(day) + '. Open the downloaded file to add it to your calendar.';
+      track('step_planned', { days_ahead: daysUntil(day) });
+    });
+
     $('#edit-offer').addEventListener('click', () => {
       foldOffer(false);
       setStep(1);
       offer.focus();
     });
 
+    // The details of the application: what the user set, or guessed from the offer.
+    const recordOf = () => ({ id: current.id || uid(), title: current.title, text: current.text, reqs: current.reqs, meta: metaOf(current), savedAt: new Date().toISOString() });
+
     async function saveCurrent() {
-      const record = { id: current.id || uid(), title: current.title, text: current.text, reqs: current.reqs, savedAt: new Date().toISOString() };
+      const record = recordOf();
       saveStatus.replaceChildren();
       try {
         await data.saveCheck(record);
@@ -769,10 +1046,14 @@
         return;
       }
       current.id = record.id;
+      current.meta = record.meta;
       const link = document.createElement('a');
       link.href = 'checks.html';
-      link.textContent = 'My checks';
-      saveStatus.append(signedIn() ? 'Saved in your account. You can find it in ' : 'Saved in this browser. You can find it in ', link, '.');
+      link.textContent = 'Applications';
+      const iv = document.createElement('a');
+      iv.href = 'interview.html?id=' + encodeURIComponent(record.id);
+      iv.textContent = 'prepare the interview';
+      saveStatus.append(signedIn() ? 'Saved in your account. Track it in ' : 'Saved in this browser. Track it in ', link, ', or ', iv, '.');
       track('check_saved', { requirements: current.reqs.length, account: signedIn() });
     }
 
@@ -789,7 +1070,7 @@
       saveCurrent();
     });
     $$('[data-keep-check]', prompt).forEach(a => a.addEventListener('click', () => {
-      const record = { id: current.id || uid(), title: current.title, text: current.text, reqs: current.reqs, savedAt: new Date().toISOString() };
+      const record = recordOf();
       current.id = record.id;
       store.set(KEYS.pending, record);
     }));
@@ -800,7 +1081,7 @@
   }
 
 
-  // My proof and My checks say where the data is, and offer an account
+  // My proof, Applications and Today say where the data is, and offer an account
   // when it is only in this browser.
   function showWhereSaved(hasData) {
     const note = $('#local-note');
@@ -808,8 +1089,8 @@
     const where = $('#where-saved');
     if (where) {
       where.textContent = signedIn()
-        ? 'Your projects and checks are saved in your account, on servers in the EU. Only you can see them.'
-        : 'Your projects and checks are saved only in this browser. Nobody else can see them.';
+        ? 'Your projects and applications are saved in your account, on servers in the EU. Only you can see them.'
+        : 'Your projects and applications are saved only in this browser. Nobody else can see them.';
     }
   }
 
@@ -852,6 +1133,10 @@
           tags.append(tag);
         });
 
+        const used = db.checks.filter(c => (c.reqs || []).some(r => r.projectId === p.id)).length;
+        const usedEl = $('.project-used', li);
+        usedEl.textContent = used ? 'Used in ' + (used === 1 ? '1 application' : used + ' applications') : 'Not used in an application yet';
+
         const linkBox = $('.project-link', li);
         if (p.link && isUrl(p.link)) {
           const a = $('a', linkBox);
@@ -884,7 +1169,59 @@
 
         list.append(li);
       });
+      renderMap();
     }
+
+    // The proof map: what you can prove, what is half done, and what your
+    // active applications ask for that no project shows yet.
+    function renderMap() {
+      const projects = db.projects;
+      const asked = {};
+      db.checks.filter(isActive).forEach(c => (c.reqs || []).forEach(r => { if (!r.optional) asked[r.skill] = (asked[r.skill] || 0) + 1; }));
+      const groups = { proven: [], partly: [], missing: [] };
+      SKILLS.forEach(sk => {
+        const ps = projects.filter(p => p.skills.indexOf(sk.id) >= 0);
+        const strong = ps.filter(p => p.result);
+        if (strong.length) groups.proven.push({ id: sk.id, text: 'by ' + strong.map(p => p.name).join(', ') });
+        else if (ps.length) groups.partly.push({ id: sk.id, text: 'add a result to ' + ps[0].name });
+        else if (asked[sk.id]) groups.missing.push({ id: sk.id, text: 'asked in ' + (asked[sk.id] === 1 ? '1 application' : asked[sk.id] + ' applications'), n: asked[sk.id] });
+      });
+      groups.missing.sort((a, b) => b.n - a.n);
+      const box = $('#proof-map');
+      box.hidden = !projects.length && !Object.keys(asked).length;
+      [['proven', '#map-proven', 'Nothing yet: add a result to a project.'], ['partly', '#map-partly', 'Nothing here.'], ['missing', '#map-missing', 'Nothing: every skill your applications ask for has a project.']].forEach(([kind, sel, none]) => {
+        const ul = $(sel);
+        ul.replaceChildren();
+        if (!groups[kind].length) {
+          const li = document.createElement('li');
+          li.className = 'map-empty';
+          li.textContent = none;
+          ul.append(li);
+          return;
+        }
+        groups[kind].forEach(g => {
+          const li = document.createElement('li');
+          const st = document.createElement('span');
+          st.className = 'status';
+          st.dataset.status = kind;
+          const word = document.createElement('span');
+          word.textContent = label(g.id);
+          st.append(icon('i-' + kind, 'status-icon'), word);
+          const meta = document.createElement('span');
+          meta.className = 'row-meta';
+          meta.textContent = g.text;
+          li.append(st, meta);
+          ul.append(li);
+        });
+      });
+    }
+
+    $('#export-data').addEventListener('click', () => {
+      const payload = { app: 'CareerOS', exportedAt: new Date().toISOString(), projects: db.projects, applications: db.checks };
+      download('careeros-my-data.json', 'application/json', JSON.stringify(payload, null, 2));
+      dataStatus.textContent = 'Your data was downloaded as a JSON file.';
+      track('data_exported', { projects: db.projects.length, applications: db.checks.length });
+    });
 
     $('#add-project').addEventListener('click', () => openProjectDialog({ onSave: render }));
     $('#load-examples').addEventListener('click', async () => {
@@ -899,7 +1236,7 @@
     });
     $('#delete-all').addEventListener('click', () => {
       const where = signedIn() ? 'from your account' : 'from this browser';
-      confirmDelete('Delete all your projects and checks ' + where + '? This cannot be undone.', async () => {
+      confirmDelete('Delete all your projects and applications ' + where + '? This cannot be undone.', async () => {
         try {
           await data.deleteAll();
         } catch (e) {
@@ -908,7 +1245,7 @@
         }
         track('data_deleted');
         render();
-        dataStatus.textContent = 'All your projects and checks were deleted ' + where + '.';
+        dataStatus.textContent = 'All your projects and applications were deleted ' + where + '.';
       });
     });
 
@@ -916,60 +1253,432 @@
   }
 
 
-  /* 9. MY CHECKS -------------------------------------------- */
+  /* 9. APPLICATIONS -------------------------------------------
+     Every saved check is an application with a status, a deadline,
+     a link and notes. A change is saved at once (feedback in a
+     status line), and the next step updates with the proof. */
   function initChecks() {
     const list = $('#check-list');
     const empty = $('#checks-empty');
     const tpl = $('#tpl-check');
+    const statusLine = $('#checks-status');
+    const filters = $('#app-filters');
+    let filter = 'all';
 
-    function render() {
-      const checks = db.checks;
-      const projects = db.projects;
-      list.replaceChildren();
-      empty.hidden = checks.length > 0;
-      showWhereSaved(checks.length > 0);
+    function say(text) { statusLine.textContent = text; }
 
-      checks.forEach(c => {
-        const rows = buildRows(c.reqs, projects);
-        const count = countStatus(rows);
-        const li = tpl.content.firstElementChild.cloneNode(true);
-        $('.check-title', li).textContent = c.title;
-        $('.check-date', li).textContent = 'Saved on ' + new Date(c.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-        $('.check-summary', li).textContent = count.total ? summaryText(count) : 'No requirements yet';
-
-        const next = $('.check-next', li);
-        if (count.total) {
-          const mark = document.createElement('mark');
-          mark.textContent = nextStep(rows).title;
-          next.append('Next step: ', mark);
-        } else {
-          next.hidden = true;
-        }
-
-        const open = $('.check-open', li);
-        open.href = 'check.html?id=' + encodeURIComponent(c.id);
-        open.textContent = 'Open';
-        open.append(hiddenText(c.title));
-
-        const del = $('.check-delete', li);
-        del.textContent = 'Delete';
-        del.append(hiddenText(c.title));
-        del.addEventListener('click', () => confirmDelete('Delete the check “' + c.title + '”? Your projects stay.', async () => {
-          try {
-            await data.deleteCheck(c.id);
-          } catch (e) {
-            $('#checks-status').textContent = 'We could not delete it. ' + e.message;
-            return;
-          }
-          track('check_deleted');
-          render();
-        }));
-
-        list.append(li);
+    function renderFilters() {
+      const counts = { all: db.checks.length };
+      STAGES.forEach(st => { counts[st.id] = db.checks.filter(c => metaOf(c).status === st.id).length; });
+      filters.replaceChildren();
+      filters.hidden = db.checks.length < 2;
+      [{ id: 'all', label: 'All' }].concat(STAGES).forEach(st => {
+        if (st.id !== 'all' && !counts[st.id]) return;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'filter';
+        b.setAttribute('aria-pressed', String(filter === st.id));
+        b.textContent = st.label + ' (' + counts[st.id] + ')';
+        b.addEventListener('click', () => { filter = st.id; render(); });
+        filters.append(b);
       });
     }
 
+    function render() {
+      list.replaceChildren();
+      empty.hidden = db.checks.length > 0;
+      showWhereSaved(db.checks.length > 0);
+      renderFilters();
+      const shown = sortApps(db.checks).filter(c => filter === 'all' || metaOf(c).status === filter);
+      shown.forEach((c, i) => list.append(item(c, i)));
+    }
+
+    function item(c, i) {
+      const m = metaOf(c);
+      const rows = buildRows(c.reqs || [], db.projects);
+      const count = countStatus(rows);
+      const li = tpl.content.firstElementChild.cloneNode(true);
+      $('.check-title', li).textContent = c.title;
+      $('.app-company', li).textContent = m.company || 'Company not set';
+      $('.app-stage', li).replaceWith(stageEl(m.status));
+      $('.check-summary', li).textContent = count.total ? summaryText(count) : 'No requirements yet';
+      if (count.total) $('.check-summary', li).after(proofBar(count));
+      li.dataset.stage = m.status;
+      const step = stepFor(c);
+      const next = $('.check-next', li);
+      const mark = document.createElement('mark');
+      mark.textContent = step.title;
+      next.append('Next step: ', mark);
+      const date = $('.check-date', li);
+      date.textContent = 'Checked on ' + new Date(c.savedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + (m.deadline ? ' · ' : '');
+      if (m.deadline) date.append(deadlineEl(m.deadline));
+
+      // Fields: each one gets its own id so its label works.
+      const ids = n => 'app-' + i + '-' + n;
+      [['status', '.app-status', '.app-status-label'], ['deadline', '.app-deadline', '.app-deadline-label'], ['company', '.app-company-input', '.app-company-label'], ['url', '.app-url', '.app-url-label'], ['notes', '.app-notes', '.app-notes-label']].forEach(([n, f, l]) => {
+        $(f, li).id = ids(n);
+        $(l, li).htmlFor = ids(n);
+      });
+      $('.app-url-error', li).id = ids('url-error');
+
+      const status = $('.app-status', li);
+      STAGES.forEach(st => status.append(new Option(st.label, st.id)));
+      status.value = m.status;
+      status.addEventListener('change', async () => {
+        try {
+          await saveMeta(c, { status: status.value });
+        } catch (e) { say('We could not save it. ' + e.message); return; }
+        track('application_status', { status: status.value });
+        render();
+        say(appName(c) + ' is now ' + stageLabel(status.value) + '.');
+        const again = $('#' + ids('status'));
+        if (again) again.focus();
+      });
+
+      const deadline = $('.app-deadline', li);
+      deadline.value = m.deadline;
+      deadline.addEventListener('change', async () => {
+        if (deadline.value && !isDay(deadline.value)) return;
+        try {
+          await saveMeta(c, { deadline: deadline.value });
+        } catch (e) { say('We could not save it. ' + e.message); return; }
+        track('application_deadline', { set: Boolean(deadline.value) });
+        render();
+        say(deadline.value ? 'Deadline saved: ' + dayText(deadline.value) + '.' : 'Deadline removed.');
+        const again = $('#' + ids('deadline'));
+        if (again) again.focus();
+      });
+
+      const company = $('.app-company-input', li);
+      const url = $('.app-url', li);
+      const notes = $('.app-notes', li);
+      company.value = m.company;
+      url.value = m.url;
+      notes.value = m.notes;
+      $('.app-save', li).append(hiddenText('for ' + c.title));
+      $('.app-save', li).addEventListener('click', async () => {
+        const u = url.value.trim();
+        if (!setError(url, $('.app-url-error', li), u !== '' && !isUrl(u))) { url.focus(); return; }
+        try {
+          await saveMeta(c, { company: company.value.trim().slice(0, 80), url: u, notes: notes.value.trim().slice(0, 2000) });
+        } catch (e) { say('We could not save it. ' + e.message); return; }
+        render();
+        say('Details saved for ' + c.title + '.');
+      });
+
+      const open = $('.check-open', li);
+      open.href = 'check.html?id=' + encodeURIComponent(c.id);
+      open.textContent = 'Open the check';
+      open.append(hiddenText(c.title));
+
+      const iv = $('.app-interview', li);
+      iv.href = 'interview.html?id=' + encodeURIComponent(c.id);
+      iv.textContent = 'Interview sheet';
+      iv.append(hiddenText(c.title));
+
+      const cal = $('.app-calendar', li);
+      cal.hidden = !m.deadline;
+      cal.textContent = 'Add the deadline to my calendar';
+      cal.append(hiddenText(c.title));
+      cal.addEventListener('click', () => {
+        download('careeros-deadline.ics', 'text/calendar', calendarEvent(m.deadline, 'Deadline: ' + appName(c), 'Next step: ' + step.title));
+        say('Calendar file downloaded. Open it to add the deadline.');
+        track('deadline_to_calendar');
+      });
+
+      const offerLink = $('.app-offer-link', li);
+      offerLink.hidden = !(m.url && isUrl(m.url));
+      if (!offerLink.hidden) {
+        offerLink.href = m.url;
+        offerLink.textContent = 'See the offer';
+        offerLink.append(hiddenText(c.title + ' (opens in a new tab)'));
+      }
+
+      const del = $('.check-delete', li);
+      del.textContent = 'Delete';
+      del.append(hiddenText(c.title));
+      del.addEventListener('click', () => confirmDelete('Delete the application “' + c.title + '”? Your projects stay.', async () => {
+        try {
+          await data.deleteCheck(c.id);
+        } catch (e) { say('We could not delete it. ' + e.message); return; }
+        track('check_deleted');
+        render();
+        say('Application deleted.');
+      }));
+      return li;
+    }
+
     render();
+  }
+
+
+  /* 9b. TODAY ----------------------------------------------------
+     The home of the app: what to do this week. One step per active
+     application, the deadlines, and the skill missing most often.
+     A short "Get started" list while the account is new
+     (activation, CRO Part 3 unit 11). */
+  function initToday() {
+    const u = cloud.user();
+    $('#today-title').textContent = u && u.firstName ? 'Hi, ' + u.firstName : 'Your week';
+    $('#today-date').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    showWhereSaved(db.projects.length + db.checks.length > 0);
+
+    const apps = sortApps(db.checks);
+    const active = apps.filter(isActive);
+
+    // Get started: real progress only (no fake ticks).
+    const setup = [
+      { text: 'Check your first job offer', done: db.checks.length > 0, href: 'check.html' },
+      { text: 'Add two projects you are proud of', done: db.projects.length >= 2, href: 'proof.html' },
+      { text: 'Give one project a result: a number or an outcome', done: db.projects.some(p => p.result), href: 'proof.html' },
+      { text: 'Practise one answer on an interview sheet', done: db.checks.some(c => metaOf(c).practiced.length > 0), href: db.checks.length ? 'interview.html?id=' + encodeURIComponent(apps[0].id) : 'interview.html' }
+    ];
+    if (cloud.enabled) setup.push({ text: 'Keep it safe: create a free account', done: signedIn(), href: 'account.html?mode=signup&next=today' });
+    const doneCount = setup.filter(x => x.done).length;
+    $('#setup').hidden = doneCount === setup.length;
+    $('#setup-count').textContent = doneCount + ' of ' + setup.length + ' done';
+    $('#setup-bar').style.setProperty('--v', Math.round(doneCount / setup.length * 100) + '%');
+    const setupList = $('#setup-list');
+    setupList.replaceChildren();
+    setup.forEach(x => {
+      const li = document.createElement('li');
+      li.classList.toggle('is-done', x.done);
+      if (x.done) {
+        const t = document.createElement('span');
+        t.textContent = x.text;
+        li.append(icon('i-proven', 'done-mark'), t, hiddenText('(done)'));
+      } else {
+        const mark = document.createElement('span');
+        mark.className = 'todo-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        const a = document.createElement('a');
+        a.href = x.href;
+        a.textContent = x.text;
+        li.append(mark, a);
+      }
+      setupList.append(li);
+    });
+
+    // This week: one step per active application. The most urgent first.
+    const week = $('#week-list');
+    week.replaceChildren();
+    $('#week-empty').hidden = db.checks.length > 0;
+    $('#week-count').textContent = active.length ? (active.length === 1 ? '1 application' : active.length + ' applications') : '';
+    active.forEach((c, i) => {
+      const step = stepFor(c);
+      const m = metaOf(c);
+      const li = document.createElement('li');
+      const p = document.createElement('p');
+      p.className = 'week-step';
+      if (i === 0) {
+        const mark = document.createElement('mark');
+        mark.textContent = step.title;
+        p.append(mark);
+      } else {
+        p.textContent = step.title;
+      }
+      const meta = document.createElement('p');
+      meta.className = 'row-meta';
+      meta.append(appName(c) + ' · ');
+      meta.append(stageLabel(m.status));
+      if (step.time) meta.append(' · ' + step.time);
+      if (m.planned) meta.append(' · planned for ' + dayText(m.planned));
+      if (m.deadline) { meta.append(' · '); meta.append(deadlineEl(m.deadline)); }
+      const a = document.createElement('a');
+      a.className = 'btn btn-secondary';
+      a.href = step.href;
+      a.textContent = step.action;
+      a.append(hiddenText(c.title));
+      if (/^https?:/.test(step.href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      li.append(p, meta, a);
+      week.append(li);
+    });
+    if (db.checks.length && !active.length) {
+      const li = document.createElement('li');
+      li.textContent = 'All your applications are closed or have an offer. Check a new offer to start again.';
+      week.append(li);
+    }
+
+    // Applications: the five most urgent.
+    const appsList = $('#apps-list');
+    appsList.replaceChildren();
+    $('#apps-empty').hidden = db.checks.length > 0;
+    apps.slice(0, 5).forEach(c => {
+      const m = metaOf(c);
+      const rows = buildRows(c.reqs || [], db.projects);
+      const li = document.createElement('li');
+      const line = document.createElement('div');
+      line.className = 'row-line';
+      const a = document.createElement('a');
+      a.className = 'row-title';
+      a.href = 'check.html?id=' + encodeURIComponent(c.id);
+      a.textContent = appName(c);
+      line.append(a, stageEl(m.status));
+      const meta = document.createElement('p');
+      meta.className = 'row-meta';
+      meta.append(rows.length ? summaryText(countStatus(rows)) : 'No requirements yet');
+      if (m.deadline) { meta.append(' · '); meta.append(deadlineEl(m.deadline)); }
+      li.append(line, meta);
+      if (rows.length) li.append(proofBar(countStatus(rows)));
+      appsList.append(li);
+    });
+
+    // What you cannot prove yet, across active applications (bars:
+    // length is read at a glance, NN/g on dashboards).
+    const missing = {};
+    active.forEach(c => buildRows(c.reqs || [], db.projects).forEach(r => {
+      if (!r.optional && r.status === 'missing') missing[r.skill] = (missing[r.skill] || 0) + 1;
+    }));
+    const gaps = Object.keys(missing).sort((a, b) => missing[b] - missing[a]).slice(0, 5);
+    const gapsList = $('#gaps-list');
+    gapsList.replaceChildren();
+    const gapsEmpty = $('#gaps-empty');
+    gapsEmpty.hidden = gaps.length > 0;
+    gapsEmpty.textContent = active.length ? 'Nothing missing: every required skill has a project. Add results to make them strong.' : 'Save an application to see what it asks for.';
+    gaps.forEach((sk, i) => {
+      const li = document.createElement('li');
+      li.className = 'gap-row';
+      const line = document.createElement('div');
+      line.className = 'row-line';
+      const name = document.createElement('span');
+      name.className = 'row-title';
+      name.textContent = label(sk);
+      const n = document.createElement('span');
+      n.className = 'row-meta';
+      n.textContent = 'missing in ' + missing[sk] + ' of ' + active.length;
+      line.append(name, n);
+      const bar = document.createElement('span');
+      bar.className = 'bar';
+      bar.setAttribute('aria-hidden', 'true');
+      const fill = document.createElement('span');
+      fill.style.setProperty('--v', Math.round(missing[sk] / active.length * 100) + '%');
+      bar.append(fill);
+      li.append(line, bar);
+      if (i === 0 && TASKS[sk]) {
+        const how = document.createElement('p');
+        how.className = 'row-meta';
+        how.textContent = 'How to get it: ' + TASKS[sk];
+        li.append(how);
+      }
+      gapsList.append(li);
+    });
+
+    // Your proof in three numbers.
+    const proven = new Set();
+    db.projects.filter(p => p.result).forEach(p => p.skills.forEach(sk => proven.add(sk)));
+    $('#sum-projects').textContent = db.projects.length;
+    $('#sum-results').textContent = db.projects.filter(p => p.result).length;
+    $('#sum-skills').textContent = proven.size;
+    track('today_viewed', { applications: db.checks.length, active: active.length });
+  }
+
+
+  /* 9c. INTERVIEW SHEET ------------------------------------------
+     For each requirement: the question you may hear, your real example
+     in STAR order, and how to say it. If you have no proof, an honest
+     answer with your plan. Made to be printed. */
+  function initInterview() {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    const check = id ? db.checks.find(c => c.id === id) : null;
+    const pick = $('#iv-pick');
+    const sheet = $('#iv-sheet');
+
+    if (!check) {
+      pick.hidden = false;
+      $('#iv-empty').hidden = db.checks.length > 0;
+      const ul = $('#iv-apps');
+      sortApps(db.checks).forEach(c => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.className = 'row-title';
+        a.href = 'interview.html?id=' + encodeURIComponent(c.id);
+        a.textContent = appName(c);
+        const meta = document.createElement('p');
+        meta.className = 'row-meta';
+        meta.textContent = stageLabel(metaOf(c).status);
+        li.append(a, meta);
+        ul.append(li);
+      });
+      return;
+    }
+
+    let current = check;
+    $('#iv-title').textContent = check.title;
+    $('#iv-sub').textContent = (metaOf(check).company ? metaOf(check).company + '. ' : '') + 'Your answers for each thing this offer asks for.';
+    document.title = 'Interview sheet: ' + check.title + ' · CareerOS';
+    $('#iv-print').hidden = false;
+    $('#iv-print').addEventListener('click', () => { track('interview_printed'); window.print(); });
+    sheet.hidden = false;
+    const list = $('#iv-list');
+    const tpl = $('#tpl-iv');
+
+    function render() {
+      const m = metaOf(current);
+      const rows = buildRows(current.reqs || [], db.projects).sort((a, b) => Number(a.optional) - Number(b.optional));
+      const done = m.practiced.filter(sk => rows.some(r => r.skill === sk)).length;
+      $('#iv-progress').textContent = 'Practised ' + done + ' of ' + rows.length + ' answers.';
+      list.replaceChildren();
+      rows.forEach(r => {
+        const li = tpl.content.firstElementChild.cloneNode(true);
+        $('.iv-skill', li).textContent = label(r.skill) + (r.optional ? ' (nice to have)' : '');
+        setStatus($('.status', li), r.status);
+        li.dataset.status = r.status;
+        $('.iv-question', li).textContent = QUESTIONS[r.skill] || 'Tell me about a time you used ' + label(r.skill) + '.';
+        const p = r.project;
+        const say = $('.iv-say-text', li);
+        const fix = $('.iv-fix', li);
+        const edit = $('.iv-edit', li);
+        if (p) {
+          $('.iv-s', li).textContent = '“' + p.name + '”';
+          $('.iv-a', li).textContent = p.what || 'Write what you did yourself: one or two sentences.';
+          $('.iv-r', li).textContent = p.result || 'No result yet.';
+          const what = p.what ? (/^I\b/.test(p.what) ? p.what : 'I ' + lowerFirst(p.what)) : 'I worked on it';
+          say.textContent = 'In “' + p.name + '”, ' + lowerFirst(endDot(what)) + (p.result ? ' The result: ' + lowerFirst(endDot(p.result)) : '');
+          fix.hidden = Boolean(p.result);
+          fix.textContent = p.result ? '' : 'Add the result: a number or an outcome turns this into proof, not a claim.';
+          edit.textContent = p.result ? 'Edit this example' : 'Add the result';
+          edit.append(hiddenText(p.name));
+          edit.addEventListener('click', () => openProjectDialog({ project: p, focus: p.result ? '#p-name' : '#p-result', onSave: () => { render(); } }));
+        } else {
+          $('.iv-star', li).hidden = true;
+          $('.iv-say-label', li).textContent = 'Be honest:';
+          const task = TASKS[r.skill] ? ' This month I am working on it: I will ' + lowerFirst(endDot(TASKS[r.skill])) : '';
+          say.textContent = '“I have not used ' + label(r.skill) + ' in a project yet.' + task + '”';
+          fix.hidden = false;
+          fix.textContent = r.optional ? 'It is only nice to have: an honest plan is enough.' : 'Already did something that shows it? Add it as a project.';
+          edit.textContent = 'Add a project for it';
+          edit.append(hiddenText(label(r.skill)));
+          edit.addEventListener('click', () => openProjectDialog({ skill: r.skill, onSave: saved => {
+            const req = (current.reqs || []).find(x => x.skill === r.skill);
+            if (req) req.projectId = saved.id;
+            data.saveCheck(current).then(render, render);
+          } }));
+        }
+        const box = $('.iv-check', li);
+        box.id = 'iv-' + r.skill;
+        $('.iv-practised', li).htmlFor = box.id;
+        box.checked = m.practiced.indexOf(r.skill) >= 0;
+        $('.iv-practised span', li).append(hiddenText('(' + label(r.skill) + ')'));
+        box.addEventListener('change', async () => {
+          const set = metaOf(current).practiced.filter(x => x !== r.skill);
+          if (box.checked) set.push(r.skill);
+          try {
+            current = await saveMeta(current, { practiced: set });
+          } catch (e) {
+            $('#iv-progress').textContent = 'We could not save it. ' + e.message;
+            return;
+          }
+          track('answer_practised', { skill: r.skill, checked: box.checked });
+          render();
+          const again = $('#iv-' + r.skill);
+          if (again) again.focus();
+        });
+        list.append(li);
+      });
+    }
+    render();
+    track('interview_opened', { requirements: (check.reqs || []).length });
   }
 
 
@@ -1013,7 +1722,7 @@
   /* 11. ACCOUNT ---------------------------------------------
      One page, five views: create an account, log in, forgot the
      password, choose a new password, and "my account". */
-  const NEXT = { check: 'check.html', proof: 'proof.html', checks: 'checks.html' };
+  const NEXT = { check: 'check.html', proof: 'proof.html', checks: 'checks.html', today: 'today.html', interview: 'interview.html' };
   const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
   const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 
@@ -1021,7 +1730,9 @@
   function renderNavAccount() {
     const link = $('#nav-account');
     if (!link) return;
-    link.closest('li').hidden = !cloud.enabled;
+    (link.closest('li') || link.parentElement).hidden = !cloud.enabled;
+    const count = $('#nav-count');
+    if (count) count.textContent = db.checks.filter(isActive).length || '';
     const u = cloud.user();
     link.textContent = u ? (u.firstName ? 'Hi, ' + u.firstName : 'My account') : 'Log in';
   }
@@ -1155,7 +1866,7 @@
       show('login', 'You are logged out. Your data stays safe in your account.');
     });
 
-    $('#delete-account').addEventListener('click', () => confirmDelete('Delete your account, your projects and your checks? This cannot be undone.', async () => {
+    $('#delete-account').addEventListener('click', () => confirmDelete('Delete your account, your projects and your applications? This cannot be undone.', async () => {
       try {
         await cloud.deleteAccount();
       } catch (e) {
@@ -1211,7 +1922,7 @@
     try { redirect = await cloud.ready; } catch (e) { redirect = null; }
     renderNavAccount();
 
-    if (['check', 'proof', 'checks'].indexOf(page) >= 0) {
+    if (['check', 'proof', 'checks', 'today', 'interview'].indexOf(page) >= 0) {
       if (signedIn()) {
         try { await moveLocalData(); } catch (e) { /* we try again next time */ }
       }
@@ -1226,6 +1937,9 @@
     if (page === 'check') initCheck();
     if (page === 'proof') initProof();
     if (page === 'checks') initChecks();
+    if (page === 'today') initToday();
+    if (page === 'interview') initInterview();
+    if (['check', 'proof', 'checks', 'today', 'interview'].indexOf(page) >= 0) renderNavAccount();
     if (page === 'unis') initDemoForm();
     if (page === 'account') initAccount(redirect);
   }());

@@ -12,7 +12,16 @@ CareerOS is for final-year Business and Marketing students who have a job offer 
 2. You link **your own projects** to each requirement: class projects, jobs or courses.
 3. You get **one next step**. Each requirement shows as *proven*, *partly proven* or *missing*, and there is never a score.
 
+After the first check, CareerOS keeps working until the interview (v2):
+
+- **Today**: your week. One step for each application, your deadlines, and the skill you miss most often across all your offers.
+- **Applications**: every offer you checked, with its status (preparing, applied, interview, offer, closed), deadline, link and notes. Deadlines and planned steps go to your own calendar (.ics).
+- **Interview sheet**: for each requirement, the question you may hear, your real example in STAR order and how to say it; an honest answer when you have no proof yet. Made to be printed.
+- **My proof**: your projects and a map of what you can prove, what is half done and what your applications ask for.
+
 The university pays (B2B2C): students use it free, and the careers office gets a report on which skills are missing most often, without names.
+
+The research behind v2 (Arnau's slides, NACE 2025, Handshake 2025, STAR guides, Gollwitzer and Sheeran 2006, NN/g) is summarised in `decisions.md`, section 0.
 
 ## How to open it
 
@@ -24,9 +33,11 @@ The university pays (B2B2C): students use it free, and the careers office gets a
 
 ```
 index.html          Home: the promise, the problem, how it works
+today.html          Today: your week (the home of the app)
 check.html          Check a job: offer → requirements → one next step (the core)
-proof.html          My proof: your projects, ready for any offer
-checks.html         My checks: the offers you saved
+checks.html         Applications: status, deadline, link, notes, next step
+interview.html      Interview sheet: one real example per requirement (STAR), printable
+proof.html          My proof: your projects, the proof map, download or delete your data
 account.html        Your account: create one, log in, new password, log out, delete it
 how-it-works.html   Rules, limits, prices, questions, privacy
 universities.html   For careers offices: what they get, price, demo form
@@ -36,21 +47,22 @@ css/home.css        Home page only: the marked job offer
 js/config.js        Supabase project URL and public key (empty = no accounts)
 js/cloud.js         Accounts and saved data: Supabase Auth and Data API with fetch()
 js/app.js           The behaviour of the pages (defer)
-fonts/              Inter, Inter Tight and Reenie Beanie, stored with the site (SIL Open Font License)
+fonts/              Inter and Reenie Beanie, stored with the site (SIL Open Font License)
 img/                Icon and screenshots of the real product for the home page
 supabase/schema.sql Tables, security rules (RLS) and "delete my account"
 img/favicon.svg     Our icon
 robots.txt, sitemap.xml   For search engines (change the domain after publishing)
 decisions.md        Why every element is there
-tests/              Account tests against a local stand-in for Supabase (Node + Playwright)
+tests/              End-to-end tests: accounts and the app v2, against a local stand-in for Supabase (Node + Playwright)
 ai-log.md           How we used AI, what was wrong and what we changed
 ```
 
 ## Main decisions (details in `decisions.md`)
 
 - **HTML first, then CSS, then JavaScript.** The content pages work without JavaScript. JavaScript only reads the offer, links proof, chooses the next step and saves data.
-- **Semantic HTML.** `header`, `nav`, `main`, `section` and `footer`, with one `h1` per page. The same header and footer appear on every page.
-- **Design tokens.** Every colour, size and space is defined once in `:root`. Colours follow 60 % white paper, 30 % ink `#14213D` and 10 % highlighter `#FFD93D` (only for what matters most, like the next step), plus a pen blue `#2440A0` for small handwritten notes. Type uses a 1.25 scale from 16 px.
+- **A website in front of an app** (Arnau, Designing Websites P1, slide 6). The website (Home, How it works, For universities) convinces, with a top menu and big titles. The app (Today, Check a job, Applications, Interview sheet, My proof) is used again and again: a left sidebar on desktop and four tabs at the bottom on phones (slide 53), app-sized titles (25–31 px), dense rows.
+- **Semantic HTML.** `header`, `nav`, `main`, `section` and `footer`, with one `h1` per page. The same frame appears on every page of each part.
+- **Design tokens.** Every colour, size and space is defined once in `:root`. Colours follow 60 % white paper, 30 % ink `#14213D` and 10 % highlighter `#FFD93D` (only for what matters most, like the next step), plus a pen blue `#2440A0` for small handwritten notes. Green, amber and red always mean proven, partly proven and missing (with an icon and a word), and each stage of an application has its own colour. Type uses a 1.25 scale from 16 px and two families only (Inter and a ballpoint handwriting for short notes), as slide 28 asks.
 - **Mobile first and accessible.** There is no text under 16 px, touch targets are at least 44 px, text contrast is at least 4.5:1, focus is always visible, a status is never shown by colour alone, and everything can be done with the keyboard.
 - **Privacy.** No tracking tools. Without an account, data stays in the browser (local storage). With an account, it is stored in the EU (Supabase) and only its owner can read it. Everything can be deleted at any time, including the account.
 - **No AI in the demo.** The offer is read with a list of keywords (about 20 skills). A real version would use AI on a server, because an API key must never be inside a public web page.
@@ -59,9 +71,10 @@ ai-log.md           How we used AI, what was wrong and what we changed
 
 | Check | Result |
 |---|---|
-| W3C Nu HTML Checker (7 pages + CSS) | 0 errors, 0 warnings |
-| axe-core accessibility (WCAG 2.1 AA) | 0 violations on all 7 pages |
-| Lighthouse, mobile (Home, Check a job, How it works, For universities) | Performance 100 · Accessibility 100 · Best practices 100 · SEO 100 · LCP 0.9–1.0 s · CLS 0 |
+| W3C Nu HTML Checker (10 pages + CSS) | 0 errors |
+| axe-core accessibility (WCAG 2.2 AA + best practices) | 0 violations on all 10 pages and every step of the tools, at 360 and 1440 px |
+| Lighthouse, mobile (8 pages) | Accessibility, Best practices and SEO 100 on all; Performance 98–100; CLS 0 except the interview sheet (0.04) |
+| End-to-end tests (`tests/`) | 78 of 78 pass: accounts (30), confirm-email mode (10), app v2 (38) |
 | 360 px / 768 px / 1280 px | No horizontal scroll on any page |
 | Keyboard only | Skip link, menu and full check flow work |
 | JavaScript off | All content pages can be read; tools show a short message |

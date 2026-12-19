@@ -184,8 +184,8 @@
   /* Rows of the database <-> objects of the app */
   const toProject = r => ({ id: r.id, name: r.name || '', what: r.what || '', result: r.result || '', link: r.link || '', skills: Array.isArray(r.skills) ? r.skills : [] });
   const fromProject = p => ({ id: p.id, name: p.name, what: p.what || '', result: p.result || '', link: p.link || '', skills: p.skills || [] });
-  const toCheck = r => ({ id: r.id, title: r.title || 'Job offer', text: r.offer_text || '', reqs: Array.isArray(r.reqs) ? r.reqs : [], savedAt: r.saved_at });
-  const fromCheck = c => ({ id: c.id, title: c.title, offer_text: c.text || '', reqs: c.reqs || [], saved_at: c.savedAt || new Date().toISOString() });
+  const toCheck = r => ({ id: r.id, title: r.title || 'Job offer', text: r.offer_text || '', reqs: Array.isArray(r.reqs) ? r.reqs : [], meta: r.meta && typeof r.meta === 'object' && !Array.isArray(r.meta) ? r.meta : {}, savedAt: r.saved_at });
+  const fromCheck = c => ({ id: c.id, title: c.title, offer_text: c.text || '', reqs: c.reqs || [], meta: c.meta || {}, saved_at: c.savedAt || new Date().toISOString() });
 
   const UPSERT = { Prefer: 'resolution=merge-duplicates,return=minimal' };
   const uid = () => (session && session.user ? session.user.id : '');
@@ -243,7 +243,7 @@
       return dataRequest('/rest/v1/projects?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
     },
     async listChecks() {
-      const rows = await dataRequest('/rest/v1/checks?select=id,title,offer_text,reqs,saved_at&order=saved_at.desc');
+      const rows = await dataRequest('/rest/v1/checks?select=id,title,offer_text,reqs,meta,saved_at&order=saved_at.desc');
       return (rows || []).map(toCheck);
     },
     saveChecks(list) {

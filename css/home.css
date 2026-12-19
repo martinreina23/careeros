@@ -5,8 +5,8 @@
    becomes the picture. Yellow only appears as a highlighter stroke.
    ========================================================================== */
 
-/* Fonts (Inter Tight, Reenie Beanie) and tokens (--pen, --display, --hand,
-   --step-7, --step-8) live in styles.css, because every page uses them now. */
+/* Fonts (Inter, Reenie Beanie) and tokens (--pen, --display, --hand,
+   --step-7, --step-8) live in styles.css, because every page uses them. */
 
 /* ---------- 1. Hero: dark desk, white paper ---------- */
 .h-hero {
@@ -158,7 +158,7 @@ mark.hl::before {
 
 /* ---------- Larger screens ---------- */
 @media (min-width: 40em) {
-  .h-title { font-size: var(--step-7); }
+  .h-title { font-size: var(--step-6); }
   .h-reqs li { grid-template-columns: minmax(0, 1fr) 12.5em; align-items: center; column-gap: var(--space-4); }
   .pen { padding-left: 0; }
   .h-sheet { padding: var(--space-7) var(--space-6) var(--space-8); }
@@ -167,7 +167,7 @@ mark.hl::before {
 
 @media (min-width: 60em) {
   .h-hero { padding-top: var(--space-8); }
-  .h-title { font-size: var(--step-7); }
+  .h-title { font-size: var(--step-6); }
   .h-hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--space-8); align-items: start; }
   .h-hero-copy { padding-top: var(--space-4); }
   .h-sheet { transform: rotate(-2.5deg); margin-right: calc(var(--space-7) * -1); }

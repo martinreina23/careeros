@@ -3,106 +3,115 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My checks · CareerOS</title>
-  <meta name="description" content="Every job offer you checked, with what you can prove and your next step.">
-  <meta property="og:title" content="My checks · CareerOS">
-  <meta property="og:description" content="Every job offer you checked, with what you can prove and your next step.">
+  <title>Applications · CareerOS</title>
+  <meta name="description" content="All the job offers you checked: status, deadline, your proof and the next step for each one.">
+  <meta property="og:title" content="Applications · CareerOS">
+  <meta property="og:description" content="All the job offers you checked: status, deadline, your proof and the next step for each one.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#14213D">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
-  <!-- Adds the "js" class before the first paint, so the mobile menu does not jump (CLS). -->
+  <!-- Adds the "js" class before the first paint (no jump, CLS 0). -->
   <script>document.documentElement.classList.add('js');</script>
   <script src="js/config.js" defer></script>
   <script src="js/cloud.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
-<body data-page="checks">
-  <!-- Icon set: status icons are always shown together with a word. -->
+<body data-page="checks" class="app-body">
+  <!-- Icons: status icons always come with a word; menu icons with their label. -->
   <svg class="visually-hidden" aria-hidden="true" focusable="false">
     <symbol id="i-proven" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-partly" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 1.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></symbol>
     <symbol id="i-missing" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.6"/></symbol>
     <symbol id="i-no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
     <symbol id="i-yes" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="n-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8.5 14.5l2.2 2.2 4.8-4.7"/></symbol>
+    <symbol id="n-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><circle cx="11" cy="13.5" r="2.75"/><path d="M13 15.5l2.2 2.2"/></symbol>
+    <symbol id="n-apps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></symbol>
+    <symbol id="n-proof" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 11.2l1 2 2.2.3-1.6 1.6.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.6 2.2-.3z"/></symbol>
   </svg>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="index.html" aria-label="CareerOS home"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="7" fill="#14213D"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#F4F6FA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CareerOS</span></a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-      <nav id="site-nav" class="site-nav" aria-label="Main">
+  <div class="app-shell">
+    <header class="app-side">
+      <a class="brand" href="index.html" aria-label="CareerOS website"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="7" fill="#14213D"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#F4F6FA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CareerOS</span></a>
+      <nav class="app-nav" aria-label="App">
+        <p class="app-nav-title">Your job search</p>
         <ul>
-          <li><a href="check.html">Check a job</a></li>
-          <li><a href="proof.html">My proof</a></li>
-          <li><a href="checks.html" aria-current="page">My checks</a></li>
-          <li><a href="how-it-works.html">How it works</a></li>
-          <li><a href="universities.html">For universities</a></li>
-          <li><a class="nav-account" id="nav-account" href="account.html">Log in</a></li>
+          <li><a href="today.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-today"></use></svg>Today</a></li>
+          <li><a href="check.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-check"></use></svg>Check a job</a></li>
+          <li><a href="checks.html" aria-current="page"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-apps"></use></svg>Applications<span class="nav-count" id="nav-count"></span></a></li>
+          <li><a href="proof.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-proof"></use></svg>My proof</a></li>
         </ul>
       </nav>
-    </div>
-  </header>
-  <main id="main">
-    <div class="wrap">
-      <div class="page-head">
-        <h1>My checks</h1>
-        <p>Every offer you checked, with its next step. When your proof changes, the status changes too.</p>
+      <div class="app-side-foot">
+        <a class="app-side-link" href="how-it-works.html">How it works</a>
+        <span class="nav-account-wrap"><a class="nav-account" id="nav-account" href="account.html">Log in</a></span>
       </div>
-      <p class="notice notice-error" id="load-error" role="alert" hidden></p>
-      <p class="notice" id="local-note" hidden>Saved only in this browser. <a href="account.html?mode=signup">Create a free account</a> to keep your checks safe and use them on any device.</p>
-      <p id="checks-status" role="status"></p>
-      <noscript><p class="notice">My checks needs JavaScript to read the checks saved in this browser.</p></noscript>
-      <div class="empty" id="checks-empty">
-        <h2>No checks yet</h2>
-        <p>Check your first offer and save it to see it here.</p>
+    </header>
+    <main id="main" class="app-main" tabindex="-1">
+      <div class="page-head app-head">
+        <div>
+          <h1>Applications</h1>
+          <p>Every offer you checked, with its status, deadline and next step. When your proof changes, the next step changes too.</p>
+        </div>
         <a class="btn btn-primary" href="check.html">Check a job</a>
       </div>
-      <ul class="list" id="check-list" aria-label="Your checks"></ul>
-    </div>
-  </main>
-
+      <p class="notice notice-error" id="load-error" role="alert" hidden></p>
+      <p class="notice" id="local-note" hidden>Saved only in this browser. <a href="account.html?mode=signup&amp;next=checks">Create a free account</a> to keep your applications safe and use them on any device.</p>
+      <noscript><p class="notice">Applications needs JavaScript to read the offers saved in this browser.</p></noscript>
+      <div class="filters" role="group" aria-label="Show applications by status" id="app-filters" hidden></div>
+      <p id="checks-status" role="status"></p>
+      <div class="empty" id="checks-empty">
+        <h2>No applications yet</h2>
+        <p>Check your first offer and save it. It appears here with its status, deadline and next step.</p>
+        <a class="btn btn-primary" href="check.html">Check a job</a>
+      </div>
+      <ul class="list" id="check-list" aria-label="Your applications"></ul>
+      <footer class="app-foot">CareerOS · a student project, ESIC University 2026 · <a href="how-it-works.html#privacy">Privacy</a> · <a href="index.html">Website</a></footer>
+    </main>
+  </div>
+  <nav class="tabbar" aria-label="App sections">
+    <a href="today.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-today"></use></svg>Today</a>
+    <a href="check.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-check"></use></svg>Check a job</a>
+    <a href="checks.html" aria-current="page"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-apps"></use></svg>Applications</a>
+    <a href="proof.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-proof"></use></svg>My proof</a>
+  </nav>
   <template id="tpl-check">
-    <li class="item">
-      <h2 class="check-title"></h2>
-      <p class="item-meta check-date"></p>
+    <li class="item app">
+      <div class="app-top">
+        <div>
+          <h2 class="check-title"></h2>
+          <p class="item-meta app-company"></p>
+        </div>
+        <span class="stage app-stage"></span>
+      </div>
       <p class="summary check-summary"></p>
       <p class="check-next"></p>
+      <p class="row-meta check-date"></p>
+      <div class="app-fields">
+        <div class="field"><label class="field-label app-status-label">Status</label><select class="select app-status"></select></div>
+        <div class="field"><label class="field-label app-deadline-label">Deadline</label><input class="input app-deadline" type="date"></div>
+      </div>
+      <details class="app-more">
+        <summary>Company, link and notes</summary>
+        <div class="stack">
+          <div class="field"><label class="field-label app-company-label">Company</label><input class="input app-company-input" type="text" maxlength="80" autocomplete="off"></div>
+          <div class="field"><label class="field-label app-url-label">Link to the offer</label><input class="input app-url" type="url" inputmode="url" autocomplete="off"><p class="field-error app-url-error" hidden>This link looks incomplete. It should start with https://</p></div>
+          <div class="field"><label class="field-label app-notes-label">Notes</label><textarea class="textarea textarea-short app-notes" maxlength="2000"></textarea></div>
+          <div><button class="btn btn-secondary app-save" type="button">Save details</button></div>
+        </div>
+      </details>
       <div class="actions">
         <a class="btn btn-secondary check-open"></a>
+        <a class="btn btn-secondary app-interview"></a>
+        <button class="btn btn-quiet app-calendar" type="button"></button>
+        <a class="btn btn-quiet app-offer-link" target="_blank" rel="noopener noreferrer"></a>
         <button class="btn btn-quiet check-delete" type="button"></button>
       </div>
     </li>
   </template>
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div class="footer-brand">
-        <p class="footer-name">CareerOS</p>
-        <p>Know what you can prove. Get ready for your first job.</p>
-      </div>
-      <nav class="footer-nav" aria-label="Footer">
-        <div>
-          <h2 class="footer-title">Use it</h2>
-          <ul>
-            <li><a href="check.html">Check a job</a></li>
-            <li><a href="proof.html">My proof</a></li>
-            <li><a href="checks.html">My checks</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2 class="footer-title">Learn more</h2>
-          <ul>
-            <li><a href="how-it-works.html">How it works</a></li>
-            <li><a href="universities.html">For universities</a></li>
-            <li><a href="how-it-works.html#privacy">Privacy</a></li>
-          </ul>
-        </div>
-      </nav>
-      <p class="footer-note">CareerOS is a student project for the Web Programming course at ESIC University (2026). Companies, offers and numbers in this demo are fictional unless a source is given. No tracking tools. If you create an account, your projects are saved in the EU and only you can see them.</p>
-    </div>
-  </footer>
   <dialog id="confirm-dialog" aria-labelledby="confirm-title">
     <form class="dialog-body" method="dialog">
       <h2 id="confirm-title">Delete this?</h2>

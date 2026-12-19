@@ -4,180 +4,167 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Your account · CareerOS</title>
-  <meta name="description" content="Create a free CareerOS account to keep your proof and your checks, and use them on any device.">
+  <meta name="description" content="Create a free CareerOS account to keep your projects and applications on any device.">
   <meta property="og:title" content="Your account · CareerOS">
-  <meta property="og:description" content="Create a free CareerOS account to keep your proof and your checks, and use them on any device.">
+  <meta property="og:description" content="Create a free CareerOS account to keep your projects and applications on any device.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#14213D">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
-  <!-- Adds the "js" class before the first paint, so the mobile menu does not jump (CLS). -->
+  <!-- Adds the "js" class before the first paint (no jump, CLS 0). -->
   <script>document.documentElement.classList.add('js');</script>
   <script src="js/config.js" defer></script>
   <script src="js/cloud.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
-<body data-page="account">
-  <!-- Icon set: status icons are always shown together with a word. -->
+<body data-page="account" class="app-body">
+  <!-- Icons: status icons always come with a word; menu icons with their label. -->
   <svg class="visually-hidden" aria-hidden="true" focusable="false">
     <symbol id="i-proven" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-partly" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 1.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></symbol>
     <symbol id="i-missing" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.6"/></symbol>
     <symbol id="i-no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
     <symbol id="i-yes" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="n-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8.5 14.5l2.2 2.2 4.8-4.7"/></symbol>
+    <symbol id="n-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><circle cx="11" cy="13.5" r="2.75"/><path d="M13 15.5l2.2 2.2"/></symbol>
+    <symbol id="n-apps" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></symbol>
+    <symbol id="n-proof" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 11.2l1 2 2.2.3-1.6 1.6.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.6 2.2-.3z"/></symbol>
   </svg>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="index.html" aria-label="CareerOS home"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="7" fill="#14213D"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#F4F6FA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CareerOS</span></a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-      <nav id="site-nav" class="site-nav" aria-label="Main">
+  <div class="app-shell">
+    <header class="app-side">
+      <a class="brand" href="index.html" aria-label="CareerOS website"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="7" fill="#14213D"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#F4F6FA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CareerOS</span></a>
+      <nav class="app-nav" aria-label="App">
+        <p class="app-nav-title">Your job search</p>
         <ul>
-          <li><a href="check.html">Check a job</a></li>
-          <li><a href="proof.html">My proof</a></li>
-          <li><a href="checks.html">My checks</a></li>
-          <li><a href="how-it-works.html">How it works</a></li>
-          <li><a href="universities.html">For universities</a></li>
-          <li><a class="nav-account" id="nav-account" href="account.html" aria-current="page">Log in</a></li>
+          <li><a href="today.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-today"></use></svg>Today</a></li>
+          <li><a href="check.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-check"></use></svg>Check a job</a></li>
+          <li><a href="checks.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-apps"></use></svg>Applications<span class="nav-count" id="nav-count"></span></a></li>
+          <li><a href="proof.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-proof"></use></svg>My proof</a></li>
         </ul>
       </nav>
-    </div>
-  </header>
-  <main id="main">
-    <div class="wrap account-wrap">
-      <div class="page-head">
-        <h1>Your account</h1>
-        <p>Keep your proof and your checks, and use them on any phone or laptop.</p>
+      <div class="app-side-foot">
+        <a class="app-side-link" href="how-it-works.html">How it works</a>
+        <span class="nav-account-wrap"><a class="nav-account" id="nav-account" href="account.html" aria-current="page">Log in</a></span>
       </div>
-      <noscript><p class="notice">Accounts need JavaScript. Without it, you can still read <a href="how-it-works.html">how CareerOS works</a>.</p></noscript>
-      <p class="notice" id="acc-off" hidden>Accounts are not switched on in this copy of CareerOS. You can use every tool without one: your projects and checks are saved in this browser.</p>
-      <p class="notice" id="acc-message" role="status" hidden></p>
-
-      <section class="acc-card sheet" id="acc-signup" aria-labelledby="signup-title">
-        <h2 id="signup-title" tabindex="-1">Create your free account</h2>
-        <form id="signup-form" class="stack" novalidate>
-          <div class="field">
-            <label class="field-label" for="su-name">First name <span class="field-optional">(optional)</span></label>
-            <p class="field-hint" id="su-name-hint">We only use it to say hello.</p>
-            <input class="input" id="su-name" type="text" autocomplete="given-name" maxlength="40" aria-describedby="su-name-hint">
-          </div>
-          <div class="field">
-            <label class="field-label" for="su-email">Email</label>
-            <input class="input" id="su-email" type="email" autocomplete="email" inputmode="email" required>
-            <p class="field-error" id="su-email-error" hidden>Write a valid email, like lucia@example.com.</p>
-          </div>
-          <div class="field">
-            <label class="field-label" for="su-pass">Password</label>
-            <p class="field-hint" id="su-pass-hint">At least 8 characters.</p>
-            <input class="input" id="su-pass" type="password" autocomplete="new-password" minlength="8" required aria-describedby="su-pass-hint">
-            <p class="field-error" id="su-pass-error" hidden>Use at least 8 characters.</p>
-          </div>
-          <p class="field-error" id="signup-error" role="alert" hidden></p>
-          <div class="actions"><button class="btn btn-primary" type="submit">Create my account</button></div>
-          <p class="microcopy">Your projects and checks are saved in the EU. Only you can see them, and you can delete everything at any time. <a href="how-it-works.html#privacy">Privacy</a></p>
-        </form>
-        <p class="acc-switch">Already have an account? <button class="btn btn-quiet" type="button" data-mode="login">Log in</button></p>
-      </section>
-
-      <section class="acc-card sheet" id="acc-login" aria-labelledby="login-title" hidden>
-        <h2 id="login-title" tabindex="-1">Log in</h2>
-        <form id="login-form" class="stack" novalidate>
-          <div class="field">
-            <label class="field-label" for="li-email">Email</label>
-            <input class="input" id="li-email" type="email" autocomplete="email" inputmode="email" required>
-            <p class="field-error" id="li-email-error" hidden>Write a valid email, like lucia@example.com.</p>
-          </div>
-          <div class="field">
-            <label class="field-label" for="li-pass">Password</label>
-            <input class="input" id="li-pass" type="password" autocomplete="current-password" required>
-            <p class="field-error" id="li-pass-error" hidden>Write your password.</p>
-          </div>
-          <p class="field-error" id="login-error" role="alert" hidden></p>
-          <div class="actions"><button class="btn btn-primary" type="submit">Log in</button></div>
-        </form>
-        <p class="acc-switch"><button class="btn btn-quiet" type="button" data-mode="forgot">Forgot your password?</button></p>
-        <p class="acc-switch">New here? <button class="btn btn-quiet" type="button" data-mode="signup">Create a free account</button></p>
-      </section>
-
-      <section class="acc-card sheet" id="acc-forgot" aria-labelledby="forgot-title" hidden>
-        <h2 id="forgot-title" tabindex="-1">Choose a new password</h2>
-        <p>Write the email of your account. We will send you a link.</p>
-        <form id="forgot-form" class="stack" novalidate>
-          <div class="field">
-            <label class="field-label" for="fp-email">Email</label>
-            <input class="input" id="fp-email" type="email" autocomplete="email" inputmode="email" required>
-            <p class="field-error" id="fp-email-error" hidden>Write a valid email, like lucia@example.com.</p>
-          </div>
-          <p class="field-error" id="forgot-error" role="alert" hidden></p>
-          <div class="actions"><button class="btn btn-primary" type="submit">Send me a link</button></div>
-        </form>
-        <p class="acc-switch"><button class="btn btn-quiet" type="button" data-mode="login">Back to log in</button></p>
-      </section>
-
-      <section class="acc-card sheet" id="acc-newpass" aria-labelledby="newpass-title" hidden>
-        <h2 id="newpass-title" tabindex="-1">Your new password</h2>
-        <form id="newpass-form" class="stack" novalidate>
-          <div class="field">
-            <label class="field-label" for="np-pass">New password</label>
-            <p class="field-hint" id="np-pass-hint">At least 8 characters.</p>
-            <input class="input" id="np-pass" type="password" autocomplete="new-password" minlength="8" required aria-describedby="np-pass-hint">
-            <p class="field-error" id="np-pass-error" hidden>Use at least 8 characters.</p>
-          </div>
-          <p class="field-error" id="newpass-error" role="alert" hidden></p>
-          <div class="actions"><button class="btn btn-primary" type="submit">Save the new password</button></div>
-        </form>
-      </section>
-
-      <section class="acc-card sheet" id="acc-me" aria-labelledby="me-title" hidden>
-        <h2 id="me-title" tabindex="-1">Your account</h2>
-        <p>Logged in as <strong id="me-email"></strong>. Your projects and checks are saved in your account.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="check.html">Check an offer</a>
-          <a class="btn btn-secondary" href="proof.html">My proof</a>
-          <a class="btn btn-secondary" href="checks.html">My checks</a>
+    </header>
+    <main id="main" class="app-main" tabindex="-1">
+      <div class="account-wrap">
+        <div class="page-head">
+          <h1>Your account</h1>
+          <p>Keep your applications, your proof and your interview answers, and use them on any phone or laptop.</p>
         </div>
-        <div class="acc-zone">
-          <h3>Log out</h3>
-          <p>Use it on a shared computer. Your data stays in your account.</p>
-          <div><button class="btn btn-secondary" type="button" id="logout">Log out</button></div>
-        </div>
-        <div class="acc-zone">
-          <h3>Delete your account</h3>
-          <p>This deletes your account, your projects and your checks. It cannot be undone.</p>
-          <div><button class="btn btn-danger" type="button" id="delete-account">Delete my account</button></div>
-        </div>
-      </section>
-    </div>
-  </main>
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div class="footer-brand">
-        <p class="footer-name">CareerOS</p>
-        <p>Know what you can prove. Get ready for your first job.</p>
+        <noscript><p class="notice">Accounts need JavaScript. Without it, you can still read <a href="how-it-works.html">how CareerOS works</a>.</p></noscript>
+        <p class="notice" id="acc-off" hidden>Accounts are not switched on in this copy of CareerOS. You can use every tool without one: your projects and applications are saved in this browser.</p>
+        <p class="notice" id="acc-message" role="status" hidden></p>
+
+        <section class="acc-card sheet" id="acc-signup" aria-labelledby="signup-title">
+          <h2 id="signup-title" tabindex="-1">Create your free account</h2>
+          <form id="signup-form" class="stack" novalidate>
+            <div class="field">
+              <label class="field-label" for="su-name">First name <span class="field-optional">(optional)</span></label>
+              <p class="field-hint" id="su-name-hint">We only use it to say hello.</p>
+              <input class="input" id="su-name" type="text" autocomplete="given-name" maxlength="40" aria-describedby="su-name-hint">
+            </div>
+            <div class="field">
+              <label class="field-label" for="su-email">Email</label>
+              <input class="input" id="su-email" type="email" autocomplete="email" inputmode="email" required>
+              <p class="field-error" id="su-email-error" hidden>Write a valid email, like lucia@example.com.</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="su-pass">Password</label>
+              <p class="field-hint" id="su-pass-hint">At least 8 characters.</p>
+              <input class="input" id="su-pass" type="password" autocomplete="new-password" minlength="8" required aria-describedby="su-pass-hint">
+              <p class="field-error" id="su-pass-error" hidden>Use at least 8 characters.</p>
+            </div>
+            <p class="field-error" id="signup-error" role="alert" hidden></p>
+            <div class="actions"><button class="btn btn-primary" type="submit">Create my account</button></div>
+            <p class="microcopy">Your projects and applications are saved in the EU. Only you can see them, and you can delete everything at any time. <a href="how-it-works.html#privacy">Privacy</a></p>
+          </form>
+          <p class="acc-switch">Already have an account? <button class="btn btn-quiet" type="button" data-mode="login">Log in</button></p>
+        </section>
+
+        <section class="acc-card sheet" id="acc-login" aria-labelledby="login-title" hidden>
+          <h2 id="login-title" tabindex="-1">Log in</h2>
+          <form id="login-form" class="stack" novalidate>
+            <div class="field">
+              <label class="field-label" for="li-email">Email</label>
+              <input class="input" id="li-email" type="email" autocomplete="email" inputmode="email" required>
+              <p class="field-error" id="li-email-error" hidden>Write a valid email, like lucia@example.com.</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="li-pass">Password</label>
+              <input class="input" id="li-pass" type="password" autocomplete="current-password" required>
+              <p class="field-error" id="li-pass-error" hidden>Write your password.</p>
+            </div>
+            <p class="field-error" id="login-error" role="alert" hidden></p>
+            <div class="actions"><button class="btn btn-primary" type="submit">Log in</button></div>
+          </form>
+          <p class="acc-switch"><button class="btn btn-quiet" type="button" data-mode="forgot">Forgot your password?</button></p>
+          <p class="acc-switch">New here? <button class="btn btn-quiet" type="button" data-mode="signup">Create a free account</button></p>
+        </section>
+
+        <section class="acc-card sheet" id="acc-forgot" aria-labelledby="forgot-title" hidden>
+          <h2 id="forgot-title" tabindex="-1">Choose a new password</h2>
+          <p>Write the email of your account. We will send you a link.</p>
+          <form id="forgot-form" class="stack" novalidate>
+            <div class="field">
+              <label class="field-label" for="fp-email">Email</label>
+              <input class="input" id="fp-email" type="email" autocomplete="email" inputmode="email" required>
+              <p class="field-error" id="fp-email-error" hidden>Write a valid email, like lucia@example.com.</p>
+            </div>
+            <p class="field-error" id="forgot-error" role="alert" hidden></p>
+            <div class="actions"><button class="btn btn-primary" type="submit">Send me a link</button></div>
+          </form>
+          <p class="acc-switch"><button class="btn btn-quiet" type="button" data-mode="login">Back to log in</button></p>
+        </section>
+
+        <section class="acc-card sheet" id="acc-newpass" aria-labelledby="newpass-title" hidden>
+          <h2 id="newpass-title" tabindex="-1">Your new password</h2>
+          <form id="newpass-form" class="stack" novalidate>
+            <div class="field">
+              <label class="field-label" for="np-pass">New password</label>
+              <p class="field-hint" id="np-pass-hint">At least 8 characters.</p>
+              <input class="input" id="np-pass" type="password" autocomplete="new-password" minlength="8" required aria-describedby="np-pass-hint">
+              <p class="field-error" id="np-pass-error" hidden>Use at least 8 characters.</p>
+            </div>
+            <p class="field-error" id="newpass-error" role="alert" hidden></p>
+            <div class="actions"><button class="btn btn-primary" type="submit">Save the new password</button></div>
+          </form>
+        </section>
+
+        <section class="acc-card sheet" id="acc-me" aria-labelledby="me-title" hidden>
+          <h2 id="me-title" tabindex="-1">Your account</h2>
+          <p>Logged in as <strong id="me-email"></strong>. Your projects and applications are saved in your account, on servers in the EU. Only you can see them.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="today.html">Open my week</a>
+            <a class="btn btn-secondary" href="checks.html">Applications</a>
+            <a class="btn btn-secondary" href="proof.html">My proof</a>
+          </div>
+          <div class="acc-zone">
+            <h3>Log out</h3>
+            <p>Use it on a shared computer. Your data stays in your account.</p>
+            <div><button class="btn btn-secondary" type="button" id="logout">Log out</button></div>
+          </div>
+          <div class="acc-zone">
+            <h3>Delete your account</h3>
+            <p>This deletes your account, your projects and your applications. It cannot be undone.</p>
+            <div><button class="btn btn-danger" type="button" id="delete-account">Delete my account</button></div>
+          </div>
+        </section>
       </div>
-      <nav class="footer-nav" aria-label="Footer">
-        <div>
-          <h2 class="footer-title">Use it</h2>
-          <ul>
-            <li><a href="check.html">Check a job</a></li>
-            <li><a href="proof.html">My proof</a></li>
-            <li><a href="checks.html">My checks</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2 class="footer-title">Learn more</h2>
-          <ul>
-            <li><a href="how-it-works.html">How it works</a></li>
-            <li><a href="universities.html">For universities</a></li>
-            <li><a href="how-it-works.html#privacy">Privacy</a></li>
-          </ul>
-        </div>
-      </nav>
-      <p class="footer-note">CareerOS is a student project for the Web Programming course at ESIC University (2026). Companies, offers and numbers in this demo are fictional unless a source is given. No tracking tools. If you create an account, your projects are saved in the EU and only you can see them.</p>
-    </div>
-  </footer>
+      <footer class="app-foot">CareerOS · a student project, ESIC University 2026 · <a href="how-it-works.html#privacy">Privacy</a> · <a href="index.html">Website</a></footer>
+    </main>
+  </div>
+  <nav class="tabbar" aria-label="App sections">
+    <a href="today.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-today"></use></svg>Today</a>
+    <a href="check.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-check"></use></svg>Check a job</a>
+    <a href="checks.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-apps"></use></svg>Applications</a>
+    <a href="proof.html"><svg class="nav-ico" aria-hidden="true" focusable="false"><use href="#n-proof"></use></svg>My proof</a>
+  </nav>
+
   <dialog id="confirm-dialog" aria-labelledby="confirm-title">
     <form class="dialog-body" method="dialog">
       <h2 id="confirm-title">Are you sure?</h2>

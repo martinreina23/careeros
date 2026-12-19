@@ -35,12 +35,10 @@
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav id="site-nav" class="site-nav" aria-label="Main">
         <ul>
-          <li><a href="check.html">Check a job</a></li>
-          <li><a href="proof.html">My proof</a></li>
-          <li><a href="checks.html">My checks</a></li>
           <li><a href="how-it-works.html" aria-current="page">How it works</a></li>
           <li><a href="universities.html">For universities</a></li>
           <li><a class="nav-account" id="nav-account" href="account.html">Log in</a></li>
+          <li><a class="btn btn-primary nav-cta" href="today.html">Open CareerOS</a></li>
         </ul>
       </nav>
     </div>
@@ -60,6 +58,20 @@
             <li><h3>Link your proof</h3><p>For each requirement you choose one of your projects. If you have none yet, the requirement stays missing.</p></li>
             <li><h3>Get one next step</h3><p>You see what is proven, what is partly proven and what is missing, and one action for this week.</p></li>
           </ol>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="h-after">
+        <div class="prose">
+          <h2 id="h-after">After the first check</h2>
+          <p>Students apply to many offers in one season. CareerOS keeps working with you until the interview:</p>
+          <dl class="defs">
+            <div><dt>Today</dt><dd>Your week: one step for each application, your deadlines, and the skill you miss most often across all your offers.</dd></div>
+            <div><dt>Applications</dt><dd>Every offer you checked, with its status (preparing, applied, interview, offer, closed), deadline, link and notes. A deadline goes to your own calendar.</dd></div>
+            <div><dt>Interview sheet</dt><dd>For each requirement: the question you may hear, your real example in STAR order (situation, task, action, result) and how to say it. If you have no proof yet, an honest answer with your plan.</dd></div>
+            <div><dt>My proof</dt><dd>Your projects and a map of what you can prove, what is half done and what your applications ask for that you cannot prove yet.</dd></div>
+          </dl>
+          <p>A free account keeps all of this on any phone or laptop. Without one, everything works in this browser.</p>
         </div>
       </section>
 
@@ -93,7 +105,7 @@
         <p class="muted mt-5">Students at a partner university use CareerOS for free. The university pays.</p>
         <ul class="plans mt-5">
           <li><h3>Free</h3><p class="plan-price">€0</p><p>One full check, to see if CareerOS helps you.</p></li>
-          <li><h3>Season pass</h3><p class="plan-price">€19 <span>3 months, VAT incl.</span></p><p>Unlimited checks and saved proof for one internship season. It does not renew by itself.</p></li>
+          <li><h3>Season pass</h3><p class="plan-price">€19 <span>3 months, VAT incl.</span></p><p>Unlimited checks, applications and interview sheets for one internship season. It does not renew by itself.</p></li>
           <li><h3>University licence</h3><p class="plan-price">€9,900 <span>per year + VAT</span></p><p>The season pass for every student, plus a monthly report for the careers office. <a href="universities.html">For universities</a></p></li>
         </ul>
       </section>
@@ -103,8 +115,9 @@
         <div class="faq mt-5">
           <details><summary>Does CareerOS give me a score?</summary><p>No. You see words (proven, partly proven, missing), never a percentage. A score says nothing about what to do next.</p></details>
           <details><summary>Will CareerOS write my CV?</summary><p>No. It shows what you can prove and what to do next. You write your CV with your own words.</p></details>
-          <details><summary>Why only one offer at a time?</summary><p>Because more offers do not give you more clarity. You choose the offer, and CareerOS helps you prepare for it.</p></details>
+          <details><summary>Why one offer at a time?</summary><p>Because a general CV review does not tell you what to do next. Each check is about one real offer you chose. You can save as many offers as you need in Applications.</p></details>
           <details><summary>What if it misses a requirement?</summary><p>Add it yourself in step 2. You can also remove a requirement that is wrong.</p></details>
+          <details><summary>Why create an account?</summary><p>To keep your applications, your proof and your practised answers on any device. You can use everything without one: it is then saved only in this browser.</p></details>
           <details><summary>Where is my data?</summary><p>Without an account, only in your browser. With a free account, in your account, on servers in the EU, and only you can see it. You can delete everything at any time.</p></details>
         </div>
       </section>
@@ -112,9 +125,9 @@
       <section class="section" id="privacy" aria-labelledby="h-privacy">
         <div class="prose">
           <h2 id="h-privacy">Privacy</h2>
-          <p><strong>Without an account,</strong> your projects and checks are saved only in this browser (local storage). They are never sent to a server.</p>
-          <p><strong>With an account,</strong> we save your email, the first name you give us (optional), your projects and your checks. They are stored with Supabase on servers in the EU. Each row in the database has your user id, and the database only shows it to you. We do not sell or share your data.</p>
-          <p><strong>You are in control.</strong> You can delete all your projects and checks from <a href="proof.html">My proof</a>, and delete your whole account from <a href="account.html">your account</a>. No tracking tools and no advertising cookies: the browser only keeps your login, so you stay logged in.</p>
+          <p><strong>Without an account,</strong> your projects and applications are saved only in this browser (local storage). They are never sent to a server.</p>
+          <p><strong>With an account,</strong> we save your email, the first name you give us (optional), your projects and your applications (status, deadline, link, notes and the answers you practised). They are stored with Supabase on servers in the EU. Each row in the database has your user id, and the database only shows it to you. We do not sell or share your data.</p>
+          <p><strong>You are in control.</strong> You can download all your data as a file and delete it from <a href="proof.html">My proof</a>, and delete your whole account from <a href="account.html">your account</a>. No tracking tools and no advertising cookies: the browser only keeps your login, so you stay logged in.</p>
         </div>
       </section>
 
@@ -134,7 +147,8 @@
     "mainEntity": [
       {"@type": "Question", "name": "Does CareerOS give me a score?", "acceptedAnswer": {"@type": "Answer", "text": "No. You see words (proven, partly proven, missing), never a percentage."}},
       {"@type": "Question", "name": "Will CareerOS write my CV?", "acceptedAnswer": {"@type": "Answer", "text": "No. It shows what you can prove and what to do next."}},
-      {"@type": "Question", "name": "Why only one offer at a time?", "acceptedAnswer": {"@type": "Answer", "text": "Because more offers do not give you more clarity. You choose the offer, and CareerOS helps you prepare for it."}},
+      {"@type": "Question", "name": "Why one offer at a time?", "acceptedAnswer": {"@type": "Answer", "text": "Because a general CV review does not tell you what to do next. Each check is about one real offer you chose. You can save as many offers as you need in Applications."}},
+      {"@type": "Question", "name": "Why create an account?", "acceptedAnswer": {"@type": "Answer", "text": "To keep your applications, your proof and your practised answers on any device. You can use everything without one: it is then saved only in this browser."}},
       {"@type": "Question", "name": "What if it misses a requirement?", "acceptedAnswer": {"@type": "Answer", "text": "Add it yourself in step 2. You can also remove a requirement that is wrong."}},
       {"@type": "Question", "name": "Where is my data?", "acceptedAnswer": {"@type": "Answer", "text": "Without an account, only in your browser. With a free account, in your account, on servers in the EU, and only you can see it. You can delete everything at any time."}}
     ]
@@ -150,9 +164,10 @@
         <div>
           <h2 class="footer-title">Use it</h2>
           <ul>
+            <li><a href="today.html">Today</a></li>
             <li><a href="check.html">Check a job</a></li>
+            <li><a href="checks.html">Applications</a></li>
             <li><a href="proof.html">My proof</a></li>
-            <li><a href="checks.html">My checks</a></li>
           </ul>
         </div>
         <div>

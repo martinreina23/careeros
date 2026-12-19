@@ -28,8 +28,15 @@ create table if not exists public.checks (
   title      text not null default 'Job offer' check (char_length(title) <= 120),
   offer_text text not null default '' check (char_length(offer_text) <= 20000),
   reqs       jsonb not null default '[]'::jsonb,
+  meta       jsonb not null default '{}'::jsonb,   -- company, status, deadline, link, notes, practised answers
   saved_at   timestamptz not null default now()
 );
+
+-- Added in v2 (19 Dec 2026) for projects that already had the table.
+-- Each application keeps its own details in one small JSON object.
+alter table public.checks add column if not exists meta jsonb not null default '{}'::jsonb;
+alter table public.checks drop constraint if exists checks_meta_size;
+alter table public.checks add constraint checks_meta_size check (pg_column_size(meta) <= 20000);
 
 create index if not exists projects_user_idx on public.projects (user_id);
 create index if not exists checks_user_idx on public.checks (user_id);

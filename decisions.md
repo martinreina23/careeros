@@ -14,12 +14,21 @@ Findings used:
 
 ---
 
+## 0. Research behind v2 (19 December 2026)
+
+- **Arnau:** a website convinces, a web app is used again and again (Designing Websites P1, slide 6); sidebar for web apps with many views (slide 53); two type families at most (slide 28); activation and retention day 1/7/30, soft ask for permissions (CRO P3, unit 11).
+- **Market:** internship postings fell more than 15 % from 2023 to 2025 while applications per internship doubled (Handshake, Internships Index 2025). Nearly two thirds of employers hire on skills, and 90 % of them use it in the interview (NACE, Job Outlook 2025).
+- **Competitors:** Teal and Huntr are application trackers with stages, notes and dates; Teal gives a keyword match score. We keep the standard parts and refuse the score: we compare proof, not keywords.
+- **Behaviour:** if-then plans raise goal attainment (Gollwitzer and Sheeran, 2006, d = 0.65); progress towards a goal raises effort (Kivetz, Urminsky and Zheng, 2006).
+- **Interface:** empty states give the direct path to the key task; length and position are read at a glance on dashboards; left vertical navigation is familiar in web apps (Nielsen Norman Group).
+
 ## 1. Structure
 
 | Decision | Why | Class rule |
 |---|---|---|
-| A website that convinces (Home, How it works, For universities) in front of an app that is used (Check a job, My proof, My checks) | Each part has its own job | "Websites and web apps" (Designing Websites, slide 6) |
-| 6 pages + 404. We added **For universities** to the sitemap we presented | The buyer (F4) needs its own page and message | One job per page (CRO part 3) |
+| A website that convinces (Home, How it works, For universities) in front of an app that is used (Today, Check a job, Applications, Interview sheet, My proof) | Each part has its own job, its own frame and its own type sizes | "Websites and web apps" (Designing Websites, slide 6) |
+| App frame: left sidebar on desktop, four tabs at the bottom on phones | Many views on desktop; the thumb on phones | Navigation patterns (Designing Websites, slide 53); NN/g, vertical navigation |
+| Website: 3 pages + 404. App: 5 pages + account. We added **For universities** (v1) and **Today**, **Applications** and the **Interview sheet** (v2) | The buyer (F4) needs its own page; students apply to many offers and need a reason to come back | One job per page (CRO part 3); retention day 1/7/30 (CRO part 3, unit 11) |
 | Same header, menu and footer on every page | Users always know where they are | Heuristic 4: consistency and standards |
 | Top menu with 5 items | Five main sections fit a top bar | Navigation patterns (Designing Websites, slide 53) |
 
@@ -58,7 +67,7 @@ Findings used:
 | Error "The text is too short…" next to the field | Knows how to fix it | — | Heuristic 9: help users recover from errors |
 | `<noscript>` message | Never a blank page | v0 was empty without JS | Progressive enhancement |
 
-## 4. My proof, My checks
+## 4. My proof, Applications, Today, Interview sheet
 
 | Element | Why | Class rule |
 |---|---|---|
@@ -68,7 +77,15 @@ Findings used:
 | "Load example projects" in the empty state | A first-time visitor sees value fast | Activation: value before effort |
 | Confirm before delete; Cancel has the focus | No accidents | Heuristic 5: error prevention |
 | "Delete all my data" | Control over personal data | GDPR: user control |
-| My checks updates its status when your proof changes | Always true, never old | Heuristic 1 |
+| Applications updates the next step when your proof changes | Always true, never old | Heuristic 1 |
+| Applications: status, deadline, link and notes, saved at once with a status line | Students apply to many offers (Handshake 2025) | Efficiency and feedback (slide 6) |
+| Deadline and planned step to the user's own calendar (.ics), no push notifications | A reminder without asking for a permission too early | Push permission: soft ask, timed to value (CRO P3, slide 22) |
+| "When will you do it?" with a day | An if-then plan raises goal attainment (d = 0.65, 94 tests) | Gollwitzer and Sheeran (2006) |
+| Interview sheet: question, example in STAR order, "say it like this", honest answer if missing, "I practised it", print | 90 % of employers that hire on skills use it in the interview (NACE 2025); careers services teach STAR | Pyramid: proof, not claims |
+| Today: "Get started" with real progress only | People try harder near the goal; no fake ticks (brand: always honest) | Goal-gradient (Kivetz et al., 2006); activation (CRO P3, unit 11) |
+| Today: bars for "what you cannot prove yet" | Length is read at a glance | NN/g, dashboards and preattentive processing |
+| The offer's skills come first in the project form, and a new project is linked to every requirement it proves | Less to read, less to do | Hick's law; heuristic 7 (efficiency) |
+| "Download my data" (JSON) | Your data is yours | GDPR article 20 (portability) |
 
 ## 5. How it works, For universities, 404
 
@@ -95,7 +112,8 @@ Findings used:
 | Field border `#7A8597` | Inputs | Form fields need 3:1 | 3.7:1 on white |
 | Pen blue `#2440A0` | Small handwritten notes only: step numbers, "This week", the notes on the home offer | The student's own pen: a human trace, not decoration | 8.9:1 on white |
 | Inter (400, 600, 700) | All text | Made for screens, tall x-height, open licence | — |
-| Inter Tight 700 | Titles (h1, h2, prices) | The display cut of Inter: same family, tighter for big sizes | — |
+| Green / amber / red tints (`--proven-bg`…) | Status pills, the proof bar of each application, the left edge of each answer | The meaning of the status, read at a glance; always with an icon and a word | 6.0–6.3:1 |
+| Stage colours | Preparing (grey), Applied (pen blue), Interview (highlighter), Offer (green), Closed (dashed) | Where each application is, at a glance | 6.0–14.1:1 |
 | Reenie Beanie | Pen notes, a few words at a time | A real ballpoint handwriting. Never for information you need: each note repeats or adds to plain text | — |
 | Scale 1.25 from 16 px: 16 · 20 · 25 · 31 · 39 · 49 · 61 · 76 · 95 | Every size | One ratio, reused everywhere (Designing Websites, slide 30) | Body 16 px, line height 1.5, 65 characters per line |
 
