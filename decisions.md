@@ -14,6 +14,18 @@ Findings used:
 
 ---
 
+## 00000. v3.3 (19 December 2026): the demo without the old text box, and free components adapted
+
+| Element | Why | Rule / source |
+|---|---|---|
+| Demo: the offer shown as a job post (logo, title, company, sections), with what CareerOS found marked; read at once, no button | A text box looked old and made people do work before they saw anything | CRO P3 unit 11: value before effort; heuristic 2 (match the real world: it looks like the offers they read) |
+| Demo: Ctrl+V anywhere reads your own offer; "Paste yours" and "Edit the text" when you want them | Same habit as in the app | Heuristic 4 (consistency) |
+| Beams from LinkedIn, InfoJobs and "any site" into CareerOS | Shows in one look where offers come from, now that the clip button exists | Adapted from Magic UI "Animated Beam" (MIT), rewritten in plain SVG and CSS |
+| A border that lights under the pointer on the demo and the app's intake cards | A small sign that the card is alive, no glow on buttons | Adapted from Magic UI "Magic Card" (MIT) |
+| A soft blur where the card screens fade out | The screens look cut by the card, like Linear does | Adapted from Magic UI "Progressive Blur" (MIT) |
+
+Why adapt and not copy: those libraries are made for React and Tailwind; our site is plain HTML, CSS and JS (the course). We took the idea and wrote it again in a few lines, with credit.
+
 ## 0000. v3.2 (19 December 2026): faster to use, and the cards at the level of Linear, Resend and Attio
 
 **Adrián's feedback:** the home page stays as it is; the right side of cards 1-4 looked made by AI; copying and pasting the offer felt old and slow; "connect LinkedIn and InfoJobs"; "it has to be functional and fast, not only pretty". We opened Linear, Resend and Attio in his browser.

@@ -277,9 +277,16 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   const p2 = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   p2.on('pageerror', e => errors.push('home: ' + e.message));
   await p2.goto(S + 'index.html');
-  await p2.click('#demo-form button[type=submit]');
   await p2.waitForSelector('.demo-item');
-  ok('demo: requirements without an account', (await p2.$$('.demo-item')).length === 6);
+  ok('demo: requirements without an account, no button to press', (await p2.$$('.demo-item')).length === 6);
+  ok('demo: the offer is shown as a job post, with marks', (await p2.textContent('.jp-title')).includes('Junior Marketing Analyst') && (await p2.$$('.job-post mark')).length === 6);
+  await p2.click('#demo-tabs button:has-text("Data intern")');
+  ok('demo: another sample is read at once', (await p2.textContent('.jp-title')).includes('Data Analyst Intern'));
+  await p2.click('#demo-tabs button:has-text("Marketing analyst")');
+  await p2.locator('#demo').scrollIntoViewIfNeeded();
+  await p2.evaluate(t => { const dt = new DataTransfer(); dt.setData('text/plain', t); document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, 'Sales Assistant\nNubo Foods, Madrid\n\nWhat we look for:\n- Excel\n- Good English\n- Customer service');
+  ok('demo: Ctrl+V reads your own offer', (await p2.textContent('.jp-title')).includes('Sales Assistant') && (await p2.textContent('#demo-result h3')).includes('asks for'));
+  await p2.click('#demo-tabs button:has-text("Marketing analyst")');
   const before = await p2.textContent('.next h4');
   await p2.check('input[name="ans-excel"][value="partly"]', { force: true });
   ok('demo: the next step follows your answers', (await p2.textContent('.next h4')) !== before && (await p2.textContent('.next h4')).includes('Excel'));

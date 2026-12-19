@@ -350,6 +350,14 @@
      One box to reach any page, application, project or skills
      guide with the keyboard, like Linear or GitHub. Arrows move,
      Enter opens, Esc closes. ARIA combobox + listbox pattern. */
+  // A border that lights up under the pointer (adapted from Magic UI's Magic Card, MIT).
+  document.addEventListener('pointermove', e => {
+    const c = e.target.closest && e.target.closest('.spot');
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
   function initPalette() {
     const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
     $$('[data-action="open-cmdk"] kbd').forEach(k => { k.textContent = mac ? '⌘K' : 'Ctrl K'; });
@@ -732,19 +740,19 @@
         catch (e) { msg.hidden = false; msg.textContent = 'Your browser did not let us read the clipboard. Press ' + (mac ? '⌘' : 'Ctrl') + '+V on this page instead.'; }
       } }, svg('marker'), 'Paste the offer');
       const type = h('button', { class: 'btn btn-secondary btn-l', type: 'button', onclick: () => { form.hidden = false; $('#offer').focus(); } }, svg('edit'), 'Type or edit it');
-      const drop = h('div', { class: 'intake-drop' },
+      const drop = h('div', { class: 'intake-drop spot' },
         h('p', { class: 'intake-keys', 'aria-hidden': 'true' }, h('kbd', { text: mac ? '⌘' : 'Ctrl' }), h('span', { text: '+' }), h('kbd', { text: 'V' })),
         h('h2', { text: 'Paste a job offer' }),
         h('p', { class: 'muted', text: 'Copy the offer from LinkedIn, InfoJobs or any site and paste it anywhere on this page. It is read at once, here in your browser.' }),
         h('div', { class: 'head-actions' }, paste, type), msg);
       const clipLink = h('a', { class: 'clip-btn', href: bookmarklet(), title: 'Drag me to your bookmarks bar', onclick: e => { e.preventDefault(); toast('Drag the button to your bookmarks bar'); } }, svg('marker'), 'Clip to CareerOS');
       const ways = h('div', { class: 'intake-ways' },
-        h('div', { class: 'way' },
+        h('div', { class: 'way spot' },
           h('p', { class: 'way-k' }, svg('link'), 'From LinkedIn or InfoJobs, in one click'),
           h('p', { text: 'Drag this button to your bookmarks bar. On any offer page, click it: the offer opens here, already read.' }),
           clipLink,
           h('p', { class: 'small muted', text: 'It reads only the page you are looking at, when you click. If it finds nothing, select the offer text first.' })),
-        h('div', { class: 'way' },
+        h('div', { class: 'way spot' },
           h('p', { class: 'way-k' }, svg('scan'), 'No offer at hand?'),
           h('p', { text: 'Try one of ours. It is read in one click.' }),
           h('div', { class: 'samples' }, C.SAMPLES.map(sm => h('button', { class: 'chip-btn', type: 'button', onclick: () => tryRead(sm.text, 'sample') }, sm.name)))));

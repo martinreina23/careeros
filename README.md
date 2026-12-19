@@ -136,5 +136,7 @@ node tests/e2e.js
 
 ## Credits
 
+- Ideas for three effects (animated beam, border that lights under the pointer, progressive blur) come from Magic UI (magicui.design, MIT license). We rewrote them in plain CSS and JavaScript.
+
 - Fonts: Inter (Rasmus Andersson) and Reenie Beanie, SIL Open Font License (`fonts/`).
 - 3D: Three.js (MIT). Renders of the job offer, highlighter, cap, sticky note, folder and index cards: generated with ChatGPT and cut out by us. Icons and logo: drawn by us in SVG.

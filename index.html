@@ -164,25 +164,39 @@
     <!-- 4. TRY IT: value before any account (CRO: show the value first) -->
     <section class="section demo" id="demo" aria-labelledby="demo-title">
       <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow">Try it now, no account</p>
-          <h2 id="demo-title" class="h-section">Check a real-looking offer<br><span class="h-quiet">in under a minute.</span></h2>
-        </div>
-        <div class="demo-card">
-          <form class="demo-offer" id="demo-form" novalidate>
-            <div class="demo-tabs" role="group" aria-label="Sample offers" id="demo-tabs"></div>
-            <label class="visually-hidden" for="demo-text">Job offer text</label>
-            <textarea class="textarea demo-text" id="demo-text" rows="12" spellcheck="false" aria-describedby="demo-help demo-error"></textarea>
-            <p class="help" id="demo-help">Edit it or paste your own offer. It is read here, in your browser: nothing is sent.</p>
-            <p class="error" id="demo-error" hidden>We found no requirements. Paste the part of the offer that says what they look for.</p>
-            <button class="btn btn-primary btn-l" type="submit"><svg aria-hidden="true"><use href="#i-marker"></use></svg>Read the offer</button>
-          </form>
-          <div class="demo-result" id="demo-result" aria-live="polite">
-            <div class="demo-empty">
-              <img src="img/obj-marker.webp" alt="" width="521" height="557" loading="lazy" decoding="async">
-              <p>Press <b>Read the offer</b>. The requirements appear here, and you say which ones you can prove.</p>
-            </div>
+        <div class="section-head demo-head">
+          <div>
+            <p class="eyebrow">Try it now, no account</p>
+            <h2 id="demo-title" class="h-section">Check a real-looking offer<br><span class="h-quiet">in under a minute.</span></h2>
           </div>
+          <figure class="beams">
+            <ul class="beam-src" role="list">
+              <li><span class="src-dot"><svg aria-hidden="true"><use href="#i-users"></use></svg></span>LinkedIn</li>
+              <li><span class="src-dot"><svg aria-hidden="true"><use href="#i-board"></use></svg></span>InfoJobs</li>
+              <li><span class="src-dot"><svg aria-hidden="true"><use href="#i-link"></use></svg></span>Any site</li>
+            </ul>
+            <svg class="beam-svg" viewBox="0 0 160 136" preserveAspectRatio="none" aria-hidden="true">
+              <defs><linearGradient id="beam-g" x1="0" x2="1"><stop offset="0" stop-color="#FFD93D" stop-opacity="0"/><stop offset=".5" stop-color="#E9BE12"/><stop offset="1" stop-color="#14213D"/></linearGradient></defs>
+              <path class="b-base" d="M0 18 C 80 18 80 68 160 68"/><path class="b-base" d="M0 68 L 160 68"/><path class="b-base" d="M0 118 C 80 118 80 68 160 68"/>
+              <path class="b-run" pathLength="100" style="--d:0s" d="M0 18 C 80 18 80 68 160 68"/><path class="b-run" pathLength="100" style="--d:.9s" d="M0 68 L 160 68"/><path class="b-run" pathLength="100" style="--d:1.8s" d="M0 118 C 80 118 80 68 160 68"/>
+            </svg>
+            <span class="beam-node"><svg class="logo-mark" aria-hidden="true"><use href="#i-mark"></use></svg></span>
+            <figcaption>One click from LinkedIn and InfoJobs, or paste from any site.</figcaption>
+          </figure>
+        </div>
+        <div class="demo-card spot">
+          <div class="demo-offer">
+            <div class="demo-tabs" role="group" aria-label="Sample offers" id="demo-tabs"></div>
+            <article class="job-post" id="demo-post" tabindex="0" aria-label="The offer, with what CareerOS found marked"></article>
+            <form class="demo-edit" id="demo-form" novalidate hidden>
+              <label class="label" for="demo-text">Paste or edit the offer</label>
+              <textarea class="textarea demo-text" id="demo-text" rows="10" spellcheck="false" aria-describedby="demo-help demo-error" placeholder="Paste the whole offer: the title, the company and what they look for."></textarea>
+              <p class="error" id="demo-error" hidden>We found no requirements. Paste the part of the offer that says what they look for.</p>
+              <button class="btn btn-primary" type="submit"><svg aria-hidden="true"><use href="#i-marker"></use></svg>Read the offer</button>
+            </form>
+            <p class="demo-hint" id="demo-help"><kbd>Ctrl</kbd><span aria-hidden="true">+</span><kbd>V</kbd> anywhere here reads your own offer. Nothing is sent: it is read in your browser. <button class="link-btn" type="button" id="demo-edit-btn">Edit the text</button></p>
+          </div>
+          <div class="demo-result" id="demo-result" aria-live="polite"></div>
         </div>
       </div>
     </section>

@@ -288,3 +288,9 @@ mark, .mark {
     scroll-behavior: auto !important;
   }
 }
+
+/* A border that lights up under the pointer (adapted from Magic UI's Magic Card, MIT) */
+.spot { position: relative; isolation: isolate; }
+.spot::before { content: ""; position: absolute; inset: 0; z-index: 2; padding: 1.5px; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, -999px) var(--my, -999px), rgba(233, 190, 18, .95), rgba(233, 190, 18, .25) 40%, transparent 70%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity 300ms var(--ease); pointer-events: none; }
+.spot:hover::before { opacity: 1; }
+@media (hover: none) { .spot::before { display: none; } }

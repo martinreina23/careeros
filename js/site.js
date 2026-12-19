@@ -188,32 +188,100 @@
      account and it comes with you (sessionStorage). */
   const demo = $('#demo-form');
   if (demo && C) {
-    const tabs = $('#demo-tabs'), ta = $('#demo-text'), out = $('#demo-result'), err = $('#demo-error');
-    C.SAMPLES.forEach((s, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = s.name;
-      b.setAttribute('aria-pressed', String(i === 0));
-      b.addEventListener('click', () => {
-        ta.value = s.text;
-        $$('button', tabs).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-        demo.requestSubmit();
-      });
-      tabs.append(b);
-    });
-    ta.value = C.SAMPLES[0].text;
-
+    const tabs = $('#demo-tabs'), ta = $('#demo-text'), out = $('#demo-result'), err = $('#demo-error'), post = $('#demo-post'), editBtn = $('#demo-edit-btn');
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
     const icon = id => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('aria-hidden', 'true'); const u = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u.setAttribute('href', '#i-' + id); s.append(u); return s; };
+    let current = C.SAMPLES[0].text;
 
-    demo.addEventListener('submit', e => {
+    const press = b => $$('button', tabs).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    C.SAMPLES.forEach((smp, i) => {
+      const b = el('button', null, smp.name);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(i === 0));
+      b.addEventListener('click', () => { press(b); show(smp.text, 'sample'); });
+      tabs.append(b);
+    });
+    const own = el('button', 'own', 'Paste yours');
+    own.type = 'button';
+    own.setAttribute('aria-pressed', 'false');
+    own.addEventListener('click', () => { press(own); openEdit(''); });
+    tabs.append(own);
+
+    function openEdit(text) { ta.value = text; demo.hidden = false; post.hidden = true; editBtn.hidden = true; ta.focus(); }
+    function closeEdit() { demo.hidden = true; post.hidden = false; editBtn.hidden = false; }
+    editBtn.addEventListener('click', () => openEdit(current));
+
+    // The offer as a job post: title, company, headings, bullets; what CareerOS found is marked.
+    function renderPost(text, found) {
+      const lines = text.split('\n');
+      const ids = found.map(r => r.id), optional = {};
+      found.forEach(r => { optional[r.id] = r.optional; });
+      const done = new Set();
+      let n = 0;
+      const marked = line => {
+        const frag = document.createDocumentFragment();
+        const ranges = [];
+        ids.forEach(id => {
+          if (done.has(id)) return;
+          let best = null;
+          C.SKILL[id].re.forEach(re => { const m = re.exec(line); if (m && (!best || m.index < best.index)) best = { a: m.index, b: m.index + m[0].length, id: id }; });
+          if (best && !ranges.some(r => best.a < r.b && r.a < best.b)) { ranges.push(best); done.add(id); }
+        });
+        ranges.sort((x, y) => x.a - y.a);
+        let at = 0;
+        ranges.forEach(r => { frag.append(line.slice(at, r.a)); const m = el('mark', optional[r.id] ? 'is-optional' : '', line.slice(r.a, r.b)); m.style.setProperty('--i', n++); frag.append(m); at = r.b; });
+        frag.append(line.slice(at));
+        return frag;
+      };
+      const head = el('header', 'jp-head');
+      const title = (lines[0] || 'Job offer').trim(), company = (lines[1] || '').trim();
+      head.append(el('span', 'jp-logo', (company || title).charAt(0).toUpperCase()), (() => { const d = el('div'); d.append(el('h3', 'jp-title', title), el('p', 'jp-meta', company.replace(/\.?\s*Fictional company for this demo\.?/i, ''))); return d; })());
+      const body = el('div', 'jp-body');
+      let list = null;
+      lines.slice(2).forEach(raw => {
+        const line = raw.trim();
+        if (!line) { list = null; return; }
+        if (/^[-*•·]/.test(line)) {
+          if (!list) { list = el('ul'); body.append(list); }
+          const li = el('li'); li.append(marked(line.replace(/^[-*•·]\s*/, ''))); list.append(li);
+        } else if (/:$/.test(line) || (line.split(/\s+/).length <= 5 && !/[.]$/.test(line))) {
+          list = null; body.append(el('h4', null, line.replace(/:$/, '')));
+        } else { list = null; const p = el('p'); p.append(marked(line)); body.append(p); }
+      });
+      if (/Fictional company/i.test(text)) body.append(el('p', 'jp-note', 'Fictional company, for this demo.'));
+      post.replaceChildren(head, body);
+    }
+
+    function show(text, how) {
+      const t = String(text || '').trim();
+      const found = C.detectSkills(t);
+      if (!found.length) { openEdit(t); err.hidden = false; ta.setAttribute('aria-invalid', 'true'); return false; }
+      err.hidden = true; ta.removeAttribute('aria-invalid');
+      current = t;
+      closeEdit();
+      renderPost(t, found);
+      result(found);
+      if (how) track('demo_offer_read', { requirements: found.length, how: how });
+      return true;
+    }
+    demo.addEventListener('submit', e => { e.preventDefault(); show(ta.value, 'typed'); });
+    ta.addEventListener('paste', () => setTimeout(() => { if (ta.value.trim().length > 120) show(ta.value, 'paste'); }, 0));
+
+    // Paste anywhere in the demo (or on the page while the demo is on screen).
+    let demoInView = false;
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { demoInView = es[0].isIntersecting; }, { threshold: .3 }).observe($('#demo'));
+    document.addEventListener('paste', e => {
+      const tgt = e.target;
+      if (tgt === ta || /input|textarea|select/i.test(tgt.tagName) || tgt.isContentEditable) return;
+      if (!demoInView && !tgt.closest('#demo')) return;
+      const t = (e.clipboardData && e.clipboardData.getData('text')) || '';
+      if (!t.trim()) return;
       e.preventDefault();
-      const found = C.detectSkills(ta.value);
-      err.hidden = found.length > 0;
-      ta.setAttribute('aria-invalid', String(!found.length));
-      if (!found.length) { ta.focus(); return; }
-      track('demo_offer_read', { requirements: found.length });
+      press(own);
+      show(t, 'paste');
+    });
 
+    function result(found) {
       const answers = {};
       const head = el('div');
       head.append(el('h3', null, 'This offer asks for ' + found.length + ' things'), el('p', 'small muted', 'Be honest: can you prove each one with a project, a job or a course?'));
@@ -225,8 +293,7 @@
         li.style.setProperty('--i', i);
         const fs = el('fieldset');
         const lg = el('legend', 'demo-skill', C.label(r.id) + ' ');
-        const tag = el('span', 'tag', r.optional ? 'Nice to have' : 'Required');
-        lg.append(tag);
+        lg.append(el('span', 'tag', r.optional ? 'Nice to have' : 'Required'));
         const group = el('div', 'answer');
         [['proven', 'Yes, with a result'], ['partly', 'Yes, no result'], ['missing', 'Not yet']].forEach(([v, t]) => {
           const lab = el('label');
@@ -244,38 +311,48 @@
       const summary = el('div', 'demo-summary');
       const nextBox = el('div');
       const cta = el('div', 'demo-cta');
-      const ctaText = el('p', null, 'Keep this offer, link your real projects and follow it until the interview.');
       const go = el('a', 'btn btn-primary');
       go.href = loggedIn ? 'app/check.html?demo=1' : 'signup.html?from=demo';
       go.append(document.createTextNode(loggedIn ? 'Open it in my CareerOS ' : 'Save it: create a free account '), icon('arrow'));
       go.addEventListener('click', () => {
-        try { sessionStorage.setItem('careeros.demo', JSON.stringify({ text: ta.value.slice(0, 20000) })); } catch (x) { /* fine */ }
+        try { sessionStorage.setItem('careeros.demo', JSON.stringify({ text: current.slice(0, 20000) })); } catch (x) { /* fine */ }
         track('demo_cta');
       });
-      cta.append(ctaText, go);
+      cta.append(el('p', null, 'Keep this offer, link your real projects and follow it until the interview.'), go);
 
       function paint() {
         const rows = found.map(r => {
-          const s = answers[r.id];
-          const project = s === 'missing' ? null : { id: 'demo-' + r.id, name: 'your ' + C.label(r.id) + ' project', result: s === 'proven' ? 'yes' : '', skills: [r.id] };
-          return { skill: r.id, optional: r.optional, project: project, status: s };
+          const st = answers[r.id];
+          const project = st === 'missing' ? null : { id: 'demo-' + r.id, name: 'your ' + C.label(r.id) + ' project', result: st === 'proven' ? 'yes' : '', skills: [r.id] };
+          return { skill: r.id, optional: r.optional, project: project, status: st };
         });
         const c = C.countStatus(rows);
         summary.replaceChildren();
         [['proven', 'Proven'], ['partly', 'Partly proven'], ['missing', 'Missing']].forEach(([k, w]) => {
-          const s = el('span', 'status'); s.dataset.status = k; s.append(icon(k), document.createTextNode(c[k] + ' ' + w.toLowerCase()));
-          summary.append(s);
+          const sp = el('span', 'status'); sp.dataset.status = k; sp.append(icon(k), document.createTextNode(c[k] + ' ' + w.toLowerCase()));
+          summary.append(sp);
         });
-        const n = C.nextStep(rows);
+        const nx = C.nextStep(rows);
         const box = el('section', 'next');
         box.setAttribute('aria-label', 'Your next step');
-        box.append(el('p', 'next-kicker', 'YOUR NEXT STEP'), el('h4', null, n.title), el('p', null, n.why));
+        box.append(el('p', 'next-kicker', 'YOUR NEXT STEP'), el('h4', null, nx.title), el('p', null, nx.why));
         nextBox.replaceChildren(box);
       }
       paint();
       out.replaceChildren(head, list, summary, nextBox, cta);
-    });
+    }
+
+    show(current, null);
   }
+
+  // A border that lights up under the pointer (adapted from Magic UI's Magic Card, MIT).
+  document.addEventListener('pointermove', e => {
+    const c = e.target.closest && e.target.closest('.spot');
+    if (!c) return;
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
 
   /* 6. UNIVERSITIES: book a demo (a demo form: nothing is sent) */
   const uni = $('#uni-form');

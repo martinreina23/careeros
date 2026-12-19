@@ -218,7 +218,7 @@
 
 /* 6. DEMO ------------------------------------------------------ */
 .demo { background: #F7F8FA; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.demo-card { display: grid; background: #FFFFFF; border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; }
+.demo-card { display: grid; grid-template-columns: minmax(0, 1fr); background: #FFFFFF; border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; }
 @media (min-width: 60em) { .demo-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .demo-offer { display: grid; gap: var(--s3); align-content: start; padding: var(--s5); border-bottom: 1px solid var(--line); }
 @media (min-width: 60em) { .demo-offer { padding: var(--s6); border-bottom: 0; border-right: 1px solid var(--line); } }
@@ -227,6 +227,48 @@
 .demo-tabs button:hover { border-color: var(--ink); color: var(--ink); }
 .demo-tabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
 .demo-text { min-height: 17rem; font-size: var(--fs-s); line-height: 1.65; background: #FCFCFD; }
+/* Where offers come from: three sources, beams into CareerOS (adapted from Magic UI's Animated Beam, MIT) */
+.demo-head { display: grid; gap: var(--s6); align-items: end; max-width: none; }
+@media (min-width: 60em) { .demo-head { grid-template-columns: minmax(0, 1fr) auto; } }
+.beams { display: grid; grid-template-columns: auto 160px auto; align-items: center; margin: 0; }
+.beam-src { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.beam-src li { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 6px; border: 1px solid var(--line); border-radius: var(--r-pill); background: #FFFFFF; font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px rgba(20, 33, 61, .04); }
+.src-dot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-2); color: var(--ink-2); }
+.src-dot svg { width: 13px; height: 13px; }
+.beam-svg { width: 160px; height: 136px; overflow: visible; }
+.b-base { fill: none; stroke: var(--line-strong); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.b-run { fill: none; stroke: url(#beam-g); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 26 100; stroke-dashoffset: 26; animation: beam-run 2.7s cubic-bezier(.4, 0, .2, 1) infinite; animation-delay: var(--d, 0s); }
+@keyframes beam-run { from { stroke-dashoffset: 26; } to { stroke-dashoffset: -100; } }
+.beam-node { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--ink); box-shadow: 0 1px 0 rgba(255, 255, 255, .1) inset, 0 16px 30px -10px rgba(20, 33, 61, .45); }
+.beam-node .logo-mark { width: 30px; height: 30px; }
+.beams figcaption { grid-column: 1 / -1; margin-top: var(--s3); font-size: var(--fs-xs); color: var(--muted); }
+@media (max-width: 40em) { .beams { grid-template-columns: auto 90px auto; } .beam-svg { width: 90px; } }
+@media (prefers-reduced-motion: reduce) { .b-run { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; opacity: .5; } }
+
+/* The offer as a job post, with what CareerOS found marked */
+.job-post { display: grid; align-content: start; max-height: 440px; overflow: auto; padding: var(--s5); border: 1px solid var(--line); border-radius: 16px; background: #FFFFFF; scrollbar-width: thin; }
+@media (max-width: 59.99em) { .job-post { max-height: none; overflow: visible; } }
+.job-post:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
+.jp-head { display: flex; align-items: center; gap: var(--s3); padding-bottom: var(--s4); margin-bottom: var(--s2); border-bottom: 1px solid var(--line); }
+.jp-logo { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: #E8EEFF; color: #2440A0; font-weight: 700; font-size: 18px; }
+.jp-title { font-size: 18px; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; }
+.jp-meta { font-size: 13px; color: var(--muted); }
+.jp-body h4 { margin: var(--s4) 0 var(--s2); font-size: 13px; font-weight: 700; color: var(--ink); }
+.jp-body ul { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+.jp-body li::marker { color: var(--line-strong); }
+.jp-body p { margin-top: var(--s2); font-size: 14px; color: var(--ink-2); }
+.jp-body .jp-note { margin-top: var(--s4); font-size: 12px; color: var(--muted); }
+.job-post mark { color: var(--ink); font-weight: 600; background-repeat: no-repeat; background-size: 100% 100%; animation: sweep-in 520ms var(--ease) both; animation-delay: calc(200ms + var(--i, 0) * 120ms); }
+.job-post mark.is-optional { background: linear-gradient(100deg, transparent 0 .25em, var(--highlight-soft) .3em calc(100% - .3em), transparent calc(100% - .25em)) no-repeat 0 0 / 100% 100%; animation: none; font-weight: 500; }
+.demo-edit { display: grid; gap: var(--s3); }
+.demo-edit .btn { justify-self: start; }
+.demo-hint { font-size: var(--fs-xs); color: var(--muted); }
+.demo-hint kbd { padding: 0 5px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px; background: #FFFFFF; font: 600 11px var(--font); color: var(--ink); }
+.link-btn { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.demo-tabs .own { border-style: dashed; }
+@media (prefers-reduced-motion: reduce) { .job-post mark { animation: none; } }
+
+
 .demo-offer .btn { justify-self: start; }
 .demo-result { padding: var(--s5); display: grid; align-content: start; gap: var(--s4); min-height: 420px; }
 @media (min-width: 60em) { .demo-result { padding: var(--s6); } }
@@ -239,7 +281,7 @@
 @media (min-width: 30em) { .demo-item { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
 .demo-item legend, .demo-item .demo-skill { font-weight: 700; display: flex; align-items: center; gap: var(--s2); }
 .demo-item fieldset { border: 0; padding: 0; margin: 0; display: contents; }
-.answer { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface-2); }
+.answer { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 3px; border-radius: 10px; background: var(--surface-2); }
 .answer label { position: relative; }
 .answer input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
 .answer span { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 8px; font-size: var(--fs-xs); font-weight: 600; color: var(--ink-2); cursor: pointer; white-space: nowrap; transition: background-color var(--t-fast), color var(--t-fast); }
@@ -298,7 +340,8 @@
 .sc-stage { position: relative; align-self: stretch; min-height: 380px; margin: 0 calc(-1 * var(--s5)) calc(-1 * var(--s5)); overflow: hidden; border-top: 1px solid var(--line); background: radial-gradient(circle, rgba(20, 33, 61, .09) 1px, transparent 1.2px) 0 0 / 20px 20px; }
 @media (min-width: 60em) { .sc-stage { min-height: 470px; margin: calc(-1 * var(--s7)) calc(-1 * var(--s7)) calc(-1 * var(--s7)) 0; border-top: 0; border-left: 1px solid var(--line); } }
 .sc-stage > * { position: absolute; }
-@media (max-width: 59.99em) { .sc-stage > * { zoom: .74; } .sc-stage { min-height: 330px; } .pop-cal { display: none; } }
+.sc-stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 110px; pointer-events: none; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); -webkit-mask-image: linear-gradient(to bottom, transparent, #000 75%); mask-image: linear-gradient(to bottom, transparent, #000 75%); }
+@media (max-width: 59.99em) { .sc-stage > * { zoom: .74; } .sc-stage { min-height: 330px; } .sc-stage .pop-cal { display: none; } }
 .win { left: 56px; top: 56px; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid rgba(20, 33, 61, .09); border-radius: 14px; color: var(--ink); font-size: 14px; line-height: 1.4; box-shadow: 0 1px 2px rgba(20, 33, 61, .05), 0 28px 56px -16px rgba(20, 33, 61, .2); -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 97%); mask-image: linear-gradient(to bottom, #000 62%, transparent 97%); }
 .win-bar { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
 .win-bar b { font-weight: 600; }
