@@ -72,17 +72,18 @@
     { id: 'excel', label: 'Excel', re: [/\bexcel\b/i, /\bspreadsheets?\b/i, /\bpivot tables?\b/i, /\bhojas? de c[aá]lculo/i] },
     { id: 'teamwork', label: 'Teamwork', re: [/\bteam ?work\b/i, /\bteam players?\b/i, /\bwork(?:ing)? (?:in|as) a team\b/i, /\bcollaborat\w*/i, /\btrabajo en equipo/i] },
     { id: 'communication', label: 'Communication', re: [/\bcommunicat\w*/i, /\bpresent(?:ing|ation|ations|s)?\b/i, /\bpublic speaking\b/i, /\bcomunicaci/i, /\bpresentaciones/i] },
-    { id: 'reporting', label: 'Reporting', re: [/\breport(?:s|ing)?\b/i, /\bdashboards?\b/i, /\bkpis?\b/i, /\binformes?\b/i] },
+    { id: 'reporting', label: 'Reporting', re: [/\breport(?:s|ing)?\b/i, /\bdashboards?\b/i, /\bkpis?\b/i, /\bpower ?bi\b/i, /\btableau\b/i, /\blooker studio\b/i, /\binformes?\b/i] },
     { id: 'english', label: 'English', re: [/\benglish\b/i, /\bingl[eé]s/i] },
     { id: 'spanish', label: 'Spanish', re: [/\bspanish\b/i, /\bespa[nñ]ol\b/i] },
     { id: 'analytics', label: 'Google Analytics', re: [/\bgoogle analytics\b/i, /\bga4\b/i, /\bweb analytics\b/i] },
-    { id: 'data', label: 'Data analysis', re: [/\bdata analys[ie]s\b/i, /\banaly[sz](?:e|ing) data\b/i, /\ban[aá]lisis de datos/i] },
+    { id: 'data', label: 'Data analysis', re: [/\bdata analys[ie]s\b/i, /\banaly[sz](?:e|ing) data\b/i, /\banalytical (?:skills|mind|thinking)\b/i, /\ban[aá]lisis de datos/i] },
     { id: 'social', label: 'Social media', re: [/\bsocial media\b/i, /\binstagram\b/i, /\btiktok\b/i, /\bcommunity manag\w*/i, /\bredes sociales/i] },
     { id: 'writing', label: 'Copywriting', re: [/\bcopywriting\b/i, /\bwrit(?:e|ing) (?:short )?(?:posts|content|copy)\b/i, /\bcontent creation\b/i] },
     { id: 'design', label: 'Canva and design', re: [/\bcanva\b/i, /\bfigma\b/i, /\bphotoshop\b/i, /\badobe\b/i] },
     { id: 'sql', label: 'SQL', re: [/\bsql\b/i] },
     { id: 'python', label: 'Python', re: [/\bpython\b/i] },
     { id: 'crm', label: 'CRM', re: [/\bcrm\b/i, /\bsalesforce\b/i, /\bhubspot\b/i] },
+    { id: 'abtest', label: 'A/B testing', re: [/\ba\/b[ -]?test\w*/i, /\bab testing\b/i, /\bsplit test\w*/i, /\btests? a\/b\b/i] },
     { id: 'seo', label: 'SEO and ads', re: [/\bseo\b/i, /\bsem\b/i, /\bgoogle ads\b/i] },
     { id: 'pm', label: 'Project management', re: [/\bproject management\b/i, /\bmanag(?:e|ing) projects\b/i, /\btrello\b/i, /\basana\b/i] },
     { id: 'research', label: 'Market research', re: [/\bmarket research\b/i, /\bsurveys?\b/i, /\bcompetitor analysis\b/i, /\binvestigaci[oó]n de mercados?/i] },
@@ -114,7 +115,8 @@
     research: 'Run a 10-question survey with 20 people and write down the 3 main findings.',
     customer: 'Write down one time you helped a customer or a user, and what came out of it.',
     sales: 'Write down one time you sold something or convinced someone, with the result.',
-    leadership: 'Write down one time you led a group: how many people, what you decided, and the result.'
+    leadership: 'Write down one time you led a group: how many people, what you decided, and the result.',
+    abtest: 'Run a small A/B test: two versions of one post or email for the same audience, and write down which one won and by how much.'
   };
 
   // A fictional offer to try the tool in one click.
@@ -255,6 +257,17 @@
   // Finds the skills in the offer, in the order they appear, and marks
   // a skill as optional when its line says "nice to have" (or similar).
   function detectSkills(text) {
+    const lines = text.split('\n');
+    // The last heading above each line ("Nice to have:", "Requirements"):
+    // a short line without a bullet, or a line that ends with ":".
+    let heading = '';
+    const headingOf = lines.map(line => {
+      const t = line.trim();
+      const isBullet = /^[-*•·]/.test(t);
+      const hasSkill = SKILLS.some(s => s.re.some(r => r.test(t)));
+      if (t && !isBullet && (/:$/.test(t) || (t.split(/\s+/).length <= 4 && !hasSkill))) heading = t;
+      return heading;
+    });
     return SKILLS
       .map(s => {
         const hits = s.re.map(r => text.search(r)).filter(i => i >= 0);
@@ -262,12 +275,24 @@
       })
       .filter(x => x.at >= 0)
       .sort((a, b) => a.at - b.at)
-      .map(x => {
-        const lineStart = text.lastIndexOf('\n', x.at) + 1;
-        const lineEnd = text.indexOf('\n', x.at);
-        const line = text.slice(lineStart, lineEnd < 0 ? text.length : lineEnd);
-        return { id: x.id, optional: OPTIONAL.test(line) };
-      });
+      .map(x => ({ id: x.id, optional: isOptional(text, x.at, lines, headingOf) }));
+  }
+
+  // A skill is optional only if its own part of the sentence says so
+  // ("Fluent English, Spanish is a plus": only Spanish), if the line starts
+  // with "Nice to have:", or if it is listed under a "Nice to have" heading.
+  function isOptional(text, at, lines, headingOf) {
+    const lineIndex = text.slice(0, at).split('\n').length - 1;
+    const line = lines[lineIndex];
+    const col = at - (text.lastIndexOf('\n', at - 1) + 1);
+    const start = Math.max(line.lastIndexOf(',', col), line.lastIndexOf(';', col)) + 1;
+    const ends = [line.indexOf(',', col), line.indexOf(';', col)].filter(i => i >= 0);
+    const clause = line.slice(start, ends.length ? Math.min.apply(null, ends) : line.length);
+    if (OPTIONAL.test(clause)) return true;
+    const colon = line.indexOf(':');
+    if (colon >= 0 && colon < col && OPTIONAL.test(line.slice(0, colon))) return true;
+    const heading = headingOf[lineIndex];
+    return heading !== line.trim() && OPTIONAL.test(heading);
   }
 
   // The first line of the offer is its title.
