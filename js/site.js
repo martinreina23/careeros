@@ -104,17 +104,21 @@
     function play(fast) {
       if (played) return;
       played = true;
-      const k = parseFloat(getComputedStyle(inner).getPropertyValue('--k')) || 1;
-      const box = inner.getBoundingClientRect();
-      const marker = $('.obj-marker', inner), cap = $('.obj-cap', inner);
-      const at = el => { const r = el.getBoundingClientRect(); return { x0: (r.left - box.left) / k, x1: (r.right - box.left) / k, y: (r.top + r.height * .62 - box.top) / k }; };
+      const marker = $('.obj-marker', inner), cap = $('.obj-cap', inner), paper = $('.paper', inner);
+      // Where each word will be when the sheet has landed. We read the layout
+      // (offsetLeft/offsetTop), not the screen: the sheet is still sliding in
+      // when this starts, and the screen position would put the pen in the air.
+      const at = el => {
+        const x = paper.offsetLeft + el.offsetLeft, y = paper.offsetTop + el.offsetTop;
+        return { x0: x, x1: x + el.offsetWidth, y: y + el.offsetHeight * .62 };
+      };
       // The tip of the pen in its picture: 4.2 % from the left, 96.9 % from the top.
       const mw = marker.offsetWidth, mh = marker.offsetHeight;
       const home = { x: marker.offsetLeft + mw * .042, y: marker.offsetTop + mh * .969 };
       const T = (x, y, r) => 'translate(' + (x - home.x).toFixed(1) + 'px,' + (y - home.y).toFixed(1) + 'px) rotate(' + (r || 0) + 'deg)';
       const hls = $$('.hl', inner);
       const speed = fast ? .15 : 1;
-      const MOVE = 420 * speed, STROKE = 620 * speed, START = 350 * speed;
+      const MOVE = 420 * speed, STROKE = 620 * speed, START = 650 * speed;   // the sheet lands first
       const frames = [{ transform: T(home.x, home.y, 0), offset: 0 }];
       let time = START;
       const total = START + hls.length * (MOVE + STROKE) + MOVE;
