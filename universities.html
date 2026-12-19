@@ -3,149 +3,119 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>For universities · CareerOS</title>
-  <meta name="description" content="Help your students prepare for real offers with their own proof, and see which skills they most often cannot prove.">
-  <meta property="og:title" content="For universities · CareerOS">
-  <meta property="og:description" content="Help your students prepare for real offers with their own proof, and see which skills they most often cannot prove.">
-  <meta property="og:type" content="website">
-  <meta name="theme-color" content="#14213D">
+  <title>CareerOS for universities · See what your students can prove</title>
+  <meta name="description" content="For careers offices: see which skills your students cannot prove yet, before they apply. Without names.">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css">
-  <!-- Adds the "js" class before the first paint, so the mobile menu does not jump (CLS). -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/site.css">
+  <style>@media (min-width: 60em) { .grid-split { grid-template-columns: 1fr 1fr; } }</style>
   <script>document.documentElement.classList.add('js');</script>
+  <script src="js/icons.js" defer></script>
   <script src="js/config.js" defer></script>
   <script src="js/cloud.js" defer></script>
-  <script src="js/app.js" defer></script>
+  <script src="js/site.js" defer></script>
 </head>
-<body data-page="unis">
-  <!-- Icon set: status icons are always shown together with a word. -->
-  <svg class="visually-hidden" aria-hidden="true" focusable="false">
-    <symbol id="i-proven" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-partly" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 1.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></symbol>
-    <symbol id="i-missing" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.6"/></symbol>
-    <symbol id="i-no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
-    <symbol id="i-yes" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  </svg>
+<body class="site">
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="index.html" aria-label="CareerOS home"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="7" fill="#14213D"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#F4F6FA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CareerOS</span></a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-      <nav id="site-nav" class="site-nav" aria-label="Main">
-        <ul>
-          <li><a href="how-it-works.html">How it works</a></li>
-          <li><a href="universities.html" aria-current="page">For universities</a></li>
-          <li><a class="nav-account" id="nav-account" href="account.html">Log in</a></li>
-          <li><a class="btn btn-primary nav-cta" href="today.html">Open CareerOS</a></li>
+  <header class="site-header" id="top">
+    <div class="wrap header-row">
+      <a class="logo" href="index.html" aria-label="CareerOS, home">
+        <svg class="logo-mark logo-anim" viewBox="0 0 64 64" aria-hidden="true">
+          <defs><clipPath id="hdr-j2"><polygon points="30.89,48.82 56.89,19.32 46.11,15.68 20.11,45.18"/></clipPath></defs>
+          <rect width="64" height="64" rx="15" fill="#14213D"/>
+          <g transform="translate(-2.3 -1.8)">
+            <polygon class="lm-a" points="11.72,38.91 26.72,51.91 30.28,41.09 15.28,28.09" fill="#FFD93D"/>
+            <polygon class="lm-b" points="30.89,48.82 56.89,19.32 46.11,15.68 20.11,45.18" fill="#FFD93D" fill-opacity=".94"/>
+            <polygon class="lm-c" points="11.72,38.91 26.72,51.91 30.28,41.09 15.28,28.09" fill="#E9BE12" clip-path="url(#hdr-j2)"/>
+          </g>
+        </svg>
+        <span>CareerOS</span>
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul role="list">
+          <li><a href="index.html#story">How it works</a></li>
+          <li><a href="index.html#demo">Try it</a></li>
+          <li><a href="universities.html">For universities</a></li>
+          <li><a href="how-it-works.html">FAQ</a></li>
         </ul>
+        <div class="nav-actions" data-when="out">
+          <a class="btn btn-ghost" href="login.html">Log in</a>
+          <a class="btn btn-primary" href="signup.html">Start free</a>
+        </div>
+        <div class="nav-actions" data-when="in" hidden>
+          <a class="btn btn-primary" href="app/index.html">Open my CareerOS<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+        </div>
       </nav>
+      <button class="btn btn-ghost btn-icon nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
     </div>
   </header>
+
   <main id="main">
-    <div class="wrap">
-      <div class="page-head">
+    <section class="page-hero">
+      <div class="wrap">
         <p class="eyebrow">For university careers offices</p>
-        <h1>See what your students can prove, before they apply.</h1>
-        <p>CareerOS helps your students prepare for one real offer at a time, with their own projects. Your office sees what they most often cannot prove yet.</p>
+        <h1 class="h-section" style="margin-top:12px">See what your students can prove,<br><span class="h-quiet">before they apply.</span></h1>
+        <p class="lead">CareerOS helps your students prepare for one real offer at a time, with their own projects. Your office sees what they most often cannot prove yet, without names.</p>
+        <div class="hero-actions"><a class="btn btn-primary btn-l" href="#book">Book a 20-minute demo</a><a class="btn btn-secondary btn-l" href="index.html#demo">Try the student check</a></div>
+      </div>
+    </section>
+    <div class="wrap section">
+      <h2 class="h-section" style="font-size:var(--fs-2xl)">What your office gets</h2>
+      <div class="cards-3">
+        <div><h3>Better interviews</h3><p class="muted">Students arrive with real examples, in STAR order, not general answers.</p></div>
+        <div><h3>A monthly report</h3><p class="muted">The skills your students most often cannot prove, without names. Where to put the next workshop.</p></div>
+        <div><h3>Less CV review time</h3><p class="muted">More time on the one thing each student should do next.</p></div>
       </div>
 
-      <section class="section" aria-labelledby="u-gets">
-        <h2 id="u-gets">What your office gets</h2>
-        <ul class="gets mt-5">
-          <li><span>Students who arrive at interviews with real examples, not general answers.</span></li>
-          <li><span>A monthly report of the skills your students most often cannot prove, without names.</span></li>
-          <li><span>Less time on general CV reviews, more time on the one thing each student should do next.</span></li>
-        </ul>
-      </section>
-
-      <section class="section" aria-labelledby="u-example">
-        <div class="section-head">
-          <h2 id="u-example">Example: what your office would see</h2>
-          <p>This shows your team where to put a workshop. Names appear only if a student decides to share a check.</p>
+      <div class="unis-card" style="margin-top:var(--s8)">
+        <div>
+          <h2 class="h-section" style="font-size:var(--fs-2xl)">Example: what your office would see</h2>
+          <p class="lead" style="margin-top:var(--s3)">Names appear only if a student decides to share a check. Idea for a workshop: “Show the result”, one hour to add a number to a class project.</p>
         </div>
-        <div class="table-wrap">
-          <table>
-            <caption>Example data (fictional): 120 offer checks in one internship season</caption>
-            <thead><tr><th scope="col">Requirement</th><th scope="col">Checks where it was missing</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Presenting results</th><td><span class="bar-cell"><span class="bar" aria-hidden="true"><span style="--v:38.3%"></span></span><span class="bar-value">46 of 120</span></span></td></tr>
-              <tr><th scope="row">Reporting</th><td><span class="bar-cell"><span class="bar" aria-hidden="true"><span style="--v:34.2%"></span></span><span class="bar-value">41 of 120</span></span></td></tr>
-              <tr><th scope="row">Excel</th><td><span class="bar-cell"><span class="bar" aria-hidden="true"><span style="--v:19.2%"></span></span><span class="bar-value">23 of 120</span></span></td></tr>
-              <tr><th scope="row">Teamwork</th><td><span class="bar-cell"><span class="bar" aria-hidden="true"><span style="--v:7.5%"></span></span><span class="bar-value">9 of 120</span></span></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="mt-5"><strong>Idea for a workshop:</strong> “Show the result”. One hour to add a number to a class project.</p>
-      </section>
-
-      <section class="section split" aria-labelledby="u-price">
-        <div class="stack">
-          <h2 id="u-price">Price</h2>
-          <p class="plan-price">€9,900 <span>per year, per university, + VAT</span></p>
-          <ul class="bullets">
-            <li>The season pass for all your students, free for them.</li>
-            <li>The monthly report for your careers office.</li>
-            <li>One training session for your team.</li>
+        <figure class="uni-report">
+          <figcaption><b>Checks where it was missing (120 checks)</b><span class="tag">Demo data</span></figcaption>
+          <ul role="list">
+            <li><span>Presenting results · 46 of 120</span><i style="--w:38%"></i></li>
+            <li><span>Reporting · 41 of 120</span><i style="--w:34%"></i></li>
+            <li><span>Excel · 23 of 120</span><i style="--w:19%"></i></li>
+            <li><span>Teamwork · 9 of 120</span><i style="--w:8%"></i></li>
           </ul>
-          <p class="muted">The same as about 520 season passes. Prices are a proposal for this student project.</p>
-        </div>
+        </figure>
+      </div>
 
-        <div class="sheet form-card" id="demo">
-          <h2 id="demo-title">Book a 20-minute demo</h2>
-          <form id="demo-form" novalidate aria-labelledby="demo-title">
-            <div class="field">
-              <label class="field-label" for="d-name">Your name</label>
-              <input class="input" id="d-name" type="text" autocomplete="name" required>
-              <p class="field-error" id="d-name-error" hidden>Please write your name.</p>
-            </div>
-            <div class="field">
-              <label class="field-label" for="d-email">Work email</label>
-              <input class="input" id="d-email" type="email" autocomplete="email" required>
-              <p class="field-error" id="d-email-error" hidden>This email looks incomplete. Example: name@university.edu</p>
-            </div>
-            <div class="field">
-              <label class="field-label" for="d-uni">University</label>
-              <input class="input" id="d-uni" type="text" autocomplete="organization" required>
-              <p class="field-error" id="d-uni-error" hidden>Please write the name of your university.</p>
-            </div>
-            <button class="btn btn-primary" type="submit">Book a demo</button>
-            <p class="microcopy">We only use these details to answer you.</p>
-            <p id="demo-status" role="status"></p>
-          </form>
-          <noscript><p class="notice">To book a demo, write to the team at ESIC University.</p></noscript>
+      <div class="grid-split" style="display:grid;gap:var(--s6);margin-top:var(--s8);align-items:start">
+        <div class="price">
+          <p class="eyebrow" style="color:var(--night-muted)">Price</p>
+          <p class="figure-num">€9,900</p>
+          <p>Per year, per university, + VAT. The season pass for all your students (free for them), the monthly report, and one training session for your team. The same as about 520 season passes. Prices are a proposal for this student project.</p>
         </div>
-      </section>
+        <form class="form-card" id="uni-form" novalidate aria-labelledby="book">
+          <h2 id="book" style="font-size:var(--fs-xl);letter-spacing:-.02em">Book a 20-minute demo</h2>
+          <div class="field"><label class="label" for="u-name">Your name</label><input class="input" id="u-name" autocomplete="name" required aria-describedby="u-name-error"><p class="error" id="u-name-error" hidden>Please write your name.</p></div>
+          <div class="field"><label class="label" for="u-email">Work email</label><input class="input" id="u-email" type="email" autocomplete="email" required aria-describedby="u-email-error"><p class="error" id="u-email-error" hidden>This email looks incomplete. Example: name@university.edu</p></div>
+          <div class="field"><label class="label" for="u-uni">University</label><input class="input" id="u-uni" autocomplete="organization" required aria-describedby="u-uni-error"><p class="error" id="u-uni-error" hidden>Please write the name of your university.</p></div>
+          <button class="btn btn-primary btn-l" type="submit">Book a demo</button>
+          <p class="form-alert is-ok" id="uni-done" tabindex="-1" hidden>Thank you. This is a student project: no email is sent, but this is where your request would go.</p>
+          <p class="small muted">We only use these details to answer you.</p>
+        </form>
+      </div>
     </div>
   </main>
+
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div class="footer-brand">
-        <p class="footer-name">CareerOS</p>
-        <p>Know what you can prove. Get ready for your first job.</p>
+    <div class="wrap footer-grid">
+      <div>
+        <a class="logo" href="index.html"><svg class="logo-mark" aria-hidden="true"><use href="#i-mark"></use></svg>CareerOS</a>
+        <p class="muted small" style="margin-top:12px;max-width:28em">Know what you can prove. A student project for the Web Programming course at ESIC University, 2026.</p>
       </div>
-      <nav class="footer-nav" aria-label="Footer">
-        <div>
-          <h2 class="footer-title">Use it</h2>
-          <ul>
-            <li><a href="today.html">Today</a></li>
-            <li><a href="check.html">Check a job</a></li>
-            <li><a href="checks.html">Applications</a></li>
-            <li><a href="proof.html">My proof</a></li>
-          </ul>
-        </div>
-        <div>
-          <h2 class="footer-title">Learn more</h2>
-          <ul>
-            <li><a href="how-it-works.html">How it works</a></li>
-            <li><a href="universities.html">For universities</a></li>
-            <li><a href="how-it-works.html#privacy">Privacy</a></li>
-          </ul>
-        </div>
-      </nav>
-      <p class="footer-note">CareerOS is a student project for the Web Programming course at ESIC University (2026). Companies, offers and numbers in this demo are fictional unless a source is given. No tracking tools. If you create an account, your projects are saved in the EU and only you can see them.</p>
+      <nav aria-label="Product"><p class="footer-h">Product</p><ul role="list"><li><a href="index.html#story">How it works</a></li><li><a href="index.html#demo">Try it</a></li><li><a href="universities.html">For universities</a></li></ul></nav>
+      <nav aria-label="Account"><p class="footer-h">Account</p><ul role="list"><li><a href="login.html">Log in</a></li><li><a href="signup.html">Create an account</a></li></ul></nav>
+      <nav aria-label="Help"><p class="footer-h">Help</p><ul role="list"><li><a href="how-it-works.html">FAQ</a></li><li><a href="how-it-works.html#privacy">Privacy</a></li></ul></nav>
     </div>
+    <div class="wrap footer-note small muted">Companies, offers and numbers in the demo are fictional unless a source is given. Pictures: 3D renders made with AI (ChatGPT) and with code (Three.js).</div>
   </footer>
 </body>
 </html>

@@ -14,6 +14,29 @@ Findings used:
 
 ---
 
+## 00. v3 (19 December 2026): log in like a real product, an app that looks used, a website that moves with a reason
+
+**Research:** we opened Huntr's real site. "Log in" goes to `/login`, a page with only the logo and the form; opening the app without a session (`/track/boards`) sends you to `/login`. Supabase's own guides protect routes the same way: no session, go to the login page. 2026 SaaS landing reports (SaaSFrame, Muzli) say: show the real product, motion that demonstrates, 3D objects as a hero, one or two strong moments, product UI stays calm. Scroll-driven animations became Baseline in October 2026 (Firefox 159, web.dev), so CSS can tie motion to scrolling. Reference shared by Adrián: strathens.com (stacked cards, app screens that play when they appear, text that fills in).
+
+| Element | Why | Rule / source |
+|---|---|---|
+| `login.html` and `signup.html`, split screen, no site menu | One job per page; the brand side reminds you why you came | Huntr, Teal; CRO: fewer exits on a conversion page |
+| The app is closed (`guard.js` + `cloud.verify()` + RLS) | Your applications are personal data: they need an owner. Three layers: browser, server, database | Supabase protected routes; least privilege |
+| `?next=` brings you back to the page you asked for, only inside our app | No extra clicks; no open redirect | OWASP: unvalidated redirects |
+| The demo on the home page, without an account | "Show the value before you ask" (CRO P3, unit 11) now happens on the website, not inside the app | Arnau, CRO P3 |
+| The demo offer comes with you after signing up | You do not lose your work for creating an account | Heuristic 3 (control), CRO |
+| Light sidebar, profile at the bottom with "Log out", search with `/` | Patterns every app user already knows | NN/g vertical navigation; our style guide |
+| Board by stage, drag or menu | Drag is fast; the menu works with keyboard and screen readers | Heuristic 7 (flexibility); WCAG |
+| Skeletons while loading, "Saving… Saved" | The system says what it is doing | Heuristic 1 |
+| Example data in one click | An empty app teaches nothing | NN/g empty states |
+| 3D hero (Three.js) | One wow moment that **is** our idea: a highlighter marking what you can prove | Our style guide: one signature per site |
+| Story in layers (sticky stage) | Shows the 3 steps with real objects while you read them | Motion that explains (SaaSFrame 2026) |
+| Wall of applications + Handshake data | The problem made visible: many more applications for each internship | Every element from a finding |
+| Cards that stack, with little screens that play | Each feature shows itself working, not described | Reference: strathens.com |
+| Our own SVG logo (a check made of two highlighter strokes) | Vector: sharp at any size and it can draw itself | Brand: "we highlight what you can prove" |
+| 3D only on big screens with WebGL; picture on phones | Battery and data matter more on a phone; LCP stays the picture | Progressive enhancement |
+| Darker grey before words fill in (4.8:1) | The effect cannot break contrast | WCAG 1.4.3 |
+
 ## 0. Research behind v2 (19 December 2026)
 
 - **Arnau:** a website convinces, a web app is used again and again (Designing Websites P1, slide 6); sidebar for web apps with many views (slide 53); two type families at most (slide 28); activation and retention day 1/7/30, soft ask for permissions (CRO P3, unit 11).

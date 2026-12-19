@@ -18,6 +18,9 @@
   const KEY = String(cfg.supabaseAnonKey || '');
   const enabled = Boolean(BASE && KEY);
   const SESSION_KEY = 'careeros.session';
+  // The root of the site, from where this file lives (js/cloud.js),
+  // so pages in /app/ and at the root build the same links.
+  const ROOT = new URL('../', (document.currentScript && document.currentScript.src) || window.location.href).href;
 
   // Local storage can be blocked: the app must keep working.
   const local = {
@@ -169,8 +172,8 @@
     return { type: p.get('type') || '' };
   }
 
-  // The page where email links come back to.
-  const backTo = () => new URL('account.html', window.location.href).href;
+  // The page where email links come back to (reset password).
+  const backTo = () => ROOT + 'login.html';
 
   async function start() {
     if (!enabled) return null;
@@ -201,6 +204,7 @@
 
   window.CareerCloud = {
     enabled: enabled,
+    root: ROOT,
     ready: start(),
     CloudError: CloudError,
     newId: newId,
@@ -230,6 +234,18 @@
     },
     updatePassword(password) {
       return dataRequest('/auth/v1/user', { method: 'PUT', body: { password: password } });
+    },
+    // Asks the server who is logged in. A token that is old or was
+    // revoked fails here, and the app sends the user to the login page.
+    async verify() {
+      const u = await dataRequest('/auth/v1/user');
+      setSession({ access_token: session.access_token, refresh_token: session.refresh_token, expires_at: session.expires_at, user: u });
+      return session.user;
+    },
+    async updateName(firstName) {
+      const u = await dataRequest('/auth/v1/user', { method: 'PUT', body: { data: { first_name: String(firstName || '').slice(0, 40) } } });
+      setSession({ access_token: session.access_token, refresh_token: session.refresh_token, expires_at: session.expires_at, user: u });
+      return session.user;
     },
 
     async listProjects() {

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Render art</title>
+<link rel="stylesheet" href="../css/base.css">
+<style>html,body{margin:0;background:transparent}#stage{position:fixed;inset:0}</style>
+</head><body><div id="stage"></div>
+<script src="../js/hero3d.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  window.done = false;
+  CareerHero.mount(document.getElementById('stage'), { preset: q.get('preset') || 'hero', time: Number(q.get('t') || 99), onReady: () => { window.done = true; } });
+</script></body></html>

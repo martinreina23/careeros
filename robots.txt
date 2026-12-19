@@ -1,6 +1,3 @@
-# CareerOS · all pages can be crawled
 User-agent: *
-Allow: /
-
-# Change the domain after publishing the site
+Disallow: /careeros/app/
 Sitemap: https://martinreina23.github.io/careeros/sitemap.xml

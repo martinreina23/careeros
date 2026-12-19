@@ -102,6 +102,7 @@ const server = http.createServer(async (req, res) => {
     const u = authUser(req);
     if (!u) return send(res, 401, { code: 401, error_code: 'bad_jwt', msg: 'invalid JWT' });
     if (req.method === 'PUT' && body.password) u.password = body.password;
+    if (req.method === 'PUT' && body.data) u.meta = Object.assign({}, u.meta, body.data);
     return send(res, 200, userJson(u));
   }
   if (path === '/auth/v1/logout') return send(res, 204);

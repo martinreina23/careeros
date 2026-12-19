@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create your free account · CareerOS</title>
+  <meta name="description" content="Create a free CareerOS account: check job offers against your own proof and keep every application in one place.">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="js/icons.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/cloud.js" defer></script>
+  <script src="js/auth.js" defer></script>
+</head>
+<body class="auth" data-auth="signup">
+  <a class="skip-link" href="#main">Skip to the form</a>
+  <noscript><p class="noscript">Creating an account needs JavaScript. Turn it on and reload the page.</p></noscript>
+
+  <div class="auth-grid">
+    <main id="main" class="auth-main">
+      <a class="logo" href="index.html"><svg class="logo-mark" aria-hidden="true"><use href="#i-mark"></use></svg>CareerOS</a>
+
+      <section class="auth-card" aria-labelledby="h-signup">
+        <h1 id="h-signup" class="auth-title">Create your free account</h1>
+        <p class="auth-sub">Free with your university. It takes 30 seconds, and your first next step comes in under 10 minutes.</p>
+        <p class="form-alert is-info" id="signup-note" role="status" hidden></p>
+
+        <form id="signup-form" class="auth-form" novalidate>
+          <div class="field">
+            <label class="label" for="su-name">First name <span class="opt">(optional)</span></label>
+            <input class="input" id="su-name" name="first_name" type="text" autocomplete="given-name" maxlength="40" aria-describedby="su-name-help">
+            <p class="help" id="su-name-help">Only to say hello in the app.</p>
+          </div>
+          <div class="field">
+            <label class="label" for="su-email">Email</label>
+            <input class="input" id="su-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="su-email-error">
+            <p class="error" id="su-email-error" hidden>Write your email, like name@example.com.</p>
+          </div>
+          <div class="field">
+            <label class="label" for="su-pass">Password</label>
+            <div class="pass-wrap">
+              <input class="input" id="su-pass" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="su-pass-rule su-pass-error">
+              <button class="pass-toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="su-pass"><svg class="icon"><use href="#i-eye"></use></svg></button>
+            </div>
+            <p class="help pass-rule" id="su-pass-rule"><svg class="icon"><use href="#i-check"></use></svg>At least 8 characters</p>
+            <p class="error" id="su-pass-error" hidden>Use at least 8 characters.</p>
+          </div>
+          <p class="form-alert is-error" id="signup-error" role="alert" hidden></p>
+          <button class="btn btn-primary btn-l btn-block" type="submit">Create my account</button>
+          <p class="small muted">By creating an account you accept how we keep your data: in the EU, only for you, and you can delete it in one click. <a class="link" href="how-it-works.html#privacy">Privacy</a></p>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a class="link" href="login.html" id="to-login">Log in</a></p>
+      </section>
+
+      <p class="auth-legal small muted">CareerOS is a student project (ESIC University, 2026). Companies and offers in the demo are fictional.</p>
+    </main>
+
+    <aside class="auth-art on-dark" aria-labelledby="art-title">
+      <img class="auth-art-img" src="img/art-login.webp" alt="" width="900" height="1125" decoding="async">
+      <div class="auth-art-copy">
+        <h2 id="art-title" class="auth-art-title">Saying is not proving.<br><span>CareerOS asks for proof.</span></h2>
+        <ul class="auth-art-list" role="list">
+          <li><svg class="icon"><use href="#i-check"></use></svg>Link your class projects, jobs and courses</li>
+          <li><svg class="icon"><use href="#i-check"></use></svg>Track every application until the interview</li>
+          <li><svg class="icon"><use href="#i-check"></use></svg>Download or delete your data at any time</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

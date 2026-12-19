@@ -2,112 +2,114 @@
 
 **Know what you can prove. Get ready for your first job.**
 
-CareerOS is a student project for the Web Programming course at ESIC University (2026), by José Antonio García, Adrián Lozano and Lucas Gutiérrez.
+CareerOS is a student project for the Web Programming course at ESIC University (2026), by José Antonio García, Adrián Lozano and Lucas Gutiérrez. Live site: https://martinreina23.github.io/careeros/
 
 ## What it is
 
-CareerOS is for final-year Business and Marketing students who have a job offer in front of them. They don't know which requirements they can really prove.
+For final-year Business and Marketing students with a job offer in front of them:
 
-1. You paste **one real job offer**. CareerOS lists what it asks for.
-2. You link **your own projects** to each requirement: class projects, jobs or courses.
-3. You get **one next step**. Each requirement shows as *proven*, *partly proven* or *missing*, and there is never a score.
+1. You paste **one real job offer**. CareerOS highlights what it asks for.
+2. You link **your own projects** to each requirement: class projects, jobs or courses. With a result it is *proven*, without one *partly proven*, with nothing *missing*. Never a score.
+3. You get **one next step**, and CareerOS follows the application until the interview: Today, Applications (a board by stage), Interview sheet (STAR answers from your projects) and My proof.
 
-After the first check, CareerOS keeps working until the interview (v2):
+The university pays (B2B2C): free for students, and the careers office gets a report of the skills most often missing, without names.
 
-- **Today**: your week. One step for each application, your deadlines, and the skill you miss most often across all your offers.
-- **Applications**: every offer you checked, with its status (preparing, applied, interview, offer, closed), deadline, link and notes. Deadlines and planned steps go to your own calendar (.ics).
-- **Interview sheet**: for each requirement, the question you may hear, your real example in STAR order and how to say it; an honest answer when you have no proof yet. Made to be printed.
-- **My proof**: your projects and a map of what you can prove, what is half done and what your applications ask for.
+## v3 (19 December 2026): how real SaaS products are built
 
-The university pays (B2B2C): students use it free, and the careers office gets a report on which skills are missing most often, without names.
-
-The research behind v2 (Arnau's slides, NACE 2025, Handshake 2025, STAR guides, Gollwitzer and Sheeran 2006, NN/g) is summarised in `decisions.md`, section 0.
+| Before (v2) | Now (v3) | Why |
+|---|---|---|
+| "Log in" opened a page inside the app, with its menu | `login.html` and `signup.html` are their own pages: split screen, no website menu | What Huntr, Teal and most SaaS do: one job per page, fewer exits (CRO) |
+| The app opened without an account | The app is closed. `js/guard.js` sends you to the login page before anything paints, and brings you back to the page you asked for (`?next=`) | A tool with your data needs an owner. The server checks too: `cloud.verify()` and Row Level Security |
+| Value first meant "use the app without an account" | Value first is now **the demo on the home page**: read an offer and get a next step, no account. If you sign up, the offer comes with you | Same CRO rule (show the value before you ask), in the right place |
+| Cards with a coloured top line, underlined links as a list | A real app: light sidebar with your profile and "Log out", search, a board you can drag, loading skeletons, example data in one click, "Saving… Saved" | It has to look like a product people use every week |
+| A static home page | A 3D hero (Three.js), a story told in layers while you scroll, cards that stack, a wall of applications, words that fill in, our own animated logo | One wow moment per page, and motion that explains the product |
 
 ## How to open it
 
-- **Simplest:** open `index.html` in a browser. Everything works from the folder, with no installation. Accounts need the site to be online and `js/config.js` filled in (see *Accounts* below).
-- **Like in class:** open the folder in VS Code and choose *Open with Live Server*.
-- **To try it fast:** go to *Check a job*, click **Try a sample offer**, then **Find the requirements**, then **Load example projects**.
+- **Online:** the live site above. Accounts only work online (and on `localhost`).
+- **Like in class:** open the folder in VS Code and choose *Open with Live Server*. The website and the demo work; to use the app, log in (Supabase).
+- `js/config.js` holds the Supabase project URL and the public key. If it is empty, the login pages say that accounts are not set up.
 
 ## What is inside
 
 ```
-index.html          Home: the promise, the problem, how it works
-today.html          Today: your week (the home of the app)
-check.html          Check a job: offer → requirements → one next step (the core)
-checks.html         Applications: status, deadline, link, notes, next step
-interview.html      Interview sheet: one real example per requirement (STAR), printable
-proof.html          My proof: your projects, the proof map, download or delete your data
-account.html        Your account: create one, log in, new password, log out, delete it
-how-it-works.html   Rules, limits, prices, questions, privacy
-universities.html   For careers offices: what they get, price, demo form
-404.html            Helpful "page not found"
-css/styles.css      Main stylesheet: tokens → base → layout → components → pages
-css/home.css        Home page only: the marked job offer
-js/config.js        Supabase project URL and public key (empty = no accounts)
-js/cloud.js         Accounts and saved data: Supabase Auth and Data API with fetch()
-js/app.js           The behaviour of the pages (defer)
-fonts/              Inter and Reenie Beanie, stored with the site (SIL Open Font License)
-img/                Icon and screenshots of the real product for the home page
-supabase/schema.sql Tables, security rules (RLS) and "delete my account"
-img/favicon.svg     Our icon
-robots.txt, sitemap.xml   For search engines (change the domain after publishing)
-decisions.md        Why every element is there
-tests/              End-to-end tests: accounts and the app v2, against a local stand-in for Supabase (Node + Playwright)
-ai-log.md           How we used AI, what was wrong and what we changed
+index.html            Home: 3D hero, the problem (NACE), the story in layers, demo without an account,
+                      the wall (Handshake), cards that stack, why not ChatGPT, universities, call to action
+how-it-works.html     Rules, limits, prices, FAQ (JSON-LD), privacy
+universities.html     For careers offices: what they get, example report, price, demo form
+login.html            Log in · forgot password · new password (from the email link)
+signup.html           Create an account (the demo offer comes with you)
+404.html              Page not found
+app/index.html        Today: greeting, first steps, 4 numbers, one step per application, deadlines, gaps
+app/applications.html Board by stage (drag or menu), list view, search
+app/check.html        Check a job: the offer highlighted, requirements with proof, next step, details
+app/interview.html    Interview sheet: question + STAR answer per requirement, practised, print
+app/proof.html        My proof: proof map and projects
+app/settings.html     Name, password, download my data, delete data, delete account, log out
+today.html, check.html, checks.html, proof.html, interview.html, account.html
+                      Old v2 addresses: they send you to the new page, so old links and the QR work
+css/base.css          Tokens, type, buttons, forms, status, dialog (shared)
+css/site.css          The website            css/auth.css   Log in and sign up
+css/app.css           The app
+js/guard.js           Closes the app without a session (runs in <head>)
+js/cloud.js           Accounts and data: Supabase Auth and Data API with fetch(), no library
+js/core.js            The product rules: read an offer, status, next step (shared by demo and app)
+js/app.js             The app            js/auth.js     Log in and sign up
+js/site.js            The website: header, 3D loading, story, demo, stacking cards, word reveal
+js/icons.js           Line icons and the logo, as one SVG sprite
+js/hero3d.js          The 3D scene, built from src/hero3d.js (only the parts of Three.js we use)
+src/hero3d.js         Source of the 3D scene
+img/                  Logo, AI renders (ChatGPT), cut-out objects for the layers, 3D still
+supabase/schema.sql   Tables, security rules (RLS), delete my account
+tests/                e2e.js (56 checks) against mock-supabase.js; render-art.* renders the 3D still
+decisions.md          Why every element is there      ai-log.md   How we used AI
 ```
 
 ## Main decisions (details in `decisions.md`)
 
-- **HTML first, then CSS, then JavaScript.** The content pages work without JavaScript. JavaScript only reads the offer, links proof, chooses the next step and saves data.
-- **A website in front of an app** (Arnau, Designing Websites P1, slide 6). The website (Home, How it works, For universities) convinces, with a top menu and big titles. The app (Today, Check a job, Applications, Interview sheet, My proof) is used again and again: a left sidebar on desktop and four tabs at the bottom on phones (slide 53), app-sized titles (25–31 px), dense rows.
-- **Semantic HTML.** `header`, `nav`, `main`, `section` and `footer`, with one `h1` per page. The same frame appears on every page of each part.
-- **Design tokens.** Every colour, size and space is defined once in `:root`. Colours follow 60 % white paper, 30 % ink `#14213D` and 10 % highlighter `#FFD93D` (only for what matters most, like the next step), plus a pen blue `#2440A0` for small handwritten notes. Green, amber and red always mean proven, partly proven and missing (with an icon and a word), and each stage of an application has its own colour. Type uses a 1.25 scale from 16 px and two families only (Inter and a ballpoint handwriting for short notes), as slide 28 asks.
-- **Mobile first and accessible.** There is no text under 16 px, touch targets are at least 44 px, text contrast is at least 4.5:1, focus is always visible, a status is never shown by colour alone, and everything can be done with the keyboard.
-- **Privacy.** No tracking tools. Without an account, data stays in the browser (local storage). With an account, it is stored in the EU (Supabase) and only its owner can read it. Everything can be deleted at any time, including the account.
-- **No AI in the demo.** The offer is read with a list of keywords (about 20 skills). A real version would use AI on a server, because an API key must never be inside a public web page.
+- **A website that convinces, an app that is used** (Arnau, Designing Websites P1, slide 6). Big type and motion on the website; small type, hairlines and grey surfaces in the app.
+- **Three colours:** white, ink `#14213D` and the highlighter `#FFD93D`, which marks only what you can prove or the one thing to do next. Green, amber and red mean proven, partly and missing, always with an icon and a word. Pen blue only for handwritten notes.
+- **Two type families** (slide 28): Inter and a ballpoint handwriting. One scale, ratio 1.25 from 16 px.
+- **Motion with a meaning:** the highlighter marks requirements, the cap comes off, the sticky note with the next step lands, a card moves to "Applied". Short in the app (150–260 ms), longer only in the story. With "reduce motion", everything is still and complete.
+- **Progressive enhancement:** the 3D only loads on big screens with WebGL, after the page; phones get the picture. The story shows its final state without JavaScript.
+- **Security:** the app is closed in the browser (guard) and on the server (verify + Row Level Security). User text always goes in with `textContent` (no XSS). `?next=` only accepts our own app pages (no open redirect).
+- **Privacy:** no tracking tools, data in the EU, download (GDPR art. 20) and delete (art. 17) in Settings.
 
 ## Quality checks (19 December 2026)
 
 | Check | Result |
 |---|---|
-| W3C Nu HTML Checker (10 pages + CSS) | 0 errors |
-| axe-core accessibility (WCAG 2.2 AA + best practices) | 0 violations on all 10 pages and every step of the tools, at 360 and 1440 px |
-| Lighthouse, mobile (8 pages) | Accessibility, Best practices and SEO 100 on all; Performance 98–100; CLS 0 except the interview sheet (0.04) |
-| End-to-end tests (`tests/`) | 78 of 78 pass: accounts (30), confirm-email mode (10), app v2 (38) |
-| 360 px / 768 px / 1280 px | No horizontal scroll on any page |
-| Keyboard only | Skip link, menu and full check flow work |
-| JavaScript off | All content pages can be read; tools show a short message |
+| End-to-end tests (`tests/e2e.js`) | 56 of 56 pass: closed app, `?next`, errors, sign up, board, check, interview, proof, XSS, settings, log out, open redirect, expired and broken sessions, demo → account, delete account |
+| axe-core (WCAG 2.2 AA + best practices) | 0 violations on 15 pages and states, at 1440 and 390 px |
+| Lighthouse mobile, home | Performance 99, Accessibility 100, Best practices 100, SEO 100 (LCP 1.9 s, CLS 0) |
+| Lighthouse mobile, FAQ and login | 100 / 100 / 100; login SEO lower on purpose (`noindex`) |
+| 390 px and 1440 px | No horizontal scroll |
 
-Lighthouse was run on a local server, so numbers on real hosting can be a little lower. The code is not minified on purpose, so it can be read and explained.
+Not checked yet: the 3D on a real laptop GPU (our test machine renders WebGL in software), and a screen reader used by a person.
 
-## How to publish it
+## Tests
 
-- **Netlify Drop:** drag this folder to app.netlify.com/drop to get a public link. `404.html` is used automatically.
-- **GitHub Pages:** upload the folder to a repository and turn on Pages in *Settings*.
-- Live site: https://martinreina23.github.io/careeros/ (GitHub Pages). `robots.txt` and `sitemap.xml` use this address.
+```
+# terminal 1: the site with js/config.js pointing to the mock: { supabaseUrl: 'http://127.0.0.1:8790', supabaseAnonKey: 'test-anon-key' }
+python3 -m http.server 8767
+# terminal 2
+node tests/mock-supabase.js
+# terminal 3 (needs Playwright)
+node tests/e2e.js
+```
+
+## 3D scene
+
+`src/hero3d.js` → `js/hero3d.js` with `npx esbuild src/hero3d.js --bundle --minify --format=iife --outfile=js/hero3d.js`. The still picture (`img/hero-still.webp`) is the first frame, rendered with `tests/render-art.js`.
 
 ## Limits
 
-- The keyword list can miss a requirement or find a wrong one. That is why the user can remove and add requirements.
-- Companies, offers, students and numbers are fictional unless a source is given. The employer data on the home page comes from NACE, *Job Outlook 2025*, published 13 January 2025.
+- The keyword list (about 20 skills) can miss a requirement or find a wrong one: you can remove and add them. A real version would use AI on a server; an API key must never be in a public page.
+- Companies, offers and the university report are fictional (marked "demo data"). Sources: NACE *Job Outlook 2025*; Handshake *Internships Index 2025*.
+- Supabase's built-in email only reaches the project's team (about 2 emails per hour): "forgot password" needs a custom SMTP for real users. "Confirm email" is off for the MVP.
 - Prices are a proposal for a student project.
-- With Supabase's built-in email service, confirmation and password emails only reach the project's team members (about 2 per hour). For real users, the project needs its own email service (custom SMTP).
 
 ## Credits
 
-- Font: Inter by Rasmus Andersson, SIL Open Font License (`fonts/LICENSE-Inter.txt`).
-- Icons and logo: drawn by us in SVG.
-
-## Accounts (Supabase)
-
-Students can use every tool without an account. When they want to keep a check, CareerOS offers a free account (value first, then the ask). After they log in, what they made in the browser moves to their account.
-
-- `js/cloud.js` calls two Supabase APIs with `fetch()`, with no library: Auth (`/auth/v1`) and the Data API (`/rest/v1`).
-- `js/config.js` holds the project URL and the public key. Both are public by design. Security comes from Row Level Security: every row has a `user_id`, and a user can only read and change their own rows.
-- `supabase/schema.sql` creates the two tables (`projects`, `checks`), the security rules and a function to delete your own account.
-- If `config.js` is empty, CareerOS works without accounts and keeps everything in the browser.
-
-**Set it up:** create a Supabase project in an EU region, run `supabase/schema.sql` in the SQL Editor, turn off "Confirm email" for this MVP (the built-in email service only sends to the project's team members and about 2 emails per hour), copy the URL and the public key into `js/config.js`, and set the Site URL to the address where the site is published.
-
-**Tested:** `tests/auth-e2e.js` and `tests/confirm-e2e.js` (with `tests/mock-supabase.js`) run the whole flow against a local stand-in for Supabase (sign up, save, token refresh, log out, wrong password, a second user who cannot see the first user's data, password reset link, delete account, confirm-email mode, accounts off).
+- Fonts: Inter (Rasmus Andersson) and Reenie Beanie, SIL Open Font License (`fonts/`).
+- 3D: Three.js (MIT). Renders of the job offer, highlighter, cap, sticky note, folder and index cards: generated with ChatGPT and cut out by us. Icons and logo: drawn by us in SVG.

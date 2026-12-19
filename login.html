@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · CareerOS</title>
+  <meta name="description" content="Log in to CareerOS to see your applications, your proof and your next step.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="js/icons.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/cloud.js" defer></script>
+  <script src="js/auth.js" defer></script>
+</head>
+<body class="auth" data-auth="login">
+  <a class="skip-link" href="#main">Skip to the form</a>
+  <noscript><p class="noscript">Logging in needs JavaScript. Turn it on and reload the page.</p></noscript>
+
+  <div class="auth-grid">
+    <main id="main" class="auth-main">
+      <a class="logo" href="index.html"><svg class="logo-mark" aria-hidden="true"><use href="#i-mark"></use></svg>CareerOS</a>
+
+      <!-- View 1: log in -->
+      <section class="auth-card" data-view="login" aria-labelledby="h-login">
+        <h1 id="h-login" class="auth-title">Welcome back</h1>
+        <p class="auth-sub">Log in to see your applications, your proof and what to do this week.</p>
+        <p class="form-alert is-info" id="login-note" role="status" hidden></p>
+
+        <form id="login-form" class="auth-form" novalidate>
+          <div class="field">
+            <label class="label" for="li-email">Email</label>
+            <input class="input" id="li-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="li-email-error">
+            <p class="error" id="li-email-error" hidden>Write your email, like name@example.com.</p>
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label class="label" for="li-pass">Password</label>
+              <a class="small link" href="#forgot" data-go="forgot">Forgot it?</a>
+            </div>
+            <div class="pass-wrap">
+              <input class="input" id="li-pass" name="password" type="password" autocomplete="current-password" required aria-describedby="li-pass-error">
+              <button class="pass-toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="li-pass"><svg class="icon"><use href="#i-eye"></use></svg></button>
+            </div>
+            <p class="error" id="li-pass-error" hidden>Write your password.</p>
+          </div>
+          <p class="form-alert is-error" id="login-error" role="alert" hidden></p>
+          <button class="btn btn-primary btn-l btn-block" type="submit">Log in</button>
+        </form>
+
+        <p class="auth-switch">New to CareerOS? <a class="link" href="signup.html" id="to-signup">Create a free account</a></p>
+      </section>
+
+      <!-- View 2: forgot password -->
+      <section class="auth-card" data-view="forgot" aria-labelledby="h-forgot" hidden>
+        <a class="back-link small" href="#login" data-go="login"><svg class="icon"><use href="#i-back"></use></svg>Back to log in</a>
+        <h1 id="h-forgot" class="auth-title">Reset your password</h1>
+        <p class="auth-sub">Write the email of your account. We will send you a link to choose a new password.</p>
+        <form id="forgot-form" class="auth-form" novalidate>
+          <div class="field">
+            <label class="label" for="fg-email">Email</label>
+            <input class="input" id="fg-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="fg-email-error">
+            <p class="error" id="fg-email-error" hidden>Write your email, like name@example.com.</p>
+          </div>
+          <p class="form-alert" id="forgot-msg" role="status" hidden></p>
+          <button class="btn btn-primary btn-l btn-block" type="submit">Send me the link</button>
+        </form>
+      </section>
+
+      <!-- View 3: new password (after the link in the email) -->
+      <section class="auth-card" data-view="reset" aria-labelledby="h-reset" hidden>
+        <h1 id="h-reset" class="auth-title">Choose a new password</h1>
+        <p class="auth-sub">At least 8 characters. Then you go straight to your applications.</p>
+        <form id="reset-form" class="auth-form" novalidate>
+          <div class="field">
+            <label class="label" for="rs-pass">New password</label>
+            <div class="pass-wrap">
+              <input class="input" id="rs-pass" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="rs-pass-error">
+              <button class="pass-toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="rs-pass"><svg class="icon"><use href="#i-eye"></use></svg></button>
+            </div>
+            <p class="error" id="rs-pass-error" hidden>Use at least 8 characters.</p>
+          </div>
+          <p class="form-alert is-error" id="reset-error" role="alert" hidden></p>
+          <button class="btn btn-primary btn-l btn-block" type="submit">Save and continue</button>
+        </form>
+      </section>
+
+      <p class="auth-legal small muted">CareerOS is a student project (ESIC University, 2026). Your data is kept in the EU and only you can see it. <a class="link" href="how-it-works.html#privacy">Privacy</a></p>
+    </main>
+
+    <aside class="auth-art on-dark" aria-labelledby="art-title">
+      <img class="auth-art-img" src="img/art-login.webp" alt="" width="900" height="1125" decoding="async">
+      <div class="auth-art-copy">
+        <h2 id="art-title" class="auth-art-title">Paste one offer.<br><span>See what you can prove.</span></h2>
+        <ul class="auth-art-list" role="list">
+          <li><svg class="icon"><use href="#i-check"></use></svg>Each requirement: proven, partly or missing</li>
+          <li><svg class="icon"><use href="#i-check"></use></svg>One next step for this week, never a score</li>
+          <li><svg class="icon"><use href="#i-check"></use></svg>Your applications and interview answers in one place</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

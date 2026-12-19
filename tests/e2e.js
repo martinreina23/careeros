@@ -1,0 +1,222 @@
+// End-to-end tests of CareerOS v3 against the mock Supabase (tests/mock-supabase.js).
+// Test values only (local test server): no real account or password.
+// Run: see README ("Tests"). Needs the site on :8767 with js/config.js pointing to :8790.
+const { chromium } = require('playwright');
+const S = 'http://127.0.0.1:8767/';
+const M = 'http://127.0.0.1:8790';
+const PASS = 'test-pass-123';
+const results = [];
+const ok = (name, cond, extra) => results.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? ' · ' + extra : ''));
+const state = async () => (await fetch(M + '/__test/state')).json();
+const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 });
+
+(async () => {
+  let b;
+  try {
+  b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : {});
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+  const p = await ctx.newPage();
+  var errors = [];
+  p.on('pageerror', e => errors.push(e.message));
+  p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  p.on('dialog', d => { errors.push('dialog opened: ' + d.message()); d.dismiss(); });
+
+  /* 1. The app is closed without a session */
+  await p.goto(S + 'app/index.html');
+  await p.waitForURL(/login\.html/);
+  ok('app without session goes to the login page', /login\.html\?next=app%2Findex\.html/.test(p.url()), p.url().replace(S, ''));
+  await p.goto(S + 'app/check.html?id=abc');
+  await p.waitForURL(/login\.html/);
+  ok('next keeps the page and its query', decodeURIComponent(p.url()).includes('next=app/check.html?id=abc'));
+  ok('login is its own page: no website menu', (await p.$('.site-header')) === null && (await p.$('.side')) === null);
+  ok('login page says why you are here', (await p.textContent('#login-note')).includes('Log in to open'));
+
+  /* 2. Login form: errors next to the fields */
+  await p.click('#login-form button[type=submit]');
+  ok('empty login shows both errors', await p.isVisible('#li-email-error') && await p.isVisible('#li-pass-error'));
+  ok('focus goes to the first error', await p.evaluate(() => document.activeElement.id) === 'li-email');
+  await p.fill('#li-email', 'nobody@example.com'); await p.fill('#li-pass', 'wrong-password');
+  await p.click('#login-form button[type=submit]');
+  await p.waitForSelector('#login-error:not([hidden])');
+  ok('wrong password: plain message', (await p.textContent('#login-error')).includes('not right'));
+  await p.click('.pass-toggle');
+  ok('show password button works', await p.getAttribute('#li-pass', 'type') === 'text' && await p.getAttribute('.pass-toggle', 'aria-pressed') === 'true');
+
+  /* 3. Sign up from the login page keeps ?next */
+  await p.click('#to-signup');
+  ok('signup link keeps next', decodeURIComponent(p.url()).includes('next=app/check.html?id=abc'));
+  await p.goto(S + 'signup.html');
+  await p.click('#signup-form button[type=submit]');
+  ok('signup validates email and password', await p.isVisible('#su-email-error') && await p.isVisible('#su-pass-error'));
+  await p.fill('#su-pass', 'short');
+  ok('password rule not met yet', !(await p.$eval('#su-pass-rule', e => e.classList.contains('is-ok'))));
+  await p.fill('#su-name', 'Lucía'); await p.fill('#su-email', 'lucia@example.com'); await p.fill('#su-pass', PASS);
+  ok('password rule met', await p.$eval('#su-pass-rule', e => e.classList.contains('is-ok')));
+  await Promise.all([p.waitForURL(/app\/index\.html\?welcome=1/), p.click('#signup-form button[type=submit]')]);
+  await ready(p);
+  ok('after signup: Today, with a welcome', (await p.textContent('#ob-title')).includes('Welcome to CareerOS, Lucía'));
+  ok('greets by first name', (await p.textContent('#hello')).includes('Lucía'));
+  ok('sidebar shows the user', (await p.textContent('.side-user')).includes('lucia@example.com'));
+
+  /* 4. Logged in: login and home know it */
+  await p.goto(S + 'login.html');
+  await p.waitForURL(/app\/index\.html/);
+  ok('login page while logged in goes to the app', true);
+  await p.goto(S + 'index.html');
+  ok('home menu offers the app, not "Log in"', await p.isVisible('[data-when="in"]') && !(await p.isVisible('[data-when="out"]')));
+
+  /* 5. Example data, Today and the board */
+  await p.goto(S + 'app/index.html'); await ready(p);
+  await p.click('text=Load example data');
+  await p.waitForSelector('.step-row');
+  let st = await state();
+  ok('examples: 4 projects and 3 applications in the account', st.projects.length === 4 && st.checks.length === 3, st.projects.length + '/' + st.checks.length);
+  ok('Today: one step per active application', (await p.$$('.step-row')).length === 3);
+  ok('Today: counts in the menu', (await p.textContent('[data-count="apps"]')).trim() === '3' && (await p.textContent('[data-count="proof"]')).trim() === '4');
+  await p.goto(S + 'app/applications.html'); await ready(p);
+  ok('board: 3 cards in 4 columns', (await p.$$('.app-card')).length === 3 && (await p.$$('.col')).length === 4);
+  const prep = await p.$('.col[data-stage="preparing"] .app-card select');
+  await prep.selectOption('applied');
+  await p.waitForSelector('.col[data-stage="applied"] .app-card >> nth=1');
+  st = await state();
+  ok('moving a card saves the stage', st.checks.filter(c => c.meta.status === 'applied').length === 2);
+  await p.click('.seg button:has-text("List")');
+  ok('list view shows a table', (await p.$$('.table tbody tr')).length === 3);
+  await p.click('.seg button:has-text("Board")');
+  await p.fill('#q', 'nomad'); await p.press('#q', 'Enter');
+  await p.waitForURL(/q=nomad/); await ready(p);
+  ok('search filters applications', (await p.$$('.app-card')).length === 1);
+
+  /* 6. Check a job: new offer, marks, save */
+  await p.goto(S + 'app/check.html'); await ready(p);
+  await p.click('#view form button[type=submit]');
+  ok('empty offer: error next to the field', await p.isVisible('#offer-error'));
+  await p.click('.chip-btn:has-text("Marketing analyst")');
+  await p.click('text=Read the offer');
+  await p.waitForSelector('.req');
+  ok('offer read: 6 requirements', (await p.$$('.req')).length === 6);
+  ok('the offer is marked with the highlighter', (await p.$$('.offer-text mark')).length === 6);
+  ok('optional skill marked apart', (await p.$$('.offer-text mark.is-optional')).length === 1);
+  ok('next step shown before saving', (await p.textContent('#next-title')).includes('Add the result'));
+  await p.click('#save-check');
+  await p.waitForURL(/check\.html\?id=/);
+  st = await state();
+  ok('saved as an application', st.checks.length === 4 && st.checks.some(c => c.title.startsWith('Junior Marketing Analyst') && c.meta.status === 'preparing'));
+
+  /* 7. Next step: add a result, status changes and is saved */
+  await p.click('.next button:has-text("Add the result")');
+  await p.waitForSelector('#project-dialog[open]');
+  ok('dialog opens on the result field', await p.evaluate(() => document.activeElement.id) === 'pd-result');
+  await p.fill('#pd-result', 'Used by 4 classmates every week');
+  await p.click('#pd-save');
+  await p.waitForFunction(() => !document.querySelector('#project-dialog').open);
+  await p.waitForTimeout(300);
+  st = await state();
+  ok('the result is saved in the project', st.projects.some(x => x.name.startsWith('Campaign tracker') && x.result === 'Used by 4 classmates every week'));
+  ok('Excel is now proven', (await p.textContent('.req:has-text("Excel") .status')).includes('Proven'));
+  await p.selectOption('#add-req', 'sql'); await p.click('.add-req button');
+  await p.waitForTimeout(900);
+  st = await state();
+  ok('adding a requirement is saved', st.checks.some(c => c.reqs.some(r => r.skill === 'sql')));
+  await p.selectOption('#d-stage', 'interview');
+  await p.waitForTimeout(600);
+  st = await state();
+  ok('stage from the details is saved', st.checks.filter(c => c.meta.status === 'interview').length >= 2);
+
+  /* 8. Interview sheet: practise and print */
+  await p.click('a:has-text("Interview sheet")');
+  await p.waitForSelector('.qa');
+  ok('interview: one question per requirement', (await p.$$('.qa')).length === 7);
+  ok('STAR uses the real project', (await p.textContent('.qa')).includes('Used by 4 classmates'));
+  await p.check('.qa >> nth=0 >> input[type=checkbox]');
+  await p.waitForTimeout(500);
+  st = await state();
+  ok('practised answer is saved', st.checks.some(c => (c.meta.practiced || []).length === 1));
+
+  /* 9. My proof: add with validation, XSS stays text, delete with confirm */
+  await p.goto(S + 'app/proof.html'); await ready(p);
+  await p.click('.head-actions [data-action="add-project"]');
+  await p.click('#pd-save');
+  ok('project needs a name', await p.isVisible('#pd-name-error'));
+  await p.fill('#pd-name', '<img src=x onerror=alert(1)>');
+  await p.click('#pd-save');
+  ok('project needs a skill', await p.isVisible('#pd-skills-error'));
+  await p.check('#pd-skills input[value="sql"]');
+  await p.click('#pd-save');
+  await p.waitForSelector('.project h3:has-text("<img")');
+  ok('user text is shown as text (no XSS)', (await p.$$('.project img')).length === 0);
+  await p.click('.project:has-text("<img") button:has-text("Delete")');
+  await p.click('#cd-yes');
+  await p.waitForTimeout(500);
+  st = await state();
+  ok('delete asks first, then deletes', !st.projects.some(x => x.name.startsWith('<img')));
+
+  /* 10. Settings: name, download, log out */
+  await p.goto(S + 'app/settings.html'); await ready(p);
+  await p.fill('#s-name', 'Lucy'); await p.click('form:has(#s-name) button[type=submit]');
+  await p.waitForSelector('#s-msg1:not([hidden])');
+  ok('name updated in the account and the menu', (await p.textContent('.side-user')).includes('Lucy'));
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('button:has-text("Download my data")')]);
+  const json = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
+  ok('download my data: JSON with projects and applications', json.projects.length === 4 && json.applications.length === 4);
+  await p.click('[data-action="logout"] >> nth=0');
+  await p.waitForURL(/login\.html\?loggedout=1/);
+  ok('log out goes to the login page with a note', (await p.textContent('#login-note')).includes('logged out'));
+  await p.goto(S + 'app/proof.html');
+  await p.waitForURL(/login\.html/);
+  ok('after log out the app is closed again', true);
+
+  /* 11. Log in with ?next, and no open redirect */
+  await p.goto(S + 'login.html?next=' + encodeURIComponent('app/proof.html'));
+  await p.fill('#li-email', 'lucia@example.com'); await p.fill('#li-pass', PASS);
+  await Promise.all([p.waitForURL(/app\/proof\.html/), p.click('#login-form button[type=submit]')]);
+  ok('after login you land where you asked', true);
+  await p.click('[data-action="logout"] >> nth=0'); await p.waitForURL(/login\.html/);
+  await p.goto(S + 'login.html?next=' + encodeURIComponent('https://evil.example/'));
+  await p.fill('#li-email', 'lucia@example.com'); await p.fill('#li-pass', PASS);
+  await Promise.all([p.waitForURL(/app\/index\.html/), p.click('#login-form button[type=submit]')]);
+  ok('a foreign ?next is ignored', p.url().startsWith(S));
+
+  /* 12. Sessions: an old token is refreshed; a broken one goes to login */
+  await fetch(M + '/__test/expire');
+  await p.goto(S + 'app/applications.html'); await ready(p);
+  ok('expired access token: refreshed, app still works', (await p.$$('.app-card')).length === 4);
+  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('careeros.session')); s.access_token = 'bad'; s.refresh_token = 'bad'; s.expires_at = 1; localStorage.setItem('careeros.session', JSON.stringify(s)); });
+  await p.goto(S + 'app/index.html');
+  await p.waitForURL(/login\.html\?expired=1/);
+  ok('broken session: back to login, "session ended"', (await p.textContent('#login-note')).includes('session has ended'));
+
+  /* 13. The demo on the home page, without an account, then sign up */
+  const p2 = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  p2.on('pageerror', e => errors.push('home: ' + e.message));
+  await p2.goto(S + 'index.html');
+  await p2.click('#demo-form button[type=submit]');
+  await p2.waitForSelector('.demo-item');
+  ok('demo: requirements without an account', (await p2.$$('.demo-item')).length === 6);
+  const before = await p2.textContent('.next h4');
+  await p2.check('input[name="ans-excel"][value="partly"]', { force: true });
+  ok('demo: the next step follows your answers', (await p2.textContent('.next h4')) !== before && (await p2.textContent('.next h4')).includes('Excel'));
+  await Promise.all([p2.waitForURL(/signup\.html\?from=demo/), p2.click('.demo-cta a')]);
+  ok('demo: signup says the offer comes along', (await p2.textContent('#signup-note')).includes('demo offer'));
+  await p2.fill('#su-email', 'marc@example.com'); await p2.fill('#su-pass', PASS);
+  await Promise.all([p2.waitForURL(/app\/check\.html\?demo=1/), p2.click('#signup-form button[type=submit]')]);
+  await p2.waitForSelector('.req');
+  ok('demo offer arrives in the first check', (await p2.$$('.req')).length === 6);
+
+  /* 14. Delete the account (GDPR art. 17) */
+  await p2.goto(S + 'app/settings.html'); await ready(p2);
+  await p2.click('button:has-text("Delete my account")');
+  await p2.click('#cd-yes');
+  await p2.waitForURL(/login\.html\?deleted=1/);
+  st = await state();
+  ok('account deleted, with its data', !st.users.some(u => u.email === 'marc@example.com'));
+
+  ok('no JavaScript errors or alerts', errors.length === 0, errors.join(' | '));
+  } catch (e) {
+    ok('test run stopped', false, e.message.split('\n')[0] + ' · errors: ' + (errors || []).join(' | '));
+  }
+  console.log(results.join('\n'));
+  console.log('\n' + results.filter(r => r.startsWith('PASS')).length + ' of ' + results.length + ' passed');
+  if (b) await b.close();
+  process.exit(results.some(r => r.startsWith('FAIL')) ? 1 : 0);
+})();
