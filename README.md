@@ -50,7 +50,7 @@ ai-log.md           How we used AI, what was wrong and what we changed
 
 - **HTML first, then CSS, then JavaScript.** The content pages work without JavaScript. JavaScript only reads the offer, links proof, chooses the next step and saves data.
 - **Semantic HTML.** `header`, `nav`, `main`, `section` and `footer`, with one `h1` per page. The same header and footer appear on every page.
-- **Design tokens.** Every colour, size and space is defined once in `:root`. Colours follow 60 % paper `#F4F6FA`, 30 % ink `#14213D` and 10 % highlighter `#FFD93D`, and the highlighter is used **only** for the next step. Type uses a 1.25 scale from 16 px.
+- **Design tokens.** Every colour, size and space is defined once in `:root`. Colours follow 60 % white paper, 30 % ink `#14213D` and 10 % highlighter `#FFD93D` (only for what matters most, like the next step), plus a pen blue `#2440A0` for small handwritten notes. Type uses a 1.25 scale from 16 px.
 - **Mobile first and accessible.** There is no text under 16 px, touch targets are at least 44 px, text contrast is at least 4.5:1, focus is always visible, a status is never shown by colour alone, and everything can be done with the keyboard.
 - **Privacy.** No tracking tools. Without an account, data stays in the browser (local storage). With an account, it is stored in the EU (Supabase) and only its owner can read it. Everything can be deleted at any time, including the account.
 - **No AI in the demo.** The offer is read with a list of keywords (about 20 skills). A real version would use AI on a server, because an API key must never be inside a public web page.

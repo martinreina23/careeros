@@ -87,13 +87,17 @@ Findings used:
 
 | Token | Use | Why | Contrast (WCAG) |
 |---|---|---|---|
-| Paper `#F4F6FA` | 60 %, backgrounds | Calm, like notebook paper | Ink on paper 14.8:1 |
+| White `#FFFFFF` | 60 %, the page and the "sheets" (the offer, forms, the next step) | The product is a printed offer on a desk: white paper, ink, a highlighter and a pen | Ink on white 16.0:1 |
+| Soft paper `#F4F6FA` | Bands and empty states only | A quiet change of surface without a box | Ink on it 14.8:1 |
 | Ink `#14213D` | 30 %, text, titles, buttons | Serious and calm, darker than LinkedIn blue `#0A66C2` so we do not look like them | Ink on white 16.0:1 |
 | Highlighter `#FFD93D` | 10 %, **only** the next step | "We highlight what you can prove", like a student highlights notes | Ink on yellow 11.6:1 · yellow as text 1.3:1, so never used for text |
 | Green `#157F4E` / amber `#8A5A00` / red `#B42D19` | Status icons | Semantic role, always with an icon and a word | 5.0 / 5.9 / 6.3:1 on white |
 | Field border `#7A8597` | Inputs | Form fields need 3:1 | 3.7:1 on white |
-| Inter (400, 600, 700) | All text | Made for screens, tall x-height, open licence, one family | — |
-| Scale 1.25 from 16 px: 16 · 20 · 25 · 31 · 39 · 49 · 61 | Every size | One ratio, reused everywhere (Designing Websites, slide 30) | Body 16 px, line height 1.5, 65 characters per line |
+| Pen blue `#2440A0` | Small handwritten notes only: step numbers, "This week", the notes on the home offer | The student's own pen: a human trace, not decoration | 8.9:1 on white |
+| Inter (400, 600, 700) | All text | Made for screens, tall x-height, open licence | — |
+| Inter Tight 700 | Titles (h1, h2, prices) | The display cut of Inter: same family, tighter for big sizes | — |
+| Reenie Beanie | Pen notes, a few words at a time | A real ballpoint handwriting. Never for information you need: each note repeats or adds to plain text | — |
+| Scale 1.25 from 16 px: 16 · 20 · 25 · 31 · 39 · 49 · 61 · 76 · 95 | Every size | One ratio, reused everywhere (Designing Websites, slide 30) | Body 16 px, line height 1.5, 65 characters per line |
 
 ## 7. Code
 
@@ -115,7 +119,8 @@ Findings used:
 | Events with `dataLayer.push` (no personal data) | Ready for a tag manager; no analytics loaded, so no cookies |
 | Inter stored with the site, `font-display: swap`, preload | No third-party request, text shows at once |
 | No framework, no library | Every line can be explained; JavaScript is the heaviest code on most pages |
-| One wow moment, with CSS only | The example check fills in and the highlighter draws; off with reduced motion |
+| One wow moment, with CSS only | On the home page the highlighter and the pen mark the job offer; off with reduced motion |
+| Rules, not boxes | Sections are separated by a 2 px ink rule and lists by hairlines, like a document. Only the things you work on are "sheets" with a soft shadow. Plans are rows, not three price cards; questions open with `<details>` |
 
 ## 8. What we removed from v0, and why
 

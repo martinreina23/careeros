@@ -1,8 +1,21 @@
 /* =========================================================
    CareerOS · styles.css
    One stylesheet for the whole site, written mobile first.
+   (The home page adds css/home.css for its hero.)
+
+   The idea behind the look: CareerOS works like a student with a
+   printed job offer, a highlighter and a pen.
+   - Paper: white pages, and white "sheets" with a soft shadow for
+     the things you work on (the offer, your next step, forms).
+   - Ink: navy text and lines. Sections are separated by rules,
+     like a document, not by boxes.
+   - Highlighter: yellow, only for the one thing that matters.
+   - Pen: a handwriting font in ballpoint blue, only for small
+     human notes (step numbers, "this week").
+
    Order: 1 Tokens · 2 Fonts · 3 Base · 4 Layout · 5 Header
-          6 Footer · 7 Components · 8 Pages · 9 Utilities · 10 Motion
+          6 Footer · 7 Components · 8 Pages · 9 Accounts
+          10 Utilities · 11 Motion
    ========================================================= */
 
 
@@ -11,22 +24,26 @@
    only these names, so a brand change is one edit, not fifty. */
 :root {
   /* Colour, rule 60-30-10 */
-  --paper: #F4F6FA;        /* 60 % · backgrounds */
-  --surface: #FFFFFF;      /* cards on top of paper */
-  --ink: #14213D;          /* 30 % · text, titles, buttons */
-  --ink-soft: #3A4559;     /* long text (8.9:1 on paper) */
-  --muted: #5F6B7F;        /* secondary text (5.0:1 on paper) */
-  --line: #DDE2EA;         /* hairline borders of cards (decorative) */
+  --surface: #FFFFFF;      /* 60 % · the page and the sheets */
+  --paper: #F4F6FA;        /* soft bands and empty states */
+  --ink: #14213D;          /* 30 % · text, rules, buttons (16:1 on white) */
+  --ink-soft: #3A4559;     /* long text (9.9:1 on white) */
+  --muted: #5F6B7F;        /* secondary text (5.4:1 on white) */
+  --line: #DDE2EA;         /* hairline rules (decorative) */
   --field: #7A8597;        /* borders of inputs (3.7:1, needs 3:1) */
-  --highlight: #FFD93D;    /* 10 % · only the next step */
+  --highlight: #FFD93D;    /* 10 % · the highlighter: only what matters */
+  --pen: #2440A0;          /* ballpoint ink for handwritten notes (8.9:1) */
 
   /* Semantic colours: always shown with an icon and a word */
   --proven: #157F4E;       /* 5.0:1 on white */
   --partly: #8A5A00;       /* 5.9:1 on white */
   --missing: #B42D19;      /* 6.3:1 on white */
 
-  /* Type: one family (Inter), scale with ratio 1.25 from 16 px */
+  /* Type: Inter for text, Inter Tight (its display cut) for titles,
+     a ballpoint handwriting for notes. Scale with ratio 1.25 from 16 px. */
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --hand: "Reenie Beanie", "Comic Sans MS", cursive;
   --step-0: 1rem;          /* 16 px · body, never smaller */
   --step-1: 1.25rem;       /* 20 px */
   --step-2: 1.5625rem;     /* 25 px */
@@ -34,6 +51,8 @@
   --step-4: 2.4414rem;     /* 39 px */
   --step-5: 3.0518rem;     /* 49 px */
   --step-6: 3.8147rem;     /* 61 px */
+  --step-7: 4.768rem;      /* 76 px */
+  --step-8: 5.96rem;       /* 95 px */
 
   /* Space: 4 px base */
   --space-1: .25rem;  --space-2: .5rem;  --space-3: .75rem;
@@ -41,13 +60,14 @@
   --space-7: 3rem;    --space-8: 4rem;   --space-9: 6rem;
 
   /* Shape and layout */
-  --radius-s: 6px;
-  --radius-m: 8px;
+  --radius-s: 4px;         /* paper */
+  --radius-m: 8px;         /* controls */
   --radius-l: 12px;
   --radius-pill: 999px;
   --max: 72rem;            /* 1152 px content width */
   --measure: 65ch;         /* 45-75 characters per line */
   --tap: 2.75rem;          /* 44 px touch target */
+  --sheet-shadow: 0 1px 1px rgba(20, 33, 61, .06), 0 12px 32px -14px rgba(20, 33, 61, .22);
 
   /* Motion */
   --ease: cubic-bezier(.2, .8, .2, 1);
@@ -57,29 +77,13 @@
 
 
 /* 2. FONTS -------------------------------------------------
-   Inter is stored on our own server: no third-party request,
+   All fonts are stored on our own server: no third-party request,
    and font-display: swap shows text at once (helps LCP). */
-@font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-latin-600-normal.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter-latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url("../fonts/inter-tight-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Reenie Beanie"; src: url("../fonts/reenie-beanie-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 
 
 /* 3. BASE -------------------------------------------------- */
@@ -93,7 +97,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--surface);
   color: var(--ink);
   font-family: var(--font);
   font-size: var(--step-0);
@@ -103,13 +107,13 @@ body {
 
 h1, h2, h3 {
   margin: 0;
-  line-height: 1.15;
-  letter-spacing: -.02em;
+  line-height: 1.1;
   text-wrap: balance;
 }
-h1 { font-size: var(--step-4); font-weight: 700; letter-spacing: -.03em; }
-h2 { font-size: var(--step-3); font-weight: 700; }
-h3 { font-size: var(--step-1); font-weight: 600; letter-spacing: -.01em; }
+h1, h2 { font-family: var(--display); font-weight: 700; letter-spacing: -.03em; }
+h1 { font-size: var(--step-5); line-height: 1; }
+h2 { font-size: var(--step-3); }
+h3 { font-size: var(--step-1); font-weight: 700; letter-spacing: -.01em; }
 
 p, ul, ol, dl, figure { margin: 0; }
 p { max-width: var(--measure); }
@@ -139,21 +143,26 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding-inline: var(--space-4);
 }
 
-.section { padding-block: var(--space-8); }
-.section + .section { border-top: 1px solid var(--line); }
-
+/* Sections are separated by a rule, like chapters in a document */
+.section { padding-block: var(--space-7); border-top: 2px solid var(--ink); }
 .section-head { display: grid; gap: var(--space-3); margin-bottom: var(--space-6); }
 .section-head p { color: var(--ink-soft); font-size: var(--step-1); }
 
-.page-head { padding-block: var(--space-7) var(--space-6); display: grid; gap: var(--space-3); }
+.page-head { padding-block: var(--space-7) var(--space-6); display: grid; gap: var(--space-4); }
 .page-head p { color: var(--ink-soft); font-size: var(--step-1); }
+.eyebrow { color: var(--muted); font-weight: 600; }
 
 .stack { display: grid; gap: var(--space-4); }
 
 @media (min-width: 40em) {
   .wrap { padding-inline: var(--space-6); }
-  .section { padding-block: var(--space-9); }
-  h1 { font-size: var(--step-5); }
+  .section { padding-block: var(--space-8); }
+  h1 { font-size: var(--step-6); }
+  h2 { font-size: var(--step-4); }
+}
+@media (min-width: 60em) {
+  .page-head { padding-block: var(--space-8) var(--space-7); }
+  h1 { font-size: var(--step-7); }
 }
 
 
@@ -192,6 +201,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   align-items: center;
   gap: var(--space-2);
   min-height: var(--tap);
+  font-family: var(--display);
   font-weight: 700;
   font-size: var(--step-1);
   letter-spacing: -.02em;
@@ -220,7 +230,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .site-nav ul {
   list-style: none;
-  padding: 0;
+  padding: 0 0 var(--space-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -235,37 +245,34 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-weight: 600;
   color: var(--ink-soft);
 }
-.site-nav a:hover { background: var(--paper); color: var(--ink); }
-.site-nav a[aria-current="page"] {
-  color: var(--ink);
-  background: var(--paper);
-  box-shadow: inset 0 -2px 0 var(--ink);
-}
+.site-nav a:hover { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
+/* You are here: the page name is underlined in ink */
+.site-nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
 
 @media (min-width: 60em) {
   .header-inner { flex-wrap: nowrap; }
   .js .nav-toggle { display: none; }
   .site-nav, .js .site-nav { display: block; flex-basis: auto; }
-  .site-nav ul { flex-direction: row; gap: var(--space-1); }
+  .site-nav ul { flex-direction: row; gap: var(--space-1); padding: 0; }
 }
 
 
-/* 6. FOOTER ------------------------------------------------ */
+/* 6. FOOTER ------------------------------------------------
+   Quiet, like the last line of a document. */
 .site-footer {
   margin-top: var(--space-8);
-  background: var(--ink);
-  color: var(--paper);
+  border-top: 2px solid var(--ink);
   padding-block: var(--space-7);
+  color: var(--ink-soft);
 }
-.site-footer a { color: var(--paper); }
 .footer-inner { display: grid; gap: var(--space-6); }
-.footer-name { font-weight: 700; font-size: var(--step-1); }
-.footer-brand p + p { color: #C9D1E0; margin-top: var(--space-2); }
+.footer-name { font-family: var(--display); font-weight: 700; font-size: var(--step-2); letter-spacing: -.02em; color: var(--ink); }
+.footer-brand p + p { margin-top: var(--space-1); }
 .footer-nav { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
-.footer-title { font-size: var(--step-0); font-weight: 700; margin-bottom: var(--space-2); letter-spacing: 0; }
-.footer-nav ul { list-style: none; padding: 0; display: grid; gap: var(--space-1); }
+.footer-title { font-family: var(--font); font-size: var(--step-0); font-weight: 700; margin-bottom: var(--space-1); letter-spacing: 0; color: var(--ink); }
+.footer-nav ul { list-style: none; padding: 0; display: grid; }
 .footer-nav a { display: inline-flex; align-items: center; min-height: var(--tap); }
-.footer-note { color: #C9D1E0; border-top: 1px solid #33405C; padding-top: var(--space-5); }
+.footer-note { color: var(--muted); border-top: 1px solid var(--line); padding-top: var(--space-5); }
 
 @media (min-width: 60em) {
   .footer-inner { grid-template-columns: 1.2fr 1.6fr; }
@@ -301,22 +308,35 @@ button, input, select, textarea { font: inherit; color: inherit; }
   color: var(--ink-soft);
   text-decoration: underline;
   text-underline-offset: .2em;
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-1);
 }
 .btn-quiet:hover { color: var(--ink); }
 .btn-danger { background: var(--missing); border-color: var(--missing); color: var(--surface); }
+.btn[disabled] { opacity: .6; cursor: wait; }
 
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 
 /* Small text under a button that answers the last doubt */
 .microcopy { color: var(--muted); }
 
-/* Cards: white on paper, hairline border, no heavy shadow */
-.card {
+/* A sheet of paper: what you work on (the offer, a form, your next step) */
+.sheet {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-s);
+  box-shadow: var(--sheet-shadow);
   padding: var(--space-5);
+}
+@media (min-width: 40em) { .sheet { padding: var(--space-6); } }
+
+/* The pen: a handwritten note in ballpoint blue */
+.pen-note {
+  font-family: var(--hand);
+  font-size: var(--step-3);
+  line-height: .95;
+  color: var(--pen);
+  transform: rotate(-2deg);
+  transform-origin: 0 50%;
 }
 
 /* Forms: label above the field, help text, error next to it */
@@ -354,42 +374,51 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .status[data-status="partly"] .status-icon { color: var(--partly); }
 .status[data-status="missing"] .status-icon { color: var(--missing); }
 
-/* Skill tags */
-.tags { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; }
-.tag {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--line);
+/* Skills a project proves: plain words, not pills */
+.tags { display: flex; flex-wrap: wrap; list-style: none; padding: 0; color: var(--ink-soft); }
+.tags::before { content: "Proves: "; font-weight: 600; color: var(--ink); white-space: pre; }
+.tag + .tag::before { content: ", "; }
+.req-optional {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--field);
   border-radius: var(--radius-pill);
-  background: var(--paper);
+  color: var(--ink-soft);
+  font-weight: 600;
 }
 
 /* THE SIGNATURE: the highlighter. <mark> is the HTML element for
-   "highlighted text"; it is used only for the one next step. */
+   "highlighted text"; we use it only for the one next step.
+   The stroke is a little uneven and slanted, like a real one. */
 mark, .mark {
-  background: linear-gradient(transparent 8%, var(--highlight) 8%, var(--highlight) 92%, transparent 92%) no-repeat;
-  background-size: 100% 100%;
+  /* The ends are slanted and the corners uneven, like a real stroke.
+     A background (not a box) so it follows the text over several lines. */
+  background: linear-gradient(100deg, transparent .1em, var(--highlight) .3em, var(--highlight) calc(100% - .3em), transparent calc(100% - .1em));
+  border-radius: .3em .6em .35em .5em;
   color: var(--ink);
-  padding: 0 .2em;
+  padding: .02em .3em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
-/* Next-step block */
+/* Next step: a sheet on the desk, with a pen note */
 .next {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-5);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-l);
   background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  box-shadow: var(--sheet-shadow);
+  padding: var(--space-5);
 }
-.next-label { color: var(--muted); font-weight: 600; }
-.next-title { font-size: var(--step-2); font-weight: 700; line-height: 1.3; letter-spacing: -.01em; }
+.next-label { font-family: var(--hand); font-size: var(--step-4); line-height: .9; color: var(--pen); transform: rotate(-2deg); transform-origin: 0 50%; }
+.next-title { font-family: var(--display); font-size: var(--step-3); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
 .next-meta { color: var(--ink-soft); }
+@media (min-width: 40em) { .next { padding: var(--space-6) var(--space-7); } }
 
-/* Stepper: where you are (heuristic 1, visibility of status) */
+/* Stepper: where you are (heuristic 1, visibility of status).
+   Numbers are written with the pen; a finished step is crossed out,
+   like a to-do list. */
 .stepper {
   list-style: none;
   padding: 0;
@@ -399,39 +428,35 @@ mark, .mark {
 }
 .stepper li {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  align-items: baseline;
+  gap: var(--space-2);
   color: var(--muted);
   font-weight: 600;
   counter-increment: step;
 }
 .stepper li::before {
   content: counter(step);
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  flex: none;
-  border-radius: 50%;
-  border: 1px solid var(--field);
-  background: var(--surface);
-  color: var(--ink-soft);
+  font-family: var(--hand);
+  font-size: var(--step-5);
+  line-height: .6;
+  font-weight: 400;
+  color: var(--muted);
+  min-width: 1.2ch;
 }
 .stepper li[aria-current="step"] { color: var(--ink); }
-.stepper li[aria-current="step"]::before { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.stepper li.is-done { color: var(--ink-soft); }
-.stepper li.is-done::before { content: "✓"; background: var(--paper); border-color: var(--ink); color: var(--ink); }
+.stepper li[aria-current="step"]::before { color: var(--pen); }
+.stepper li.is-done { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--pen); text-decoration-thickness: 2px; }
+.stepper li.is-done::before { color: var(--pen); }
 
 @media (min-width: 40em) {
-  .stepper { grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--space-6); }
+  .stepper { grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--space-7); }
 }
-.check-steps { margin-top: var(--space-6); }
 
 /* Tables */
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; background: var(--surface); }
 caption { text-align: left; color: var(--muted); padding-bottom: var(--space-3); }
-th, td { text-align: left; vertical-align: top; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); }
+th, td { text-align: left; vertical-align: top; padding: var(--space-4); border-bottom: 1px solid var(--line); }
 thead th { font-weight: 700; border-bottom: 2px solid var(--ink); }
 tbody th { font-weight: 600; }
 
@@ -439,17 +464,17 @@ tbody th { font-weight: 600; }
 .notice {
   padding: var(--space-4) var(--space-5);
   border-left: 4px solid var(--ink);
-  background: var(--surface);
+  background: var(--paper);
   border-radius: 0 var(--radius-m) var(--radius-m) 0;
 }
+.wrap > .notice, .wrap > [role="status"]:not(:empty) { margin-bottom: var(--space-5); }
 .empty {
   display: grid;
   gap: var(--space-4);
   justify-items: start;
   padding: var(--space-7) var(--space-5);
-  border: 1px dashed var(--field);
-  border-radius: var(--radius-l);
-  background: var(--surface);
+  background: var(--paper);
+  border-radius: var(--radius-s);
 }
 
 /* Dialogs (native <dialog>: focus and Escape work by default) */
@@ -458,7 +483,8 @@ dialog {
   max-height: calc(100vh - 2rem);
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-s);
+  box-shadow: var(--sheet-shadow);
   color: var(--ink);
   background: var(--surface);
 }
@@ -469,99 +495,22 @@ dialog::backdrop { background: rgba(20, 33, 61, .45); }
 
 /* 8. PAGES ------------------------------------------------- */
 
-/* Home · hero: text left, the real product right */
-.hero { padding-block: var(--space-7) var(--space-8); display: grid; gap: var(--space-7); align-items: start; }
-.hero-copy { display: grid; gap: var(--space-5); }
-.eyebrow { color: var(--ink-soft); font-weight: 600; }
-.hero h1 { font-size: var(--step-5); line-height: 1.02; letter-spacing: -.04em; }
-.lead { font-size: var(--step-1); color: var(--ink-soft); }
-
-@media (min-width: 60em) {
-  .hero { grid-template-columns: 1fr 1.05fr; padding-block: var(--space-9); }
-  .hero-copy { padding-top: var(--space-8); }
-  .hero h1 { font-size: var(--step-6); }
-}
-
-/* Home · demo check card (the product, not an illustration) */
-.demo { display: grid; gap: var(--space-4); }
-.demo-card { display: grid; gap: var(--space-4); padding: var(--space-5); }
-.demo-offer { display: grid; gap: var(--space-1); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
-.demo-offer p:first-child { font-weight: 700; font-size: var(--step-1); }
-.demo-offer p + p { color: var(--muted); }
-.demo-rows { list-style: none; padding: 0; display: grid; }
-.demo-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: var(--space-1) var(--space-4);
-  padding-block: var(--space-3);
-  border-bottom: 1px solid var(--line);
-}
-.demo-row .skill { font-weight: 600; }
-.demo-row .proof { grid-column: 1 / -1; color: var(--muted); }
-.demo-summary { font-weight: 600; }
-.demo figcaption { color: var(--muted); }
-
-/* Home · evidence numbers */
-.evidence { display: grid; gap: var(--space-5); }
-.figure-number { font-size: var(--step-5); font-weight: 700; letter-spacing: -.04em; line-height: 1; }
-.evidence-item { display: grid; gap: var(--space-2); padding-top: var(--space-5); border-top: 2px solid var(--ink); }
-.source { color: var(--muted); margin-top: var(--space-5); }
-@media (min-width: 40em) {
-  .evidence { grid-template-columns: 1fr 1fr; }
-}
-
-/* Home · steps as a timeline, not three equal cards */
-.steps { list-style: none; padding: 0; display: grid; gap: var(--space-6); counter-reset: s; }
-.steps li { display: grid; grid-template-columns: 3rem 1fr; gap: var(--space-2) var(--space-4); counter-increment: s; }
-.steps li::before {
-  content: counter(s);
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--surface);
-  font-weight: 700;
-  font-size: var(--step-1);
-}
-.steps p { color: var(--ink-soft); }
-@media (min-width: 60em) {
-  .steps { grid-template-columns: repeat(3, 1fr); gap: var(--space-6); }
-  .steps li { grid-template-columns: 1fr; }
-  .steps li::before { grid-row: auto; margin-bottom: var(--space-2); }
-}
-
-/* Home · what we never do */
-.never { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
-.never li { display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--step-1); font-weight: 600; }
-.never svg { width: 1.5rem; height: 1.5rem; flex: none; margin-top: .15em; color: var(--missing); }
-
-/* Home · band for universities */
-.band { display: grid; gap: var(--space-4); align-items: center; padding: var(--space-6); border-radius: var(--radius-l); background: var(--ink); color: var(--paper); }
-.band p { color: #C9D1E0; }
-.band .btn-secondary { border-color: var(--surface); }
-@media (min-width: 60em) { .band { grid-template-columns: 1fr auto; } }
-
-/* Check a job */
-.check-steps { display: grid; gap: var(--space-6); }
-.check-panel { display: grid; gap: var(--space-5); }
+/* Check a job: three steps, each a chapter with a rule on top */
+.check-steps { display: grid; gap: var(--space-7); margin-top: var(--space-6); }
+.check-panel { display: grid; gap: var(--space-5); padding-top: var(--space-6); border-top: 2px solid var(--ink); }
 .check-panel > h2:focus { outline: none; }
-.offer-title { font-weight: 600; color: var(--ink-soft); }
-.req-list { list-style: none; padding: 0; display: grid; gap: var(--space-3); }
+.check-panel .sheet .actions { margin-top: var(--space-2); }
+.req-list { list-style: none; padding: 0; display: grid; border-top: 1px solid var(--line); }
 .req {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--line);
 }
-.req-main { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-4); }
+.req-main { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-4); align-content: start; }
 .req-name { font-size: var(--step-1); }
-.req-main { align-content: start; }
-.req-tools { display: grid; gap: var(--space-3); align-items: end; }
+.req-tools { display: grid; gap: var(--space-3); align-items: end; justify-items: start; }
+.req-tools .field { justify-self: stretch; }
 @media (min-width: 40em) {
   .req-tools { grid-template-columns: 1fr max-content; }
 }
@@ -574,15 +523,20 @@ dialog::backdrop { background: rgba(20, 33, 61, .45); }
 .offer-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .summary { font-size: var(--step-1); font-weight: 600; }
 
-/* My proof and My checks */
-.list { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
-.item { display: grid; gap: var(--space-3); }
+/* My proof and My checks: a list with rules, like an index */
+.list { list-style: none; padding: 0; display: grid; border-top: 2px solid var(--ink); }
+.item { display: grid; gap: var(--space-3); padding-block: var(--space-5); border-bottom: 1px solid var(--line); }
+.item h2 { font-size: var(--step-2); letter-spacing: -.02em; }
 .item-meta { color: var(--muted); }
 .item p { color: var(--ink-soft); }
 .no-result { color: var(--partly); font-weight: 600; }
-@media (min-width: 60em) { .list.two { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 60em) {
+  .list.two { grid-template-columns: 1fr 1fr; column-gap: var(--space-7); }
+}
 
 /* How it works */
+.toc { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; padding: 0 0 var(--space-6); }
+.toc a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; }
 .prose { display: grid; gap: var(--space-4); max-width: 48rem; }
 .prose p, .prose li { color: var(--ink-soft); }
 .prose ul { padding-left: 1.25rem; display: grid; gap: var(--space-2); }
@@ -590,20 +544,66 @@ dialog::backdrop { background: rgba(20, 33, 61, .45); }
 .defs div { display: grid; gap: var(--space-1); padding-left: var(--space-4); border-left: 2px solid var(--line); }
 .defs dt { font-weight: 700; }
 .defs dd { margin: 0; color: var(--ink-soft); }
-.plans { display: grid; gap: var(--space-4); }
-.plan { display: grid; gap: var(--space-2); align-content: start; }
-.plan-price { font-size: var(--step-3); font-weight: 700; letter-spacing: -.02em; }
-.plan-price span { font-size: var(--step-0); font-weight: 400; color: var(--muted); letter-spacing: 0; }
-@media (min-width: 60em) { .plans { grid-template-columns: repeat(3, 1fr); } }
-.faq { display: grid; gap: var(--space-5); max-width: 48rem; }
-.faq div { display: grid; gap: var(--space-2); }
-.faq p { color: var(--ink-soft); }
+
+/* Steps with the number written by pen */
+.steps { list-style: none; padding: 0; display: grid; gap: var(--space-6); counter-reset: s; }
+.steps li { display: grid; gap: var(--space-2); counter-increment: s; }
+.steps li::before {
+  content: counter(s);
+  font-family: var(--hand);
+  font-size: var(--step-6);
+  line-height: .7;
+  color: var(--pen);
+}
+.steps p { color: var(--ink-soft); }
+@media (min-width: 60em) { .steps { grid-template-columns: repeat(3, 1fr); gap: var(--space-7); } }
+
+.plan-price { font-family: var(--display); font-size: var(--step-3); font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.plan-price span { font-family: var(--font); font-size: var(--step-0); font-weight: 400; color: var(--muted); letter-spacing: 0; white-space: normal; }
+.plans { list-style: none; padding: 0; border-top: 2px solid var(--ink); }
+.plans li { display: grid; gap: var(--space-1) var(--space-5); padding-block: var(--space-5); border-bottom: 1px solid var(--line); }
+.plans h3 { font-size: var(--step-1); }
+.plans .plan-price { font-size: var(--step-3); line-height: 1.1; }
+.plans .plan-price span { display: block; margin-top: var(--space-1); }
+.plans li > p:last-child { color: var(--ink-soft); }
+@media (min-width: 40em) {
+  .plans li { grid-template-columns: 11rem 11rem minmax(0, 1fr); align-items: baseline; }
+}
+
+/* Questions: native <details>, open one at a time if you like */
+.faq { max-width: 48rem; border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--tap);
+  padding-block: var(--space-4);
+  font-weight: 700;
+  font-size: var(--step-1);
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-family: var(--display); font-size: var(--step-3); line-height: 1; color: var(--ink); }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { color: var(--ink-soft); padding-bottom: var(--space-5); }
 
 /* For universities */
-.gets { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
-.gets li { display: grid; grid-template-columns: 1.5rem 1fr; gap: var(--space-3); font-size: var(--step-1); }
-.gets svg { width: 1.5rem; height: 1.5rem; margin-top: .15em; color: var(--proven); }
-.split { display: grid; gap: var(--space-6); }
+.gets { list-style: none; padding: 0; display: grid; gap: var(--space-5); counter-reset: g; max-width: 48rem; }
+.gets li { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--space-3); font-size: var(--step-1); counter-increment: g; }
+.gets li::before { content: counter(g); font-family: var(--hand); font-size: var(--step-5); line-height: .7; color: var(--pen); }
+.bar-cell { display: grid; gap: var(--space-2); }
+.bar-cell .bar { order: 2; }
+@media (min-width: 40em) {
+  .bar-cell { grid-template-columns: minmax(0, 1fr) 6.5rem; gap: var(--space-4); align-items: center; }
+  .bar-cell .bar { order: 0; }
+}
+.bar { display: block; height: .75rem; background: var(--line); border-radius: var(--radius-pill); overflow: hidden; }
+.bar span { display: block; height: 100%; width: var(--v); background: var(--ink); border-radius: var(--radius-pill); }
+.bar-cell .bar-value { font-weight: 600; white-space: nowrap; }
+.split { display: grid; gap: var(--space-7); }
 @media (min-width: 60em) { .split { grid-template-columns: 1fr 1fr; align-items: start; } }
 .form-card { display: grid; gap: var(--space-5); }
 .form-card form { display: grid; gap: var(--space-4); }
@@ -612,7 +612,31 @@ dialog::backdrop { background: rgba(20, 33, 61, .45); }
 .notfound { padding-block: var(--space-9); display: grid; gap: var(--space-5); justify-items: start; }
 
 
-/* 9. UTILITIES -------------------------------------------- */
+/* 9. ACCOUNTS ----------------------------------------------
+   The account link in the menu looks like a small button,
+   so it reads as an action, not as one more page. */
+.site-nav .nav-account { border: 1px solid var(--field); text-decoration: none; }
+.site-nav .nav-account:hover, .site-nav .nav-account[aria-current="page"] { border-color: var(--ink); color: var(--ink); text-decoration: none; }
+
+.account-wrap { max-width: 36rem; }
+.acc-card { display: grid; gap: var(--space-5); margin-bottom: var(--space-8); }
+.acc-card h2:focus { outline: none; }
+/* The sign-up form is in the page from the start (no jump when JavaScript
+   opens it), but it needs JavaScript to work. */
+html:not(.js) #acc-signup { display: none; }
+.acc-switch { color: var(--ink-soft); }
+.acc-switch .btn-quiet { padding-inline: var(--space-1); }
+.acc-zone { border-top: 1px solid var(--line); padding-top: var(--space-5); display: grid; gap: var(--space-3); }
+.field-optional { font-weight: 400; color: var(--muted); }
+.notice-error { border-color: var(--missing); color: var(--missing); font-weight: 600; }
+.account-wrap > .notice { margin-bottom: var(--space-5); }
+
+/* The moment we offer an account: after the user got a result */
+.save-prompt { display: grid; gap: var(--space-3); }
+.save-prompt h3:focus { outline: none; }
+
+
+/* 10. UTILITIES ------------------------------------------- */
 .visually-hidden {
   position: absolute !important;
   width: 1px; height: 1px;
@@ -627,30 +651,10 @@ dialog::backdrop { background: rgba(20, 33, 61, .45); }
 .bullets { padding-left: 1.25rem; display: grid; gap: var(--space-2); color: var(--ink-soft); }
 
 
-/* 10. MOTION -----------------------------------------------
-   One "wow" moment only, and with CSS alone (no JavaScript):
-   on the home page the example check fills in, row by row,
-   and then the highlighter draws the next step.
-   "both" keeps each row hidden until its turn. With reduced
-   motion everything is simply visible at once. */
-@keyframes appear {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes draw {
-  from { background-size: 0% 100%; }
-  to { background-size: 100% 100%; }
-}
-.demo .demo-row .status { animation: appear var(--mid) var(--ease) both; }
-.demo .demo-row:nth-child(1) .status { animation-delay: 300ms; }
-.demo .demo-row:nth-child(2) .status { animation-delay: 450ms; }
-.demo .demo-row:nth-child(3) .status { animation-delay: 600ms; }
-.demo .demo-row:nth-child(4) .status { animation-delay: 750ms; }
-.demo .demo-row:nth-child(5) .status { animation-delay: 900ms; }
-.demo .demo-row:nth-child(6) .status { animation-delay: 1050ms; }
-.demo .demo-summary { animation: appear var(--mid) var(--ease) 1250ms both; }
-.demo mark { animation: draw 700ms var(--ease) 1450ms both; }
-
+/* 11. MOTION -----------------------------------------------
+   The one "wow" moment lives on the home page (css/home.css):
+   the highlighter and the pen mark the job offer. Here, only
+   short transitions. With reduced motion, nothing moves. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: .01ms !important;
@@ -660,38 +664,3 @@ dialog::backdrop { background: rgba(20, 33, 61, .45); }
     scroll-behavior: auto !important;
   }
 }
-
-/* 11. Accounts ----------------------------------------------
-   The account link in the menu looks like a small button,
-   so it reads as an action, not as one more page. */
-.site-nav .nav-account { border: 1px solid var(--field); }
-.site-nav .nav-account:hover { border-color: var(--ink); }
-
-.account-wrap { max-width: 36rem; }
-.acc-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
-  padding: var(--space-6) var(--space-5);
-  display: grid;
-  gap: var(--space-5);
-  margin-bottom: var(--space-8);
-}
-.acc-card h2:focus { outline: none; }
-.acc-switch { color: var(--ink-soft); }
-.acc-switch .btn-quiet { padding-inline: var(--space-1); }
-.acc-zone { border-top: 1px solid var(--line); padding-top: var(--space-5); display: grid; gap: var(--space-3); }
-.field-optional { font-weight: 400; color: var(--muted); }
-.notice-error { border-color: var(--missing); color: var(--missing); font-weight: 600; }
-
-/* The moment we offer an account: after the user got a result */
-.save-prompt {
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-l);
-  padding: var(--space-5);
-  display: grid;
-  gap: var(--space-3);
-  background: var(--surface);
-}
-.save-prompt h3:focus { outline: none; }
-.account-wrap > .notice { margin-bottom: var(--space-5); }

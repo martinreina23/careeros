@@ -5,28 +5,8 @@
    becomes the picture. Yellow only appears as a highlighter stroke.
    ========================================================================== */
 
-/* Fonts: Inter Tight is the display cut of Inter (our brand font), for big titles.
-   Reenie Beanie is a real ballpoint handwriting, only for the student's notes. */
-@font-face {
-  font-family: "Inter Tight";
-  src: url("../fonts/inter-tight-latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Reenie Beanie";
-  src: url("../fonts/reenie-beanie-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
-:root {
-  --pen: #2440A0;          /* blue ballpoint ink: 8.9 : 1 on white */
-  --step-7: 4.768rem;      /* 76 px: the 1.25 scale, one step further */
-  --step-8: 5.96rem;       /* 95 px */
-  --display: "Inter Tight", "Inter", system-ui, sans-serif;
-  --hand: "Reenie Beanie", "Comic Sans MS", cursive;
-}
+/* Fonts (Inter Tight, Reenie Beanie) and tokens (--pen, --display, --hand,
+   --step-7, --step-8) live in styles.css, because every page uses them now. */
 
 /* ---------- 1. Hero: dark desk, white paper ---------- */
 .h-hero {

@@ -1004,6 +1004,7 @@
   function initAccount(redirect) {
     if (!cloud.enabled) {
       $('#acc-off').hidden = false;
+      $('#acc-signup').hidden = true;
       return;
     }
     const params = new URLSearchParams(window.location.search);
