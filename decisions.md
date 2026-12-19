@@ -1,0 +1,130 @@
+# Decision log: why every element is there
+
+Rule we follow (Designing Websites That Work, slide 4): *every design choice traces back to a finding, and every finding changes at least one choice.*
+
+How to read each row: **element → what it gives the user → the finding behind it → the rule from class → how we check it.**
+
+Findings used:
+- **F1** More offers do not give more clarity → start from ONE offer.
+- **F2** Every tool does only one part → proof for each requirement + one step.
+- **F3** Saying is not proving: 96.1 % of employers want communication, but only 53.5 % see it in new graduates (NACE, *Job Outlook 2025*).
+- **F4** The university pays (B2B2C): the student uses it, the careers office decides, the university pays.
+- **F5** Our first version (v0) had too much on screen, and users did not know what to do first.
+- **F6** Recruiters reject general AI-written texts (62 % of HR workers in the Resume Now 2025 survey we used for our brand), and a score does not tell you what to do next. Our brand promise is to be honest and never give a score.
+
+---
+
+## 1. Structure
+
+| Decision | Why | Class rule |
+|---|---|---|
+| A website that convinces (Home, How it works, For universities) in front of an app that is used (Check a job, My proof, My checks) | Each part has its own job | "Websites and web apps" (Designing Websites, slide 6) |
+| 6 pages + 404. We added **For universities** to the sitemap we presented | The buyer (F4) needs its own page and message | One job per page (CRO part 3) |
+| Same header, menu and footer on every page | Users always know where they are | Heuristic 4: consistency and standards |
+| Top menu with 5 items | Five main sections fit a top bar | Navigation patterns (Designing Websites, slide 53) |
+
+## 2. Home (`index.html`) · job: a student starts a check · metric: clicks on "Check my first offer"
+
+| Element | Gives the user | Finding | Class rule |
+|---|---|---|---|
+| Headline "Know what you can prove." | The USP in 5 words | F3 | USP in ten words or fewer; five-second test |
+| Subtitle "Paste one real job offer. Link your own projects. Get one clear next step." | Who it is for and how it works | F1, F2 | Hero: audience + mechanism |
+| One primary button "Check my first offer" + one secondary | One clear action | F5 | One primary button per view; the button says what happens |
+| Line under the buttons: "Free with your university · No score · Under 10 minutes" | Answers the last doubt | F4, F6, MVP success in under 10 min | Microcopy answers the last doubt |
+| The example check (real product UI, not an illustration) | Shows the product before reading | Brand pyramid: proof is the base | Hero visual shows the product |
+| 96.1 % vs 53.5 % with source and date | Credibility | F3 | Proof next to the promise; original sources |
+| Three steps | Less anxiety: I know what will happen | F5 | LIFT: clarity, anxiety |
+| "Why not just ChatGPT or LinkedIn?" table | Answers objection number 1, fairly | F2 | Handle objections in the order they appear |
+| "What CareerOS will never do" | Honesty and difference | F6 | No dark patterns (CRO part 2) |
+| Band for careers offices | Sends the buyer to its page | F4 | One page, one job |
+
+## 3. Check a job (`check.html`) · job: the student gets a next step · metric: **activation = next step shown in under 10 minutes**
+
+| Element | Gives the user | Finding | Class rule |
+|---|---|---|---|
+| Stepper 1-2-3 | Knows where they are | F5 | Heuristic 1: visibility of system status |
+| Large box "Job offer text", label and help **above** the field | Starts without doubts | F1 | Labels above fields (CRO part 3) |
+| "Try a sample offer" | Can try without an offer | F5 | Useful empty state |
+| Step 1 folds into one line after use, with "Change the offer" | Less scrolling, can go back | F5 | Heuristic 3: user control and freedom |
+| List of requirements that can be removed or added | The keyword reader can be wrong; the user fixes it | Honest limit | Heuristic 3 |
+| "Nice to have" tag; an optional skill is never the next step | The next step is always about a required skill | Our heuristic evaluation (severity 3) found the problem in v1 | Heuristic 2: match with the real world |
+| Status = icon + word + colour (Proven / Partly proven / Missing) | Sees what they can prove at a glance | F6: words, never a score | Never colour alone (WCAG 1.4.1) |
+| "Your proof" select for each requirement | Turns what you did into proof | F2 | Recognition rather than recall (heuristic 6) |
+| Summary in words: "3 of 6 proven · 2 partly · 1 missing" | Progress without a percentage | F6 | Clear microcopy |
+| **One** next step, highlighted with `<mark>` | One thing to do this week | F2; Hick's law | The 10 % accent only for the action that matters |
+| Next-step rule: first add a missing result (minutes), then build new proof (evenings) | The smallest useful action | Fogg: raise ability | Behaviour model B = MAP (CRO part 2) |
+| "Do it now" opens the project with the cursor in **Result** | No extra clicks | Fogg: prompt at the right moment | Heuristic 7: efficiency |
+| "Save this check" | Can reuse it for the next offer | "OS" = your proof is reused | — |
+| Error "The text is too short…" next to the field | Knows how to fix it | — | Heuristic 9: help users recover from errors |
+| `<noscript>` message | Never a blank page | v0 was empty without JS | Progressive enhancement |
+
+## 4. My proof, My checks
+
+| Element | Why | Class rule |
+|---|---|---|
+| Project card: name, what you did, result, skills, link | The result decides *proven* vs *partly* | Ask only for fields you use (CRO part 3) |
+| Project form: 2 required fields (name, skills), 3 optional | Every field is a cost | Form rules (CRO part 3) |
+| "No result yet. Add a number or an outcome…" | Tells what to do, not only what is wrong | Microcopy (Designing Websites, slide 23) |
+| "Load example projects" in the empty state | A first-time visitor sees value fast | Activation: value before effort |
+| Confirm before delete; Cancel has the focus | No accidents | Heuristic 5: error prevention |
+| "Delete all my data" | Control over personal data | GDPR: user control |
+| My checks updates its status when your proof changes | Always true, never old | Heuristic 1 |
+
+## 5. How it works, For universities, 404
+
+| Element | Why | Class rule |
+|---|---|---|
+| Status rules written as a definition list | The user can check the rule | Heuristic 10: help and documentation |
+| "Limits of this version" | Honesty: keyword reader, no AI, prices are a proposal | Targets and claims as hypotheses (CRO part 4) |
+| Prices visible, with VAT for students (consumer) and + VAT for universities (business) | Total price early | Price transparency (CRO parts 2 and 3) |
+| Season pass "does not renew by itself" | No subscription trap | Dark patterns: roach motel (CRO part 2) |
+| FAQ: questions as headings, direct answer first, plus FAQ structured data | Easy for people, Google and AI answers | SEO and GEO (CRO part 4) |
+| University example table in counts ("46 of 120"), labelled as fictional | Same "no score" voice; honest data | — |
+| Demo form with 3 fields; error shown when you leave a field | Each field is used to answer | Form rules; validate as you go |
+| 404 page with links | A dead end becomes a detour | Heuristic 9 (Designing Websites, slide 45) |
+
+## 6. Colour and type
+
+| Token | Use | Why | Contrast (WCAG) |
+|---|---|---|---|
+| Paper `#F4F6FA` | 60 %, backgrounds | Calm, like notebook paper | Ink on paper 14.8:1 |
+| Ink `#14213D` | 30 %, text, titles, buttons | Serious and calm, darker than LinkedIn blue `#0A66C2` so we do not look like them | Ink on white 16.0:1 |
+| Highlighter `#FFD93D` | 10 %, **only** the next step | "We highlight what you can prove", like a student highlights notes | Ink on yellow 11.6:1 · yellow as text 1.3:1, so never used for text |
+| Green `#157F4E` / amber `#8A5A00` / red `#B42D19` | Status icons | Semantic role, always with an icon and a word | 5.0 / 5.9 / 6.3:1 on white |
+| Field border `#7A8597` | Inputs | Form fields need 3:1 | 3.7:1 on white |
+| Inter (400, 600, 700) | All text | Made for screens, tall x-height, open licence, one family | — |
+| Scale 1.25 from 16 px: 16 · 20 · 25 · 31 · 39 · 49 · 61 | Every size | One ratio, reused everywhere (Designing Websites, slide 30) | Body 16 px, line height 1.5, 65 characters per line |
+
+## 7. Code
+
+| Decision | Why |
+|---|---|
+| One CSS file and one JS file, linked from every page | Cached once, one place to change (CSS and JS class) |
+| Classes, not IDs, for styling | IDs are too strong to override (specificity) |
+| `box-sizing: border-box` | Sizes include padding and border, so layouts are predictable |
+| Flexbox for rows, Grid for grids | One dimension vs two dimensions |
+| Mobile first, `@media (min-width: …)` | Start from the hardest screen |
+| `:focus-visible`, `prefers-reduced-motion` | Keyboard users and user settings |
+| Script with `defer`, not a module | Does not block the first paint; modules do not run from a local folder (`file://`) |
+| One tiny inline script adds the `js` class before the first paint | The mobile menu does not jump (CLS 0) |
+| `textContent`, never `innerHTML`, with user text | Stops injected scripts (XSS) |
+| Text area without `name` | Without JavaScript, nothing is sent or put in the URL |
+| `<template>` elements for repeated rows | The HTML structure stays in the HTML file |
+| Native `<dialog>` | Focus, Escape and the backdrop work by default |
+| Local storage wrapped in `try/catch` | The site works even if storage is blocked |
+| Events with `dataLayer.push` (no personal data) | Ready for a tag manager; no analytics loaded, so no cookies |
+| Inter stored with the site, `font-display: swap`, preload | No third-party request, text shows at once |
+| No framework, no library | Every line can be explained; JavaScript is the heaviest code on most pages |
+| One wow moment, with CSS only | The example check fills in and the highlighter draws; off with reduced motion |
+
+## 8. What we removed from v0, and why
+
+| Removed | Why |
+|---|---|
+| "Roles for me" map | Goes against F1: start from ONE offer |
+| "What if" simulator | No finding asked for it; phase 2 |
+| "Ask CareerOS" chat | Makes us look like ChatGPT, the tool we differ from |
+| CV scan at the start | A CV is what you say; we check what you prove (F3) |
+| Careers office dashboard with percentages | Not our user, and percentages go against F6; replaced by a sales page |
+| Sign-in as the first screen | Show value before asking for data |
+| Dark mode | Double contrast work with no finding behind it |

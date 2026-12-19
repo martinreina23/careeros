@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareerOS · Know what you can prove</title>
+  <meta name="description" content="Paste one real job offer, link your own projects and get one clear next step. For final-year Business and Marketing students.">
+  <meta property="og:title" content="CareerOS · Know what you can prove">
+  <meta property="og:description" content="Paste one real job offer, link your own projects and get one clear next step. For final-year Business and Marketing students.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#14213D">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/reenie-beanie-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/home.css">
+  <!-- Adds the "js" class before the first paint, so the mobile menu does not jump (CLS). -->
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="js/config.js" defer></script>
+  <script src="js/cloud.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="home">
+  <!-- Icon set: status icons are always shown together with a word. -->
+  <svg class="visually-hidden" aria-hidden="true" focusable="false">
+    <symbol id="i-proven" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-partly" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 1.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></symbol>
+    <symbol id="i-missing" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.6"/></symbol>
+    <symbol id="i-no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-yes" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="CareerOS home"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="7" fill="#14213D"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#F4F6FA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CareerOS</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="check.html">Check a job</a></li>
+          <li><a href="proof.html">My proof</a></li>
+          <li><a href="checks.html">My checks</a></li>
+          <li><a href="how-it-works.html">How it works</a></li>
+          <li><a href="universities.html">For universities</a></li>
+          <li><a class="nav-account" id="nav-account" href="account.html">Log in</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+
+    <!-- 1. Hero. The picture is a real job offer, marked by a student. -->
+    <section class="h-hero" aria-labelledby="hero-title">
+      <div class="wrap h-hero-grid">
+        <div class="h-hero-copy">
+          <p class="h-kicker">For final-year Business and Marketing students</p>
+          <h1 id="hero-title" class="h-title">Know what you can prove.</h1>
+          <p class="h-lead">Paste one real job offer. Link your own projects. Get one clear next step.</p>
+          <div class="actions">
+            <a class="btn btn-light" href="check.html">Check my first offer</a>
+            <a class="btn btn-outline-light" href="how-it-works.html">See how it works</a>
+          </div>
+          <p class="h-micro">Free with your university · No score · Under 10 minutes</p>
+        </div>
+        <figure class="h-sheet">
+            <p class="h-co">calma <span>cosmetics</span></p>
+            <p class="h-job">Junior Marketing Analyst</p>
+            <p class="h-meta">Internship · Barcelona · 6 months</p>
+            <p class="h-sub">What we are looking for</p>
+            <ul class="h-reqs">
+              <li><span class="h-req"><mark class="hl" style="--i:0">Advanced Excel</mark> for our weekly campaign report</span><span class="pen" style="--i:0">only half... add the number!</span></li>
+              <li><span class="h-req"><mark class="hl" style="--i:1">Clear written communication</mark> in English</span><span class="pen" style="--i:1">yes! launch plan, best of 6</span></li>
+              <li><span class="h-req"><mark class="hl" style="--i:2">Teamwork</mark> in a small team</span><span class="pen" style="--i:2">yes! same project, team of 4</span></li>
+              <li><span class="h-req"><span class="circled">Google Analytics<svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M14 30C9 15 60 5 112 6c48 1 83 8 82 22-1 13-46 18-98 17C46 44 6 39 8 26 10 15 34 9 52 8"/></svg></span> is a plus</span><span class="pen" style="--i:3">missing... but only a plus</span></li>
+            </ul>
+            <figcaption>Fictional offer, marked the way CareerOS reads it.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2. The problem, with the source next to the numbers -->
+    <section class="h-gap" aria-labelledby="gap-title">
+      <div class="wrap">
+        <h2 id="gap-title" class="h-h2">Saying is not proving.</h2>
+        <p class="h-intro">Almost all employers want good communication. Only half of them see it in new graduates. The gap is not the skill. It is the <mark class="hl">proof</mark>.</p>
+        <div class="h-scale">
+          <div class="h-figs">
+            <p><span class="h-num">53.5%</span> of employers say new graduates are very or extremely good at communication.</p>
+            <p><span class="h-num">96.1%</span> rate communication as very or extremely important.</p>
+          </div>
+          <div class="h-track" role="img" aria-label="On a scale from 0 to 100: 53.5% see it, 96.1% want it. A gap of 42.6 points.">
+            <span class="h-seen"></span><span class="h-gapzone"></span>
+          </div>
+          <p class="h-gapnote" aria-hidden="true">the proof gap: 42.6 points</p>
+        </div>
+        <p class="h-source">Source: NACE, Job Outlook 2025. Survey of 237 employers, published on 13 January 2025.</p>
+      </div>
+    </section>
+
+    <!-- 3. The real product, one step at a time -->
+    <section class="h-how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title" class="h-h2">From one offer to one next step.</h2>
+        <ol class="h-steps">
+          <li class="h-step">
+            <div>
+              <span class="h-n" aria-hidden="true">1</span>
+              <h3>Paste one offer</h3>
+              <p>The one you really want. More offers do not give you more clarity.</p>
+            </div>
+            <div class="h-shot"><picture><source media="(max-width: 39.99em)" srcset="img/step1-m.webp" width="720" height="1008"><img src="img/step1.webp" width="1200" height="536" loading="lazy" alt="The Check a job page with an offer pasted, and the buttons Find the requirements and Try a sample offer."></picture></div>
+          </li>
+          <li class="h-step">
+            <div>
+              <span class="h-n" aria-hidden="true">2</span>
+              <h3>Link your own proof</h3>
+              <p>For each requirement, choose a class project, a job or a course you did. No proof, no tick.</p>
+            </div>
+            <div class="h-shot"><picture><source media="(max-width: 39.99em)" srcset="img/step2-m.webp" width="720" height="841"><img src="img/step2.webp" width="1200" height="376" loading="lazy" alt="Two requirements: Excel is partly proven by a campaign tracker; Communication is proven by a launch plan."></picture></div>
+          </li>
+          <li class="h-step">
+            <div>
+              <span class="h-n" aria-hidden="true">3</span>
+              <h3>Get one next step</h3>
+              <p>What is proven, what is missing, and the one thing to do this week.</p>
+            </div>
+            <div class="h-shot"><picture><source media="(max-width: 39.99em)" srcset="img/step3-m.webp" width="720" height="730"><img src="img/step3.webp" width="1200" height="526" loading="lazy" alt="The result: 3 of 6 proven, 2 partly, 1 missing, and one highlighted next step: add the result to the campaign tracker."></picture></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. The main objection: why not just ask a chatbot? -->
+    <section class="h-vs" aria-labelledby="vs-title">
+      <div class="wrap h-vs-grid">
+        <div>
+          <h2 id="vs-title" class="h-h2">A chat gives you words. CareerOS asks for proof.</h2>
+          <p>ChatGPT and LinkedIn are good tools, built for other jobs. CareerOS does one thing: it checks one offer against what you have really done.</p>
+          <ul class="h-never">
+            <li><svg aria-hidden="true" focusable="false"><use href="#i-no"></use></svg>No score or percentage</li>
+            <li><svg aria-hidden="true" focusable="false"><use href="#i-no"></use></svg>No promise of a job</li>
+            <li><svg aria-hidden="true" focusable="false"><use href="#i-no"></use></svg>No experience you do not have</li>
+          </ul>
+        </div>
+        <div class="h-compare">
+          <figure class="h-chat">
+            <p class="h-who">A typical chat answer (example)</p>
+            <blockquote><p>“You are a great communicator with strong Excel skills!”</p></blockquote>
+            <figcaption>Nice to read. Nothing to show.</figcaption>
+          </figure>
+          <figure class="h-proofcard">
+            <p class="h-who">CareerOS</p>
+            <ul class="h-rows">
+              <li><span class="skill">Communication</span><span class="status" data-status="proven"><svg class="status-icon" aria-hidden="true" focusable="false"><use href="#i-proven"></use></svg>Proven</span><span class="proof">Launch plan · best of 6 groups</span></li>
+              <li><span class="skill">Excel</span><span class="status" data-status="partly"><svg class="status-icon" aria-hidden="true" focusable="false"><use href="#i-partly"></use></svg>Partly proven</span><span class="proof">Campaign tracker · no result yet</span></li>
+            </ul>
+            <figcaption>Every word has a project behind it.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. The buyer -->
+    <section class="h-unis" aria-labelledby="unis-title">
+      <div class="wrap"><div class="h-unis-inner">
+        <div>
+          <h2 id="unis-title" class="h-h2">Do you work in a careers office?</h2>
+          <p>See which skills your students cannot prove yet, before they apply. Without names.</p>
+        </div>
+        <a class="btn btn-primary" href="universities.html">CareerOS for universities</a>
+      </div></div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <p class="footer-name">CareerOS</p>
+        <p>Know what you can prove. Get ready for your first job.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2 class="footer-title">Use it</h2>
+          <ul>
+            <li><a href="check.html">Check a job</a></li>
+            <li><a href="proof.html">My proof</a></li>
+            <li><a href="checks.html">My checks</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-title">Learn more</h2>
+          <ul>
+            <li><a href="how-it-works.html">How it works</a></li>
+            <li><a href="universities.html">For universities</a></li>
+            <li><a href="how-it-works.html#privacy">Privacy</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="footer-note">CareerOS is a student project for the Web Programming course at ESIC University (2026). Companies, offers and numbers in this demo are fictional unless a source is given. No tracking tools. If you create an account, your projects are saved in the EU and only you can see them.</p>
+    </div>
+  </footer>
+</body>
+</html>

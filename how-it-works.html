@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it works · CareerOS</title>
+  <meta name="description" content="How CareerOS checks one job offer against your own proof: the steps, the rules, the limits and the prices.">
+  <meta property="og:title" content="How it works · CareerOS">
+  <meta property="og:description" content="How CareerOS checks one job offer against your own proof: the steps, the rules, the limits and the prices.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#14213D">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Adds the "js" class before the first paint, so the mobile menu does not jump (CLS). -->
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="js/config.js" defer></script>
+  <script src="js/cloud.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="how">
+  <!-- Icon set: status icons are always shown together with a word. -->
+  <svg class="visually-hidden" aria-hidden="true" focusable="false">
+    <symbol id="i-proven" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-partly" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 1.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></symbol>
+    <symbol id="i-missing" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.6"/></symbol>
+    <symbol id="i-no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-yes" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="CareerOS home"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="7" fill="#14213D"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#F4F6FA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CareerOS</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="check.html">Check a job</a></li>
+          <li><a href="proof.html">My proof</a></li>
+          <li><a href="checks.html">My checks</a></li>
+          <li><a href="how-it-works.html" aria-current="page">How it works</a></li>
+          <li><a href="universities.html">For universities</a></li>
+          <li><a class="nav-account" id="nav-account" href="account.html">Log in</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap">
+      <div class="page-head">
+        <h1>How CareerOS works</h1>
+        <p>CareerOS checks one job offer against your own proof. Here is what it does, what it does not do, and what it costs.</p>
+      </div>
+
+      <section class="section" aria-labelledby="h-steps">
+        <div class="prose">
+          <h2 id="h-steps">The three steps</h2>
+          <ol class="steps">
+            <li><h3>Paste one offer</h3><p>You paste the text of a real offer. CareerOS reads it and lists what the company asks for.</p></li>
+            <li><h3>Link your proof</h3><p>For each requirement you choose one of your projects. If you have none yet, the requirement stays missing.</p></li>
+            <li><h3>Get one next step</h3><p>You see what is proven, what is partly proven and what is missing, and one action for this week.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="h-status">
+        <div class="prose">
+          <h2 id="h-status">How we decide each status</h2>
+          <p>We use words, not numbers. A rule you can check yourself:</p>
+          <dl class="defs">
+            <div><dt><span class="status" data-status="proven"><svg class="status-icon" aria-hidden="true" focusable="false"><use href="#i-proven"></use></svg>Proven</span></dt><dd>One of your projects shows this skill, and it has a result.</dd></div>
+            <div><dt><span class="status" data-status="partly"><svg class="status-icon" aria-hidden="true" focusable="false"><use href="#i-partly"></use></svg>Partly proven</span></dt><dd>One of your projects shows this skill, but it has no result yet.</dd></div>
+            <div><dt><span class="status" data-status="missing"><svg class="status-icon" aria-hidden="true" focusable="false"><use href="#i-missing"></use></svg>Missing</span></dt><dd>None of your projects shows this skill yet.</dd></div>
+          </dl>
+          <h3>How we choose your next step</h3>
+          <p>We choose the smallest action that turns one requirement into proven. Adding a result to a project takes minutes, so it comes first. Building new proof takes longer, so it comes next.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="h-limits">
+        <div class="prose">
+          <h2 id="h-limits">Limits of this version</h2>
+          <ul>
+            <li>This demo finds about 20 common skills with a list of keywords. It is not artificial intelligence, so it can miss a requirement or find a wrong one. That is why you can remove and add requirements yourself.</li>
+            <li>A real version would read offers with AI on a server. We did not do it here because a key to an AI service must never be inside a public web page.</li>
+            <li>Prices and numbers on this site are a proposal for a student project.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="h-plans">
+        <h2 id="h-plans">Plans</h2>
+        <p class="muted">Students at a partner university use CareerOS for free. The university pays.</p>
+        <div class="plans mt-5">
+          <div class="card plan">
+            <h3>Free</h3>
+            <p class="plan-price">€0</p>
+            <p>One full check, to see if CareerOS helps you.</p>
+          </div>
+          <div class="card plan">
+            <h3>Season pass</h3>
+            <p class="plan-price">€19 <span>for 3 months, VAT included</span></p>
+            <p>Unlimited checks and saved proof for one internship season. It does not renew by itself.</p>
+          </div>
+          <div class="card plan">
+            <h3>University licence</h3>
+            <p class="plan-price">€9,900 <span>per year + VAT</span></p>
+            <p>The season pass for every student, plus a monthly report for the careers office. <a href="universities.html">For universities</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="h-faq">
+        <h2 id="h-faq">Questions</h2>
+        <div class="faq mt-5">
+          <div><h3>Does CareerOS give me a score?</h3><p>No. You see words (proven, partly proven, missing), never a percentage. A score says nothing about what to do next.</p></div>
+          <div><h3>Will CareerOS write my CV?</h3><p>No. It shows what you can prove and what to do next. You write your CV with your own words.</p></div>
+          <div><h3>Why only one offer at a time?</h3><p>Because more offers do not give you more clarity. You choose the offer, and CareerOS helps you prepare for it.</p></div>
+          <div><h3>What if it misses a requirement?</h3><p>Add it yourself in step 2. You can also remove a requirement that is wrong.</p></div>
+          <div><h3>Where is my data?</h3><p>Without an account, only in your browser. With a free account, in your account, on servers in the EU, and only you can see it. You can delete everything at any time.</p></div>
+        </div>
+      </section>
+
+      <section class="section" id="privacy" aria-labelledby="h-privacy">
+        <div class="prose">
+          <h2 id="h-privacy">Privacy</h2>
+          <p><strong>Without an account,</strong> your projects and checks are saved only in this browser (local storage). They are never sent to a server.</p>
+          <p><strong>With an account,</strong> we save your email, the first name you give us (optional), your projects and your checks. They are stored with Supabase on servers in the EU. Each row in the database has your user id, and the database only shows it to you. We do not sell or share your data.</p>
+          <p><strong>You are in control.</strong> You can delete all your projects and checks from <a href="proof.html">My proof</a>, and delete your whole account from <a href="account.html">your account</a>. No tracking tools and no advertising cookies: the browser only keeps your login, so you stay logged in.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="h-about">
+        <div class="prose">
+          <h2 id="h-about">Who made CareerOS</h2>
+          <p>José Antonio García, Adrián Lozano and Lucas Gutiérrez, Digital Business students at ESIC University, for the Web Programming course (2026).</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "Does CareerOS give me a score?", "acceptedAnswer": {"@type": "Answer", "text": "No. You see words (proven, partly proven, missing), never a percentage."}},
+      {"@type": "Question", "name": "Will CareerOS write my CV?", "acceptedAnswer": {"@type": "Answer", "text": "No. It shows what you can prove and what to do next."}},
+      {"@type": "Question", "name": "Why only one offer at a time?", "acceptedAnswer": {"@type": "Answer", "text": "Because more offers do not give you more clarity. You choose the offer, and CareerOS helps you prepare for it."}},
+      {"@type": "Question", "name": "What if it misses a requirement?", "acceptedAnswer": {"@type": "Answer", "text": "Add it yourself in step 2. You can also remove a requirement that is wrong."}},
+      {"@type": "Question", "name": "Where is my data?", "acceptedAnswer": {"@type": "Answer", "text": "Without an account, only in your browser. With a free account, in your account, on servers in the EU, and only you can see it. You can delete everything at any time."}}
+    ]
+  }
+  </script>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <p class="footer-name">CareerOS</p>
+        <p>Know what you can prove. Get ready for your first job.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2 class="footer-title">Use it</h2>
+          <ul>
+            <li><a href="check.html">Check a job</a></li>
+            <li><a href="proof.html">My proof</a></li>
+            <li><a href="checks.html">My checks</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-title">Learn more</h2>
+          <ul>
+            <li><a href="how-it-works.html">How it works</a></li>
+            <li><a href="universities.html">For universities</a></li>
+            <li><a href="how-it-works.html#privacy">Privacy</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="footer-note">CareerOS is a student project for the Web Programming course at ESIC University (2026). Companies, offers and numbers in this demo are fictional unless a source is given. No tracking tools. If you create an account, your projects are saved in the EU and only you can see them.</p>
+    </div>
+  </footer>
+</body>
+</html>

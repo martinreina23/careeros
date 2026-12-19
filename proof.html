@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My proof · CareerOS</title>
+  <meta name="description" content="Your projects, ready for any job offer. A project with a result proves more.">
+  <meta property="og:title" content="My proof · CareerOS">
+  <meta property="og:description" content="Your projects, ready for any job offer. A project with a result proves more.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#14213D">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Adds the "js" class before the first paint, so the mobile menu does not jump (CLS). -->
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="js/config.js" defer></script>
+  <script src="js/cloud.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body data-page="proof">
+  <!-- Icon set: status icons are always shown together with a word. -->
+  <svg class="visually-hidden" aria-hidden="true" focusable="false">
+    <symbol id="i-proven" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6 10.5l2.6 2.6L14 7.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-partly" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 1.75a8.25 8.25 0 0 1 0 16.5z" fill="currentColor"/></symbol>
+    <symbol id="i-missing" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.6"/></symbol>
+    <symbol id="i-no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-yes" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="CareerOS home"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect width="28" height="28" rx="7" fill="#14213D"/><path d="M8 14.5l4 4 8-9" fill="none" stroke="#F4F6FA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CareerOS</span></a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="check.html">Check a job</a></li>
+          <li><a href="proof.html" aria-current="page">My proof</a></li>
+          <li><a href="checks.html">My checks</a></li>
+          <li><a href="how-it-works.html">How it works</a></li>
+          <li><a href="universities.html">For universities</a></li>
+          <li><a class="nav-account" id="nav-account" href="account.html">Log in</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap">
+      <div class="page-head">
+        <h1>My proof</h1>
+        <p>Your projects, ready for any offer. A project with a result proves more than a project without one.</p>
+        <div class="actions"><button class="btn btn-primary" type="button" id="add-project">Add a project</button></div>
+      </div>
+      <p class="notice notice-error" id="load-error" role="alert" hidden></p>
+      <p class="notice" id="local-note" hidden>Saved only in this browser. <a href="account.html?mode=signup">Create a free account</a> to keep it safe and use it on any device.</p>
+      <noscript><p class="notice">My proof needs JavaScript to save your projects in this browser.</p></noscript>
+      <div class="empty" id="proof-empty">
+        <h2>No projects yet</h2>
+        <p>Add your first class project, job or course. To try CareerOS fast, you can load four example projects of a fictional student.</p>
+        <button class="btn btn-secondary" type="button" id="load-examples">Load example projects</button>
+      </div>
+      <ul class="list two" id="project-list" aria-label="Your projects"></ul>
+      <section class="section" aria-labelledby="data-heading">
+        <div class="stack">
+          <h2 id="data-heading">Your data</h2>
+          <p id="where-saved">Your projects and checks are saved only in this browser. Nobody else can see them.</p>
+          <div><button class="btn btn-quiet" type="button" id="delete-all">Delete all my projects and checks</button></div>
+          <p id="data-status" role="status"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <template id="tpl-project">
+    <li class="card item">
+      <h2 class="project-name"></h2>
+      <p class="project-what"></p>
+      <p class="project-result"></p>
+      <ul class="tags project-skills"></ul>
+      <p class="project-link"><a target="_blank" rel="noopener noreferrer"></a></p>
+      <div class="actions">
+        <button class="btn btn-secondary project-edit" type="button"></button>
+        <button class="btn btn-quiet project-delete" type="button"></button>
+      </div>
+    </li>
+  </template>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <p class="footer-name">CareerOS</p>
+        <p>Know what you can prove. Get ready for your first job.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2 class="footer-title">Use it</h2>
+          <ul>
+            <li><a href="check.html">Check a job</a></li>
+            <li><a href="proof.html">My proof</a></li>
+            <li><a href="checks.html">My checks</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-title">Learn more</h2>
+          <ul>
+            <li><a href="how-it-works.html">How it works</a></li>
+            <li><a href="universities.html">For universities</a></li>
+            <li><a href="how-it-works.html#privacy">Privacy</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="footer-note">CareerOS is a student project for the Web Programming course at ESIC University (2026). Companies, offers and numbers in this demo are fictional unless a source is given. No tracking tools. If you create an account, your projects are saved in the EU and only you can see them.</p>
+    </div>
+  </footer>
+  <dialog id="project-dialog" aria-labelledby="project-dialog-title">
+    <form id="project-form" class="dialog-body" method="dialog" novalidate>
+      <h2 id="project-dialog-title">Add a project</h2>
+      <p>A project is anything you did that shows a skill: a class project, a job, a club or a course.</p>
+      <div class="field">
+        <label class="field-label" for="p-name">Project name</label>
+        <p class="field-hint" id="p-name-hint">Example: Campaign tracker (class project)</p>
+        <input class="input" id="p-name" type="text" autocomplete="off" required aria-describedby="p-name-hint">
+        <p class="field-error" id="p-name-error" hidden>Please write a name for the project.</p>
+      </div>
+      <div class="field">
+        <label class="field-label" for="p-what">What you did</label>
+        <p class="field-hint" id="p-what-hint">One or two sentences, in your own words.</p>
+        <textarea class="textarea textarea-short" id="p-what" rows="3" aria-describedby="p-what-hint"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label" for="p-result">Result (optional, but it makes the proof strong)</label>
+        <p class="field-hint" id="p-result-hint">A number or an outcome. Example: cut the weekly report from 2 hours to 20 minutes.</p>
+        <input class="input" id="p-result" type="text" autocomplete="off" aria-describedby="p-result-hint">
+      </div>
+      <div class="field">
+        <label class="field-label" for="p-link">Link (optional)</label>
+        <p class="field-hint" id="p-link-hint">Where a recruiter can see it: a file, a portfolio or a post. It starts with https://</p>
+        <input class="input" id="p-link" type="url" inputmode="url" autocomplete="url" aria-describedby="p-link-hint">
+        <p class="field-error" id="p-link-error" hidden>This link looks incomplete. It should start with https://</p>
+      </div>
+      <fieldset class="checkbox-grid" id="p-skills">
+        <legend>What does this project prove?</legend>
+      </fieldset>
+      <p class="field-error" id="p-skills-error" hidden>Choose at least one skill.</p>
+      <p class="field-error" id="p-form-error" role="alert" hidden></p>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">Save project</button>
+        <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form class="dialog-body" method="dialog">
+      <h2 id="confirm-title">Delete this?</h2>
+      <p id="confirm-text">This cannot be undone.</p>
+      <div class="actions">
+        <button class="btn btn-secondary" type="submit" value="no" autofocus>Cancel</button>
+        <button class="btn btn-danger" type="submit" value="yes" id="confirm-yes">Delete</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
