@@ -172,8 +172,10 @@
     return { type: p.get('type') || '' };
   }
 
-  // The page where email links come back to (reset password).
-  const backTo = () => ROOT + 'login.html';
+  // The page where email links come back to (reset password). It is the old
+  // account.html, already allowed in Supabase (Redirect URLs): it sends the
+  // link on to login.html with its #tokens, and login.html shows "new password".
+  const backTo = () => ROOT + 'account.html';
 
   async function start() {
     if (!enabled) return null;
