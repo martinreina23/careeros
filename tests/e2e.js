@@ -73,6 +73,9 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   ok('examples: 4 projects and 3 applications in the account', st.projects.length === 4 && st.checks.length === 3, st.projects.length + '/' + st.checks.length);
   ok('Today: one step per active application', (await p.$$('.step-row')).length === 3);
   ok('Today: counts in the menu', (await p.textContent('[data-count="apps"]')).trim() === '3' && (await p.textContent('[data-count="proof"]')).trim() === '4');
+  ok('Today: pipeline counts each stage reached', (await p.$$eval('.funnel .fn-num', els => els.map(e => e.textContent).join(','))) === '3,2,1,0');
+  ok('Today: fewer than 3 sent, no rate (honest)', (await p.textContent('.fn-rate')).includes('Send 3 applications'));
+  ok('Today: each gap links to its guide', (await p.$$eval('.gap-guide', els => els.every(a => /\.\.\/skills\/[a-z]+\.html$/.test(a.getAttribute('href'))))) && (await p.$$('.gap-guide')).length > 0);
   await p.goto(S + 'app/applications.html'); await ready(p);
   ok('board: 3 cards in 4 columns', (await p.$$('.app-card')).length === 3 && (await p.$$('.col')).length === 4);
   const prep = await p.$('.col[data-stage="preparing"] .app-card select');
@@ -122,6 +125,9 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   await p.waitForTimeout(600);
   st = await state();
   ok('stage from the details is saved', st.checks.filter(c => c.meta.status === 'interview').length >= 2);
+  const ma = st.checks.find(c => c.title.startsWith('Junior Marketing Analyst') && c.meta.status === 'interview' && c.reqs.some(r => r.skill === 'sql')).meta;
+  ok('history: the move is saved with its date', Array.isArray(ma.history) && ma.history.length === 2 && ma.history[1].stage === 'interview' && !isNaN(Date.parse(ma.history[1].at)));
+  ok('history: shown on the page', (await p.textContent('.timeline')).includes('Moved to Interview') && (await p.textContent('.timeline')).includes('Saved as an application'));
 
   /* 8. Interview sheet: practise and print */
   await p.click('a:has-text("Interview sheet")');
@@ -132,6 +138,20 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   await p.waitForTimeout(500);
   st = await state();
   ok('practised answer is saved', st.checks.some(c => (c.meta.practiced || []).length === 1));
+
+  /* 7b. Jump to (Ctrl K): keyboard only */
+  await p.keyboard.press('Control+k');
+  await p.waitForSelector('.cmdk[open]');
+  ok('Ctrl K opens Jump to, focus in the box', await p.evaluate(() => document.activeElement.id) === 'cmdk-q');
+  await p.keyboard.type('nomad');
+  ok('Jump to finds an application', (await p.textContent('.cmdk-item[aria-selected="true"]')).toLowerCase().includes('nomad'));
+  await Promise.all([p.waitForURL(/check\.html\?id=/), p.keyboard.press('Enter')]);
+  await ready(p);
+  ok('Enter opens it', (await p.textContent('h1')).toLowerCase().includes('nomad') || (await p.textContent('.page-head')).toLowerCase().includes('nomad'));
+  await p.keyboard.press('Control+k'); await p.waitForSelector('.cmdk[open]');
+  await p.keyboard.type('prove sql');
+  await p.keyboard.press('Escape');
+  ok('Esc closes Jump to', !(await p.$('.cmdk[open]')));
 
   /* 9. My proof: add with validation, XSS stays text, delete with confirm */
   await p.goto(S + 'app/proof.html'); await ready(p);
@@ -176,6 +196,7 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   await p.fill('#li-email', 'lucia@example.com'); await p.fill('#li-pass', PASS);
   await Promise.all([p.waitForURL(/app\/index\.html/), p.click('#login-form button[type=submit]')]);
   ok('a foreign ?next is ignored', p.url().startsWith(S));
+  await ready(p); // let this page finish its own requests before the token expires (real Supabase allows a short reuse window; the mock does not)
 
   /* 12. Sessions: an old token is refreshed; a broken one goes to login */
   await fetch(M + '/__test/expire');
@@ -185,6 +206,31 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   await p.goto(S + 'app/index.html');
   await p.waitForURL(/login\.html\?expired=1/);
   ok('broken session: back to login, "session ended"', (await p.textContent('#login-note')).includes('session has ended'));
+
+  /* 12b. New public pages: menu, pricing, comparison, skills guides */
+  const p3 = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  p3.on('pageerror', e => errors.push('pages: ' + e.message));
+  await p3.goto(S + 'pricing.html');
+  await p3.focus('.menu-btn-site >> nth=1'); await p3.keyboard.press('Enter');
+  ok('menu: Resources opens with the keyboard', await p3.getAttribute('.menu-btn-site >> nth=1', 'aria-expanded') === 'true' && await p3.isVisible('#menu-resources a[href="skills.html"]'));
+  await p3.keyboard.press('Escape');
+  ok('menu: Esc closes it and keeps focus', await p3.getAttribute('.menu-btn-site >> nth=1', 'aria-expanded') === 'false' && await p3.evaluate(() => document.activeElement.classList.contains('menu-btn-site')));
+  ok('pricing: 3 plans on the price list, one marked', (await p3.$$('.price-list li')).length === 3 && (await p3.$$('.price-list .is-pick')).length === 1);
+  ok('pricing: VAT and renewal said next to the price', (await p3.textContent('.price-list .is-pick')).includes('VAT included') && (await p3.textContent('.sheet-fine')).includes('Nothing renews'));
+  ok('pricing: pen strokes drawn when in view', await p3.$eval('.desk .sheet', e => e.classList.contains('is-in')));
+  await p3.goto(S + 'compare.html');
+  ok('compare: a table with the date it was checked', (await p3.$$('.ledger tbody tr')).length >= 6 && (await p3.textContent('main')).includes('19 December 2026'));
+  await p3.goto(S + 'skills.html');
+  ok('skills hub: 21 guides', (await p3.$$('.skill-card')).length === 21);
+  await p3.fill('#skill-q', 'pivot');
+  ok('skills hub: the filter finds Excel by another word', (await p3.$$('.skill-card:not([hidden])')).length === 1 && (await p3.textContent('.skill-card:not([hidden])')).includes('Excel'));
+  await p3.fill('#skill-q', 'zzzz');
+  ok('skills hub: says when nothing matches', await p3.isVisible('#skill-none'));
+  await p3.goto(S + 'skills/excel.html');
+  const ldTypes = await p3.$$eval('script[type="application/ld+json"]', els => els.map(e => JSON.parse(e.textContent)['@type']).join(','));
+  ok('guide: short answer first, proof sheet, FAQ and breadcrumb data', (await p3.textContent('.short-answer')).includes('with a result') && await p3.isVisible('.proof-sheet') && ldTypes === 'FAQPage,BreadcrumbList');
+  ok('guide: styles and links work from the folder', await p3.$eval('.site-header', e => getComputedStyle(e).position) !== 'static' && await p3.getAttribute('.crumbs a >> nth=1', 'href') === '../skills.html');
+  await p3.context().close();
 
   /* 13. The demo on the home page, without an account, then sign up */
   const p2 = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();

@@ -14,6 +14,27 @@ Findings used:
 
 ---
 
+## 000. v3.1 (19 December 2026): what competitors have that we did not, in our own language
+
+**Research:** we opened the home pages of Teal, Huntr, Jobscan and Big Interview (19 Dec 2026). All four have a menu with *Product / Resources / Pricing*, a pricing page, free guides that bring visitors from Google, and a page for organisations. Teal and Huntr give a match score; Jobscan gives a "match rate"; Big Interview has an answer builder and a simulator. None of them starts from *your proof* for one offer. We crossed this with Arnau's slides: landing anatomy and pricing pages (CRO P3, units 9 and 9.4), activation (unit 11), honest proof (CRO P2), on-page SEO and GEO (CRO P4), competitive analysis (direct, indirect, substitute).
+
+**What went wrong on the way:** the first draft of the new pages used the usual SaaS template (3 equal price cards, a Yes/No table with a yellow column, 4 equal cards, a callout box, a grid of 21 identical cards). Adrián said it looked made by AI again, and he was right: it did not speak the language of v3. We rebuilt them with the same objects as the home page: a sheet on the desk, the highlighter, blue pen strokes, the marker and its cap.
+
+| Element | Why | Rule / source |
+|---|---|---|
+| Menu: Product · Pricing · Resources · For universities (dropdowns with keyboard, Esc, one open at a time) | The structure students already know from Teal and Jobscan; more pages without a crowded bar | Competitors; WAI-ARIA disclosure pattern |
+| `pricing.html`: a price list on paper, the season pass marked with the highlighter and ringed in pen | Anchor (€9,900 makes €19 small), the recommended plan marked, VAT and "nothing renews" next to the price | Arnau, CRO P3 · 9.4 pricing pages |
+| "Our pick for one season", not "most students pick this" | We have no data on what students pick, so we do not claim it | Arnau, CRO P2: honest proof |
+| Ledger tables with pen ticks, all FAQ answers open | Paper, not a SaaS widget; answers you can read without clicking (and that Google and AI tools can read) | Our style; CRO P4 GEO: answer directly |
+| `compare.html`: the other tools crossed out in pen, then the table | Shows the positioning in one look: good tools, other jobs. Each fact checked on each tool's own home page, with the date | Competitive Analysis Workshop; honesty |
+| 21 skills guides (`skills/…`) built from `core.js` + an index like the back of a book | Students search "how to prove Excel"; each guide answers first, then shows the proof sheet, a first task in pen, the interview question in STAR | CRO P4 on-page SEO + GEO; FAQ and breadcrumb structured data |
+| Home: a wall of the words offers use, four get marked as you scroll | Internal links to the guides with our signature, not a row of pills | Our style guide: one signature |
+| Trust line in the footer, plain text | Real facts (EU data, no trackers, axe WCAG 2.2 AA, download/delete), no badges we did not earn | CRO P2 |
+| App: Jump to (Ctrl K / ⌘K) | Reach any page, application, project or guide with the keyboard | Heuristic 7 (flexibility); Linear, GitHub |
+| App: history of each application (every change of stage, with its date) | You see when you applied and when they answered | Heuristic 1 (status) |
+| App: "Your pipeline" on Today, and a rate only with 3+ sent applications | Measure, do not invent: with fewer, a percentage means nothing | Arnau unit 11: measure day 1/7/30 |
+| App: each gap links to its guide | From "you can't prove Reporting" to "how to prove it" in one click | Activation: cut time to value |
+
 ## 00. v3 (19 December 2026): log in like a real product, an app that looks used, a website that moves with a reason
 
 **Research:** we opened Huntr's real site. "Log in" goes to `/login`, a page with only the logo and the form; opening the app without a session (`/track/boards`) sends you to `/login`. Supabase's own guides protect routes the same way: no session, go to the login page. 2026 SaaS landing reports (SaaSFrame, Muzli) say: show the real product, motion that demonstrates, 3D objects as a hero, one or two strong moments, product UI stays calm. Scroll-driven animations became Baseline in October 2026 (Firefox 159, web.dev), so CSS can tie motion to scrolling. Reference shared by Adrián: strathens.com (stacked cards, app screens that play when they appear, text that fills in).

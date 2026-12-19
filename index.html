@@ -44,10 +44,24 @@
       </a>
       <nav class="site-nav" id="site-nav" aria-label="Main">
         <ul role="list">
-          <li><a href="#story">How it works</a></li>
-          <li><a href="#demo">Try it</a></li>
+          <li class="has-menu">
+            <button class="menu-btn-site" type="button" aria-expanded="false" aria-controls="menu-product">Product<svg aria-hidden="true"><use href="#i-chevron"></use></svg></button>
+            <div class="menu-panel" id="menu-product">
+              <a href="#story"><svg aria-hidden="true"><use href="#i-marker"></use></svg><span><b>How it works</b><small>One offer, your proof, one next step</small></span></a>
+              <a href="#demo"><svg aria-hidden="true"><use href="#i-scan"></use></svg><span><b>Try it, no account</b><small>Check a sample offer in a minute</small></span></a>
+              <a href="#features"><svg aria-hidden="true"><use href="#i-board"></use></svg><span><b>Applications and interview</b><small>Board, interview sheet, Today</small></span></a>
+            </div>
+          </li>
+          <li><a href="pricing.html">Pricing</a></li>
+          <li class="has-menu">
+            <button class="menu-btn-site" type="button" aria-expanded="false" aria-controls="menu-resources">Resources<svg aria-hidden="true"><use href="#i-chevron"></use></svg></button>
+            <div class="menu-panel" id="menu-resources">
+              <a href="skills.html"><svg aria-hidden="true"><use href="#i-folder"></use></svg><span><b>Skills guides</b><small>How to prove 21 skills employers ask for</small></span></a>
+              <a href="compare.html"><svg aria-hidden="true"><use href="#i-list"></use></svg><span><b>CareerOS vs other tools</b><small>Trackers, ATS scanners, ChatGPT</small></span></a>
+              <a href="how-it-works.html"><svg aria-hidden="true"><use href="#i-alert"></use></svg><span><b>FAQ and privacy</b><small>Rules, limits and your data</small></span></a>
+            </div>
+          </li>
           <li><a href="universities.html">For universities</a></li>
-          <li><a href="how-it-works.html">FAQ</a></li>
         </ul>
         <div class="nav-actions" data-when="out">
           <a class="btn btn-ghost" href="login.html">Log in</a>
@@ -199,7 +213,7 @@
     </section>
 
     <!-- 6. AFTER THE FIRST CHECK: cards that stack while you scroll -->
-    <section class="section stack-section" aria-labelledby="stack-title">
+    <section class="section stack-section" id="features" aria-labelledby="stack-title">
       <div class="wrap">
         <div class="section-head">
           <p class="eyebrow">After the first check</p>
@@ -287,6 +301,7 @@
             <li><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>No promise of a job</li>
             <li><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>No experience you do not have</li>
           </ul>
+          <a class="arrow-link cmp-more" href="compare.html">CareerOS vs Teal, Huntr, Jobscan and others<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
         </div>
         <div class="compare-cards">
           <figure class="cmp-chat reveal">
@@ -303,6 +318,18 @@
             <p class="muted small">Every word has a project behind it.</p>
           </figure>
         </div>
+      </div>
+    </section>
+
+    <!-- 7b. FREE GUIDES: how to prove each skill (internal links, SEO and GEO) -->
+    <section class="section guides" aria-labelledby="guides-title">
+      <div class="wrap">
+        <div class="guides-head">
+          <h2 id="guides-title" class="h-section">Not sure how to prove it?<br><span class="h-quiet">There is a guide.</span></h2>
+          <p class="lead">For each skill offers ask for: what counts as proof, a first proof you can make this week, and the interview question you may hear. Free, no account.</p>
+        </div>
+        <p class="word-wall draw"><a href="skills/excel.html" class="is-hot" style="--d:0ms">Excel</a> <a href="skills/teamwork.html">Teamwork</a> <a href="skills/communication.html" class="is-hot" style="--d:350ms">Communication</a> <a href="skills/reporting.html" class="is-hot" style="--d:700ms">Reporting</a> <a href="skills/english.html">English</a> <a href="skills/spanish.html">Spanish</a> <a href="skills/analytics.html">Google Analytics</a> <a href="skills/data.html">Data analysis</a> <a href="skills/social.html">Social media</a> <a href="skills/writing.html">Copywriting</a> <a href="skills/design.html">Canva and design</a> <a href="skills/sql.html" class="is-hot" style="--d:1050ms">SQL</a> <a href="skills/python.html">Python</a> <a href="skills/crm.html">CRM</a> <a href="skills/abtest.html">A/B testing</a> <a href="skills/seo.html">SEO and ads</a> <a href="skills/pm.html">Project management</a> <a href="skills/research.html">Market research</a> <a href="skills/customer.html">Customer service</a> <a href="skills/sales.html">Sales</a> <a href="skills/leadership.html">Leadership</a></p>
+        <a class="arrow-link" href="skills.html">All 21 skills guides<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
       </div>
     </section>
 
@@ -335,7 +362,7 @@
       </picture>
       <div class="wrap final-copy">
         <h2 id="final-title" class="h-section">Start with<br><span class="final-mark">one offer.</span></h2>
-        <p>Free with your university. Your first next step in under 10 minutes.</p>
+        <p>Free with your university. Your first next step in under 10 minutes. <a class="final-price" href="pricing.html">See pricing</a></p>
         <div class="hero-actions">
           <a class="btn btn-primary btn-l" href="signup.html">Create my free account</a>
           <a class="btn btn-secondary btn-l" href="login.html">Log in</a>
@@ -350,10 +377,11 @@
         <a class="logo" href="index.html"><svg class="logo-mark" aria-hidden="true"><use href="#i-mark"></use></svg>CareerOS</a>
         <p class="muted small" style="margin-top:12px;max-width:28em">Know what you can prove. A student project for the Web Programming course at ESIC University, 2026.</p>
       </div>
-      <nav aria-label="Product"><p class="footer-h">Product</p><ul role="list"><li><a href="#story">How it works</a></li><li><a href="#demo">Try it</a></li><li><a href="universities.html">For universities</a></li></ul></nav>
-      <nav aria-label="Account"><p class="footer-h">Account</p><ul role="list"><li><a href="login.html">Log in</a></li><li><a href="signup.html">Create an account</a></li></ul></nav>
-      <nav aria-label="Help"><p class="footer-h">Help</p><ul role="list"><li><a href="how-it-works.html">FAQ</a></li><li><a href="how-it-works.html#privacy">Privacy</a></li></ul></nav>
+      <nav aria-label="Product"><p class="footer-h">Product</p><ul role="list"><li><a href="#story">How it works</a></li><li><a href="#demo">Try it, no account</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="universities.html">For universities</a></li></ul></nav>
+      <nav aria-label="Resources"><p class="footer-h">Resources</p><ul role="list"><li><a href="skills.html">Skills guides</a></li><li><a href="compare.html">CareerOS vs other tools</a></li><li><a href="how-it-works.html">FAQ</a></li></ul></nav>
+      <nav aria-label="Account"><p class="footer-h">Account</p><ul role="list"><li><a href="login.html">Log in</a></li><li><a href="signup.html">Create an account</a></li><li><a href="how-it-works.html#privacy">Privacy</a></li></ul></nav>
     </div>
+    <p class="wrap trust small">Data stored in the EU, only you can see it · No advertising cookies or trackers · Checked with axe against WCAG 2.2 AA · Download or delete your data at any time</p>
     <div class="wrap footer-note small muted">Companies, offers and numbers in the demo are fictional unless a source is given. Pictures: 3D renders made with AI (ChatGPT) and with code (Three.js).</div>
   </footer>
 </body>

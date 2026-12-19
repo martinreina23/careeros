@@ -24,6 +24,17 @@ The university pays (B2B2C): free for students, and the careers office gets a re
 | Cards with a coloured top line, underlined links as a list | A real app: light sidebar with your profile and "Log out", search, a board you can drag, loading skeletons, example data in one click, "Saving… Saved" | It has to look like a product people use every week |
 | A static home page | A 3D hero (Three.js), a story told in layers while you scroll, cards that stack, a wall of applications, words that fill in, our own animated logo | One wow moment per page, and motion that explains the product |
 
+## v3.1 (19 December 2026): what competitors have, in our own language
+
+| New | What it is | Why |
+|---|---|---|
+| Menu with Product, Pricing, Resources | Dropdowns that work with the keyboard | Same structure as Teal and Jobscan |
+| `pricing.html` | A price list on paper: €0, €19 once (VAT incl.), €9,900 a year + VAT; the season pass marked and ringed in pen | Arnau CRO P3 · 9.4 (anchor, recommended plan, no surprises) |
+| `compare.html` | Job trackers, ATS scanners, interview practice and ChatGPT crossed out in pen; a table checked on each tool's home page (19 Dec 2026) | Competitive analysis; honest proof |
+| `skills.html` + 21 guides in `skills/` | How to prove each skill: short answer, proof sheet, first task, interview question in STAR, FAQ data | SEO and GEO (CRO P4); built from the same rules as the app |
+| App: Jump to (Ctrl K) | Any page, application, project or guide from the keyboard | Flexibility (heuristic 7) |
+| App: history and pipeline | Each change of stage with its date; how many applications reached each stage | Status (heuristic 1); measure, do not invent |
+
 ## How to open it
 
 - **Online:** the live site above. Accounts only work online (and on `localhost`).
@@ -36,6 +47,9 @@ The university pays (B2B2C): free for students, and the careers office gets a re
 index.html            Home: 3D hero, the problem (NACE), the story in layers, demo without an account,
                       the wall (Handshake), cards that stack, why not ChatGPT, universities, call to action
 how-it-works.html     Rules, limits, prices, FAQ (JSON-LD), privacy
+pricing.html          Price list on paper, what is in each plan, questions about paying
+compare.html          CareerOS vs job trackers, ATS scanners, interview practice and ChatGPT
+skills.html           Index of the 21 skills guides; skills/<skill>.html is one guide
 universities.html     For careers offices: what they get, example report, price, demo form
 login.html            Log in · forgot password · new password (from the email link)
 signup.html           Create an account (the demo offer comes with you)
@@ -61,7 +75,8 @@ js/hero3d.js          The 3D scene, built from src/hero3d.js (only the parts of 
 src/hero3d.js         Source of the 3D scene
 img/                  Logo, AI renders (ChatGPT), cut-out objects for the layers, 3D still
 supabase/schema.sql   Tables, security rules (RLS), delete my account
-tests/                e2e.js (56 checks) against mock-supabase.js; render-art.* renders the 3D still
+tests/                e2e.js (76 checks) against mock-supabase.js; render-art.* renders the 3D still
+tools/                build_pages.py writes the inner pages and the 21 guides; build_app_pages.py the 6 app pages
 decisions.md          Why every element is there      ai-log.md   How we used AI
 ```
 
@@ -79,10 +94,12 @@ decisions.md          Why every element is there      ai-log.md   How we used AI
 
 | Check | Result |
 |---|---|
-| End-to-end tests (`tests/e2e.js`) | 56 of 56 pass: closed app, `?next`, errors, sign up, board, check, interview, proof, XSS, settings, log out, open redirect, expired and broken sessions, demo → account, delete account |
-| axe-core (WCAG 2.2 AA + best practices) | 0 violations on 15 pages and states, at 1440 and 390 px |
+| End-to-end tests (`tests/e2e.js`) | 76 of 76 pass (v3.1 adds menu, pricing, comparison, guides, Jump to, history and pipeline): closed app, `?next`, errors, sign up, board, check, interview, proof, XSS, settings, log out, open redirect, expired and broken sessions, demo → account, delete account |
+| axe-core (WCAG 2.2 AA + best practices) | 0 violations on 21 pages and states (Jump to open included), at 1440 and 390 px |
 | Lighthouse mobile, home | Performance 99, Accessibility 100, Best practices 100, SEO 100 (LCP 1.9 s, CLS 0) |
 | Lighthouse mobile, FAQ and login | 100 / 100 / 100; login SEO lower on purpose (`noindex`) |
+| Lighthouse mobile, pricing, compare, skills, a guide | 99–100 in all four (LCP 1.2–2.1 s, CLS 0) |
+| W3C validator | HTML 0 errors; CSS only flags `animation-timeline` (the validator does not know it yet) |
 | 390 px and 1440 px | No horizontal scroll |
 
 Not checked yet: the 3D on a real laptop GPU (our test machine renders WebGL in software), and a screen reader used by a person.

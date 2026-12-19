@@ -34,6 +34,17 @@
     });
     $$('a', nav).forEach(a => a.addEventListener('click', () => { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); }));
   }
+  // Dropdowns: one open at a time; Escape or a click outside closes them.
+  const menus = $$('.menu-btn-site');
+  const closeMenus = except => menus.forEach(b => { if (b !== except) b.setAttribute('aria-expanded', 'false'); });
+  menus.forEach(b => {
+    b.addEventListener('click', e => { e.stopPropagation(); const open = b.getAttribute('aria-expanded') !== 'true'; closeMenus(b); b.setAttribute('aria-expanded', String(open)); });
+    b.parentElement.addEventListener('mouseenter', () => { if (window.matchMedia('(hover: hover) and (min-width: 60em)').matches) { closeMenus(b); b.setAttribute('aria-expanded', 'true'); } });
+    b.parentElement.addEventListener('mouseleave', () => { if (window.matchMedia('(hover: hover) and (min-width: 60em)').matches) b.setAttribute('aria-expanded', 'false'); });
+  });
+  document.addEventListener('click', () => closeMenus());
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { const open = menus.find(b => b.getAttribute('aria-expanded') === 'true'); if (open) { closeMenus(); open.focus(); } } });
+
   // Logged in? The menu offers the app instead of "Log in".
   const loggedIn = Boolean(cloud && cloud.isLoggedIn());
   if (loggedIn) {
@@ -339,4 +350,28 @@
     window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
     update();
   });
+
+  /* 10. PEN AND PAPER: strokes draw themselves when they come into view */
+  const draws = $$('.draw');
+  if (draws.length) {
+    if (reduce || !('IntersectionObserver' in window)) draws.forEach(d => d.classList.add('is-in'));
+    else {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: .35 });
+      draws.forEach(d => io.observe(d));
+    }
+  }
+
+  /* 11. SKILLS GUIDES: filter the index as you type ----------- */
+  const skillQ = $('#skill-q'), skillGrid = $('#skill-grid');
+  if (skillQ && skillGrid) {
+    const cards = $$('.skill-card', skillGrid), none = $('#skill-none');
+    const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    skillQ.addEventListener('input', () => {
+      const q = norm(skillQ.value.trim());
+      let shown = 0;
+      cards.forEach(c => { const ok = !q || norm(c.dataset.name).includes(q); c.hidden = !ok; if (ok) shown++; });
+      $$('.ix-group', skillGrid).forEach(g => { g.hidden = !$$('.skill-card', g).some(c => !c.hidden); });
+      none.hidden = shown > 0;
+    });
+  }
 }());

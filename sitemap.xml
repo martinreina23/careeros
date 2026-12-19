@@ -1,8 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Public pages only. The app (app/) is personal and closed: it is not listed and robots.txt keeps it out. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://martinreina23.github.io/careeros/</loc></url>
-  <url><loc>https://martinreina23.github.io/careeros/how-it-works.html</loc></url>
-  <url><loc>https://martinreina23.github.io/careeros/universities.html</loc></url>
-  <url><loc>https://martinreina23.github.io/careeros/signup.html</loc></url>
+  <url><loc>https://martinreina23.github.io/careeros/</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/how-it-works.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/pricing.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/compare.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/universities.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/excel.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/teamwork.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/communication.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/reporting.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/english.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/spanish.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/analytics.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/data.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/social.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/writing.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/design.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/sql.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/python.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/crm.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/abtest.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/seo.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/pm.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/research.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/customer.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/sales.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/skills/leadership.html</loc><lastmod>2026-12-19</lastmod></url>
+  <url><loc>https://martinreina23.github.io/careeros/signup.html</loc><lastmod>2026-12-19</lastmod></url>
 </urlset>

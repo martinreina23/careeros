@@ -1,0 +1,149 @@
+[
+ {
+  "id": "excel",
+  "label": "Excel",
+  "q": "Tell me about a time you used Excel to organise or analyse information.",
+  "task": "Build a small sheet from a free dataset with one pivot table and one chart, and write one line on what it shows.",
+  "quick": ""
+ },
+ {
+  "id": "teamwork",
+  "label": "Teamwork",
+  "q": "Tell me about a time you worked in a team. What was your part?",
+  "task": "Write down one group project: your role, how many people, and what the group delivered.",
+  "quick": "About 15 minutes"
+ },
+ {
+  "id": "communication",
+  "label": "Communication",
+  "q": "Tell me about a time you explained or presented something to a group.",
+  "task": "Present one of your projects in 2 minutes, in class or on video, and write down one piece of feedback.",
+  "quick": ""
+ },
+ {
+  "id": "reporting",
+  "label": "Reporting",
+  "q": "Tell me about a report you made. Who used it, and what did it change?",
+  "task": "Take a free dataset and write a one-page weekly report: 3 numbers, 1 chart and 1 recommendation.",
+  "quick": ""
+ },
+ {
+  "id": "english",
+  "label": "English",
+  "q": "Tell me about a project you did in English.",
+  "task": "Add a certificate or a project you did in English.",
+  "quick": "About 10 minutes"
+ },
+ {
+  "id": "spanish",
+  "label": "Spanish",
+  "q": "Tell me about a project you did in Spanish.",
+  "task": "Add a certificate or a project you did in Spanish.",
+  "quick": "About 10 minutes"
+ },
+ {
+  "id": "analytics",
+  "label": "Google Analytics",
+  "q": "How have you measured the results of a website or a campaign?",
+  "task": "Do the free Google Analytics course and write down one thing the demo account data shows.",
+  "quick": ""
+ },
+ {
+  "id": "data",
+  "label": "Data analysis",
+  "q": "Tell me about a time you used data to answer a question.",
+  "task": "Answer one question with a free dataset: what you asked, what you found and the number that proves it.",
+  "quick": ""
+ },
+ {
+  "id": "social",
+  "label": "Social media",
+  "q": "Tell me about content you made for social media. How did it perform?",
+  "task": "Plan and post 5 pieces of content for a real account, and note the reach of the best one.",
+  "quick": ""
+ },
+ {
+  "id": "writing",
+  "label": "Copywriting",
+  "q": "Tell me about something you wrote. Who was it for, and did it work?",
+  "task": "Write 5 short posts for a brand you like and ask one person for feedback.",
+  "quick": ""
+ },
+ {
+  "id": "design",
+  "label": "Canva and design",
+  "q": "Tell me about something you designed. What was the goal?",
+  "task": "Make 3 posts in Canva for a real account and note which one worked best.",
+  "quick": ""
+ },
+ {
+  "id": "sql",
+  "label": "SQL",
+  "q": "Tell me about a question you answered with SQL.",
+  "task": "Do a short SQL course and answer 3 business questions with a public dataset.",
+  "quick": ""
+ },
+ {
+  "id": "python",
+  "label": "Python",
+  "q": "Tell me about something you built or automated with Python.",
+  "task": "Do a Python basics course and automate one small task you do every week.",
+  "quick": ""
+ },
+ {
+  "id": "crm",
+  "label": "CRM",
+  "q": "How have you kept track of customers or contacts?",
+  "task": "Do a free CRM course and set up a small contact list for a club or a project.",
+  "quick": ""
+ },
+ {
+  "id": "abtest",
+  "label": "A/B testing",
+  "q": "Tell me about a time you tested two options to see which worked better.",
+  "task": "Run a small A/B test: two versions of one post or email for the same audience, and write down which one won and by how much.",
+  "quick": ""
+ },
+ {
+  "id": "seo",
+  "label": "SEO and ads",
+  "q": "How would you get more people to find a website?",
+  "task": "Improve one page of a small site for one keyword and note its position before and after.",
+  "quick": ""
+ },
+ {
+  "id": "pm",
+  "label": "Project management",
+  "q": "Tell me about a project you organised. How did you keep it on time?",
+  "task": "Plan a small event in Trello: tasks, owners and dates. Then write down what happened.",
+  "quick": ""
+ },
+ {
+  "id": "research",
+  "label": "Market research",
+  "q": "Tell me about a time you researched a market or competitors.",
+  "task": "Run a 10-question survey with 20 people and write down the 3 main findings.",
+  "quick": ""
+ },
+ {
+  "id": "customer",
+  "label": "Customer service",
+  "q": "Tell me about a difficult customer and what you did.",
+  "task": "Write down one time you helped a customer or a user, and what came out of it.",
+  "quick": ""
+ },
+ {
+  "id": "sales",
+  "label": "Sales",
+  "q": "Tell me about a time you convinced someone to say yes.",
+  "task": "Write down one time you sold something or convinced someone, with the result.",
+  "quick": ""
+ },
+ {
+  "id": "leadership",
+  "label": "Leadership",
+  "q": "Tell me about a time you led a group.",
+  "task": "Write down one time you led a group: how many people, what you decided, and the result.",
+  "quick": "About 15 minutes"
+ }
+]

@@ -79,6 +79,31 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
 .search-input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(20, 33, 61, .12); }
 .search kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; font: 600 11px var(--font); color: var(--muted); background: var(--surface); }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: var(--s3); }
+/* Jump to (Ctrl K): the button in the top bar, desktop only */
+.cmdk-btn { display: none; align-items: center; gap: var(--s2); min-height: 40px; padding: 0 var(--s2) 0 var(--s3); border: 1px solid var(--line); border-radius: 10px; background: #FFFFFF; color: var(--ink-2); font-size: var(--fs-s); font-weight: 500; cursor: pointer; transition: border-color var(--t-fast) var(--ease); }
+.cmdk-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+.cmdk-btn .icon { width: 16px; height: 16px; color: var(--muted); }
+@media (min-width: 60em) { .cmdk-btn { display: inline-flex; } }
+.cmdk-btn kbd, .cmdk kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; font: 600 11px var(--font); color: var(--muted); background: var(--surface); }
+.cmdk { width: min(640px, calc(100vw - 2rem)); margin-top: 12vh; overflow: hidden; }
+.cmdk[open] { display: flex; flex-direction: column; max-height: min(560px, 76dvh); }
+.cmdk-head { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
+.cmdk-head > svg { width: 20px; height: 20px; flex: none; color: var(--muted); }
+.cmdk-input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; font-size: var(--fs-m); color: var(--ink); }
+.cmdk-input:focus { outline: none; }
+.cmdk-list { flex: 1; overflow-y: auto; margin: 0; padding: var(--s2); list-style: none; overscroll-behavior: contain; }
+.cmdk-group { padding: var(--s3) var(--s3) var(--s1); font-size: var(--fs-xs); font-weight: 700; color: var(--muted); }
+.cmdk-item { display: flex; align-items: center; gap: var(--s3); min-height: 44px; padding: var(--s2) var(--s3); border-radius: 10px; cursor: pointer; }
+.cmdk-item > svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.cmdk-item[aria-selected="true"] { background: var(--surface-2); }
+.cmdk-item[aria-selected="true"] > svg { color: var(--ink); }
+.cmdk-text { display: grid; min-width: 0; flex: 1; }
+.cmdk-text b { font-size: var(--fs-s); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmdk-text small { font-size: var(--fs-xs); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmdk-enter { color: var(--muted); opacity: 0; font-size: var(--fs-s); }
+.cmdk-item[aria-selected="true"] .cmdk-enter { opacity: 1; }
+.cmdk-foot { display: flex; gap: var(--s4); padding: var(--s2) var(--s4); border-top: 1px solid var(--line); background: var(--surface); font-size: var(--fs-xs); color: var(--muted); }
+.cmdk-foot span { display: inline-flex; align-items: center; gap: 3px; }
 .save-state { display: inline-flex; align-items: center; gap: var(--s2); color: var(--muted); font-size: var(--fs-xs); font-weight: 600; }
 .save-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
 .save-state[data-state="saving"]::before { background: var(--partly); animation: pulse 1s ease-in-out infinite; }
@@ -206,6 +231,30 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
 .gaps li { display: grid; gap: var(--s1); }
 .gaps .row { display: flex; justify-content: space-between; gap: var(--s3); font-weight: 600; }
 .gaps .row span:last-child { color: var(--muted); font-weight: 500; font-size: var(--fs-xs); }
+.gap-guide { justify-self: start; display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: var(--fs-xs); font-weight: 600; color: var(--pen); text-decoration: none; }
+.gap-guide:hover { text-decoration: underline; }
+.gap-guide svg { width: 12px; height: 12px; }
+/* Pipeline (Today): how many applications reached each stage */
+.funnel { display: grid; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+.funnel li { display: grid; grid-template-columns: 5.5rem 1fr 2rem; align-items: center; gap: var(--s3); font-size: var(--fs-s); }
+.fn-label { font-weight: 600; }
+.fn-bar { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
+.fn-bar span { display: block; height: 100%; border-radius: 5px; background: var(--ink-2); transition: width 600ms var(--ease); }
+.fn-bar span[data-stage="applied"] { background: var(--pen); }
+.fn-bar span[data-stage="interview"] { background: #E9BE12; }
+.fn-bar span[data-stage="offer"] { background: var(--proven); }
+.fn-num { text-align: right; font-variant-numeric: tabular-nums; }
+.fn-rate { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); color: var(--ink-2); }
+.fn-rate b { font-size: var(--fs-l); color: var(--ink); margin-right: 4px; }
+/* History of one application (check page) */
+.tl-title { margin: var(--s5) 0 var(--s3); font-size: var(--fs-s); }
+.timeline { position: relative; display: grid; gap: var(--s3); margin: 0; padding: 0 0 0 var(--s5); list-style: none; }
+.timeline::before { content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+.timeline li { position: relative; display: flex; justify-content: space-between; gap: var(--s3); font-size: var(--fs-s); color: var(--ink-2); }
+.tl-dot { position: absolute; left: calc(-1 * var(--s5)); top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF; border: 2px solid var(--line-strong); }
+.timeline li.is-now .tl-dot { border-color: var(--ink); background: var(--highlight); }
+.timeline li.is-now .tl-what { color: var(--ink); font-weight: 600; }
+.tl-when { color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; }
 .gap-bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
 .gap-bar span { display: block; height: 100%; border-radius: 4px; background: var(--ink); transform-origin: left; animation: grow 700ms var(--ease) both; }
 .gaps li:first-child .gap-bar span { background: linear-gradient(90deg, #E9BE12, var(--highlight)); }

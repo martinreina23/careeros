@@ -174,6 +174,12 @@
     }
   };
 
+  // Example applications get a history that ends in their stage.
+  function exampleHistory(stage) {
+    const order = ['preparing', 'applied', 'interview'];
+    const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString(); };
+    return order.slice(0, order.indexOf(stage) + 1).map((st, i, arr) => ({ stage: st, at: ago((arr.length - i) * 4) }));
+  }
   // Lucía's example projects and three example applications,
   // to see a full account in one click.
   async function loadExamples() {
@@ -188,7 +194,7 @@
       if (db.checks.some(c => c.title === title)) continue;
       const reqs = C.detectSkills(s.text).map(r => ({ skill: r.id, optional: r.optional, projectId: C.autoLink(r.id, db.projects) }));
       await data.saveCheck({ id: cloud.newId(), title: title, text: s.text, reqs: reqs, savedAt: new Date().toISOString(),
-        meta: { company: C.companyOf(s.text), status: plan[s.id][0], deadline: day(plan[s.id][1]), url: '', notes: '', practiced: [], planned: '' } });
+        meta: { company: C.companyOf(s.text), status: plan[s.id][0], deadline: day(plan[s.id][1]), url: '', notes: '', practiced: [], planned: '', history: exampleHistory(plan[s.id][0]) } });
     }
     track('examples_loaded');
     toast('Example data loaded');
@@ -205,13 +211,20 @@
       url: typeof m.url === 'string' ? m.url : '',
       notes: typeof m.notes === 'string' ? m.notes : '',
       practiced: Array.isArray(m.practiced) ? m.practiced.filter(x => C.SKILL[x]) : [],
-      planned: C.isDay(m.planned) ? m.planned : ''
+      planned: C.isDay(m.planned) ? m.planned : '',
+      // Each change of stage, with its date: the application's history.
+      history: Array.isArray(m.history) ? m.history.filter(x => x && C.STAGES.some(st => st.id === x.stage) && typeof x.at === 'string').slice(-40) : []
     };
   }
   const isActive = c => ['offer', 'closed'].indexOf(metaOf(c).status) < 0;
   const rowsOf = c => C.buildRows(c.reqs || [], db.projects);
   async function saveMeta(check, changes) {
-    const updated = Object.assign({}, check, { meta: Object.assign(metaOf(check), changes) });
+    const before = metaOf(check);
+    const meta = Object.assign(before, changes);
+    if (changes.status && changes.status !== metaOf(check).status) {
+      meta.history = before.history.concat([{ stage: changes.status, at: new Date().toISOString() }]);
+    }
+    const updated = Object.assign({}, check, { meta: meta });
     await data.saveCheck(updated);
     return updated;
   }
@@ -292,6 +305,81 @@
       track('logout');
       location.replace('../login.html?loggedout=1');
     }));
+  }
+
+
+  /* 5b. JUMP TO (Ctrl K / Cmd K) ------------------------------
+     One box to reach any page, application, project or skills
+     guide with the keyboard, like Linear or GitHub. Arrows move,
+     Enter opens, Esc closes. ARIA combobox + listbox pattern. */
+  function initPalette() {
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+    $$('[data-action="open-cmdk"] kbd').forEach(k => { k.textContent = mac ? '⌘K' : 'Ctrl K'; });
+    const input = h('input', { class: 'cmdk-input', id: 'cmdk-q', type: 'text', role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'cmdk-list', 'aria-autocomplete': 'list', autocomplete: 'off', spellcheck: 'false', placeholder: 'Jump to a page, an application or a skill…', 'aria-label': 'Jump to' });
+    const list = h('ul', { class: 'cmdk-list', id: 'cmdk-list', role: 'listbox', 'aria-label': 'Results' });
+    const dlg = h('dialog', { class: 'dialog cmdk', 'aria-label': 'Jump to' },
+      h('div', { class: 'cmdk-head' }, svg('search'), input, h('kbd', { text: 'Esc' })),
+      list,
+      h('p', { class: 'cmdk-foot' }, h('span', null, h('kbd', { text: '↑' }), h('kbd', { text: '↓' }), ' move'), h('span', null, h('kbd', { text: 'Enter' }), ' open'), h('span', null, h('kbd', { text: 'Esc' }), ' close')));
+    document.body.append(dlg);
+    const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const PAGES = [['Today', 'index.html', 'today'], ['Applications', 'applications.html', 'board'], ['Check a job', 'check.html', 'scan'], ['Interview prep', 'interview.html', 'interview'], ['My proof', 'proof.html', 'folder'], ['Settings', 'settings.html', 'settings']];
+    function source() {
+      const out = PAGES.map(([t, href, ic]) => ({ group: 'Pages', title: t, href: href, ic: ic }));
+      out.push({ group: 'Actions', title: 'Check a new job offer', href: 'check.html', ic: 'plus' });
+      out.push({ group: 'Actions', title: 'Add a project to My proof', ic: 'plus', run: () => openProject({ onSaved: () => { if (page === 'proof') renderProof(); } }) });
+      sortApps(db.checks).forEach(c => { const m = metaOf(c); out.push({ group: 'Applications', title: c.title, sub: (m.company ? m.company + ' · ' : '') + C.stageLabel(m.status), href: 'check.html?id=' + encodeURIComponent(c.id), ic: 'board' }); });
+      db.projects.forEach(p => out.push({ group: 'My proof', title: p.name, sub: p.result ? p.result : 'No result yet', ic: 'folder', run: () => openProject({ project: p, onSaved: () => { if (page === 'proof') renderProof(); } }) }));
+      C.SKILLS.forEach(sk => out.push({ group: 'Skills guides', title: 'How to prove ' + sk.label, href: '../skills/' + sk.id + '.html', ic: 'list', key: sk.label }));
+      return out;
+    }
+    let items = [], active = 0;
+    function paintList() {
+      const q = norm(input.value.trim());
+      const words = q.split(/\s+/).filter(Boolean);
+      const src = source();
+      items = q
+        ? src.filter(it => { const hay = norm(it.title + ' ' + (it.sub || '') + ' ' + it.group); return words.every(w => hay.includes(w)); }).slice(0, 14)
+        : src.filter(it => it.group === 'Pages' || it.group === 'Actions').concat(src.filter(it => it.group === 'Applications').slice(0, 4));
+      if (q) items.push({ group: 'Search', title: 'Search applications for “' + input.value.trim() + '”', href: 'applications.html?q=' + encodeURIComponent(input.value.trim()), ic: 'search' });
+      active = Math.min(active, items.length - 1); if (active < 0) active = 0;
+      const nodes = []; let last = '';
+      items.forEach((it, i) => {
+        if (it.group !== last) { nodes.push(h('li', { class: 'cmdk-group', role: 'presentation', text: it.group })); last = it.group; }
+        nodes.push(h('li', { class: 'cmdk-item', id: 'cmdk-o-' + i, role: 'option', 'aria-selected': String(i === active), dataset: { i: String(i) },
+          onclick: () => go(it), onmousemove: () => { if (active !== i) { active = i; mark(); } } },
+          svg(it.ic), h('span', { class: 'cmdk-text' }, h('b', { text: it.title }), it.sub ? h('small', { text: it.sub }) : null),
+          h('span', { class: 'cmdk-enter', 'aria-hidden': 'true', text: '↵' })));
+      });
+      list.replaceChildren(...nodes);
+      mark();
+    }
+    function mark() {
+      $$('.cmdk-item', list).forEach(li => li.setAttribute('aria-selected', String(Number(li.dataset.i) === active)));
+      const el = $('#cmdk-o-' + active);
+      if (el) { input.setAttribute('aria-activedescendant', el.id); el.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
+    }
+    function go(it) {
+      track('jump_to', { group: it.group });
+      dlg.close();
+      if (it.run) it.run(); else location.href = it.href;
+    }
+    function open() {
+      if (dlg.open) return;
+      input.value = ''; active = 0; paintList();
+      dlg.showModal(); input.focus();
+    }
+    input.addEventListener('input', () => { active = 0; paintList(); });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % items.length; mark(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); active = (active - 1 + items.length) % items.length; mark(); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (items[active]) go(items[active]); }
+    });
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); if (dlg.open) dlg.close(); else open(); }
+    });
+    $$('[data-action="open-cmdk"]').forEach(b => b.addEventListener('click', open));
   }
 
 
@@ -390,7 +478,32 @@
         h('div', { class: 'gap-bar', 'aria-hidden': 'true' }, h('span', { style: 'width:' + Math.round(n / max * 100) + '%' })))))
       : h('p', { class: 'muted', text: active.length ? 'Every required skill of your active applications is proven.' : 'When you save an application, the skills you still miss show here.' })));
 
-    out.push(h('div', { class: 'grid-2' }, week, h('div', { class: 'stack' }, dl, gp)));
+    // The pipeline: how many applications reached each stage. A rate only
+    // shows with 3 or more sent applications: with fewer it means nothing.
+    const order = ['preparing', 'applied', 'interview', 'offer'];
+    const reached = st => db.checks.filter(c => {
+      const mm = metaOf(c), i = order.indexOf(st);
+      return order.indexOf(mm.status) >= i || mm.history.some(x => order.indexOf(x.stage) >= i);
+    }).length;
+    const funnel = order.map(st => ({ id: st, n: reached(st) }));
+    const top = Math.max(1, funnel[0].n);
+    const sent = funnel[1].n, inter = funnel[2].n;
+    const fn = h('section', { class: 'card', 'aria-labelledby': 'fn' },
+      h('div', { class: 'card-head' }, h('h2', { id: 'fn', text: 'Your pipeline' }), h('span', { class: 'small muted', text: 'All applications, open and closed' })),
+      h('div', { class: 'card-body' },
+        h('ul', { class: 'funnel', role: 'list' }, funnel.map(f => h('li', null,
+          h('span', { class: 'fn-label', text: C.stageLabel(f.id) }),
+          h('span', { class: 'fn-bar', 'aria-hidden': 'true' }, h('span', { dataset: { stage: f.id }, style: 'width:' + Math.max(f.n ? 6 : 0, Math.round(f.n / top * 100)) + '%' })),
+          h('b', { class: 'fn-num', text: String(f.n) })))),
+        h('p', { class: 'fn-rate small' }, sent >= 3
+          ? [h('b', { text: Math.round(inter / sent * 100) + '%' }), ' of the applications you sent got an interview (' + inter + ' of ' + sent + ').']
+          : 'Send 3 applications to see how many get an interview. With fewer, a rate means nothing.')));
+    // Each gap links to its guide: what counts as proof and a first task.
+    $$('.gaps li', gp).forEach((li, i) => {
+      const sk = gaps[i][0];
+      li.append(h('a', { class: 'gap-guide', href: '../skills/' + sk + '.html' }, 'How to prove it', hidden(C.label(sk)), svg('arrow')));
+    });
+    out.push(h('div', { class: 'grid-2' }, week, h('div', { class: 'stack' }, dl, gp, fn)));
     view.replaceChildren(...out);
   }
 
@@ -604,12 +717,32 @@
       const url = h('input', { class: 'input', id: 'd-url', type: 'url', maxlength: '500', placeholder: 'https://', value: m.url });
       const notes = h('textarea', { class: 'textarea', id: 'd-notes', maxlength: '2000', rows: '3', style: 'min-height:5rem;font-size:var(--fs-s)', placeholder: 'Contact person, salary, what to ask…' });
       notes.value = m.notes;
+      const timeline = h('ol', { class: 'timeline', 'aria-label': 'History of this application' });
+      const paintTimeline = () => {
+        const mm = metaOf(check);
+        const when = iso => { const d = new Date(iso); return iso && !isNaN(d) ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''; };
+        // Saved first, then each move. Older applications have no history yet: saved + where they are now.
+        let events;
+        if (mm.history.length) {
+          events = mm.history.map((x, k) => ({ text: k === 0 && x.stage === 'preparing' ? 'Saved as an application' : 'Moved to ' + C.stageLabel(x.stage), at: x.at }));
+          if (mm.history[0].stage !== 'preparing') events.unshift({ text: 'Saved as an application', at: check.savedAt || '' });
+        } else {
+          events = [{ text: 'Saved as an application', at: check.savedAt || '' }];
+          if (mm.status !== 'preparing') events.push({ text: 'Now in ' + C.stageLabel(mm.status), at: '' });
+        }
+        timeline.replaceChildren(...events.map((e, k) => h('li', { class: k === events.length - 1 ? 'is-now' : '' },
+          h('span', { class: 'tl-dot', 'aria-hidden': 'true' }),
+          h('span', { class: 'tl-what', text: e.text }),
+          e.at ? h('time', { class: 'tl-when', datetime: e.at, text: when(e.at) }) : null)));
+      };
       const save = async () => {
         const v = { company: company.value.trim().slice(0, 80), status: stage.value, deadline: C.isDay(due.value) ? due.value : '', url: url.value.trim().slice(0, 500), notes: notes.value.slice(0, 2000) };
-        if (v.status !== m.status) track('stage_changed', { stage: v.status, how: 'details' });
+        if (v.status !== metaOf(check).status) track('stage_changed', { stage: v.status, how: 'details' });
         check = await saveMeta(check, v);
         paintHead();
+        paintTimeline();
       };
+      paintTimeline();
       [company, url, notes].forEach(el => el.addEventListener('change', save));
       [stage, due].forEach(el => el.addEventListener('change', save));
       const cal = h('button', { class: 'btn btn-outline btn-s', type: 'button', onclick: () => {
@@ -621,7 +754,8 @@
         h('summary', null, 'Application details', svg('chevron')),
         h('div', { class: 'card-body' }, h('div', { class: 'detail-grid' }, f('Company', company), f('Stage', stage), f('Deadline', due), f('Link to the offer', url)),
           h('div', { class: 'field', style: 'margin-top:var(--s4)' }, h('label', { class: 'label', for: 'd-notes', text: 'Notes' }), notes),
-          h('div', { class: 'row-actions' }, cal)));
+          h('div', { class: 'row-actions' }, cal),
+          h('h3', { class: 'tl-title', text: 'History' }), timeline));
     }
 
     const headBox = h('div');
@@ -639,7 +773,7 @@
         actions.append(h('button', { class: 'btn btn-primary', type: 'button', id: 'save-check', onclick: async e => {
           e.currentTarget.disabled = true;
           const t = draft.text;
-          const fresh = { id: cloud.newId(), title: C.titleOf(t), text: t, reqs: draft.reqs, savedAt: new Date().toISOString(), meta: { company: C.companyOf(t), status: 'preparing', deadline: '', url: '', notes: '', practiced: [], planned: '' } };
+          const fresh = { id: cloud.newId(), title: C.titleOf(t), text: t, reqs: draft.reqs, savedAt: new Date().toISOString(), meta: { company: C.companyOf(t), status: 'preparing', deadline: '', url: '', notes: '', practiced: [], planned: '', history: [{ stage: 'preparing', at: new Date().toISOString() }] } };
           try {
             await data.saveCheck(fresh);
             try { sessionStorage.removeItem('careeros.demo'); } catch (err) { /* fine */ }
@@ -885,6 +1019,7 @@
   async function start() {
     initShell();
     initProjectDialog();
+    initPalette();
     if (!cloud || !cloud.enabled) {
       view.replaceChildren(h('div', { class: 'card empty' }, h('h2', { text: 'Accounts are not set up here' }), h('p', { text: 'This copy of CareerOS has no Supabase project in js/config.js. Open the published site to use the app.' })));
       return;
