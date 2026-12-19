@@ -44,24 +44,11 @@
       </a>
       <nav class="site-nav" id="site-nav" aria-label="Main">
         <ul role="list">
-          <li class="has-menu">
-            <button class="menu-btn-site" type="button" aria-expanded="false" aria-controls="menu-product">Product<svg aria-hidden="true"><use href="#i-chevron"></use></svg></button>
-            <div class="menu-panel" id="menu-product">
-              <a href="#story"><svg aria-hidden="true"><use href="#i-marker"></use></svg><span><b>How it works</b><small>One offer, your proof, one next step</small></span></a>
-              <a href="#demo"><svg aria-hidden="true"><use href="#i-scan"></use></svg><span><b>Try it, no account</b><small>Check a sample offer in a minute</small></span></a>
-              <a href="#features"><svg aria-hidden="true"><use href="#i-board"></use></svg><span><b>Applications and interview</b><small>Board, interview sheet, Today</small></span></a>
-            </div>
-          </li>
+          <li><a href="#story">How it works</a></li>
+          <li><a href="#demo">Try it</a></li>
           <li><a href="pricing.html">Pricing</a></li>
-          <li class="has-menu">
-            <button class="menu-btn-site" type="button" aria-expanded="false" aria-controls="menu-resources">Resources<svg aria-hidden="true"><use href="#i-chevron"></use></svg></button>
-            <div class="menu-panel" id="menu-resources">
-              <a href="skills.html"><svg aria-hidden="true"><use href="#i-folder"></use></svg><span><b>Skills guides</b><small>How to prove 21 skills employers ask for</small></span></a>
-              <a href="compare.html"><svg aria-hidden="true"><use href="#i-list"></use></svg><span><b>CareerOS vs other tools</b><small>Trackers, ATS scanners, ChatGPT</small></span></a>
-              <a href="how-it-works.html"><svg aria-hidden="true"><use href="#i-alert"></use></svg><span><b>FAQ and privacy</b><small>Rules, limits and your data</small></span></a>
-            </div>
-          </li>
           <li><a href="universities.html">For universities</a></li>
+          <li><a href="how-it-works.html">FAQ</a></li>
         </ul>
         <div class="nav-actions" data-when="out">
           <a class="btn btn-ghost" href="login.html">Log in</a>
@@ -227,11 +214,28 @@
               <p>Every offer you checked, by stage, with its deadline and its next step. When things move, drag the card.</p>
               <ul class="sc-points" role="list"><li>Preparing → Applied → Interview → Offer</li><li>Deadlines go to your own calendar</li></ul>
             </div>
-            <div class="sc-ui ui-board" aria-hidden="true">
-              <div class="ub-col"><p><i class="dot"></i>Preparing</p><div class="ub-card"><b>Junior Marketing Analyst</b><small>Calma Cosmetics · due in 4 days</small><span class="mini-bar"><i style="flex:3" class="g"></i><i style="flex:2" class="a"></i><i style="flex:1"></i></span></div><div class="ub-card ub-moving"><b>Brand Assistant</b><small>Ona Studio</small><span class="mini-bar"><i style="flex:4" class="g"></i><i style="flex:4"></i></span></div></div>
-              <div class="ub-col"><p><i class="dot b"></i>Applied</p><div class="ub-slot"></div></div>
-              <div class="ub-col"><p><i class="dot y"></i>Interview</p><div class="ub-card"><b>Data Analyst Intern</b><small>Nomad Coffee · in 2 days</small><span class="mini-bar"><i style="flex:2" class="g"></i><i style="flex:2" class="a"></i><i style="flex:4"></i></span></div></div>
-              <svg class="ub-cursor" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z" fill="#14213D" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <div class="sc-stage s-board" aria-hidden="true">
+              <div class="win win-board">
+                <div class="win-bar"><svg class="wi"><use href="#i-board"></use></svg><b>Applications</b><span class="win-seg"><i class="on">Board</i><i>List</i></span><span class="win-kbd">/</span></div>
+                <div class="board">
+                  <div class="b-col"><p class="b-h"><i class="dot"></i>Preparing<span class="b-n"><em class="n-a">3</em><em class="n-b">2</em></span></p>
+                    <div class="b-card"><span class="co t1">C</span><b>Junior Marketing Analyst</b><small>Calma Cosmetics</small><span class="b-meta"><svg><use href="#i-clock"></use></svg>Due in 4 days</span><span class="mini-bar"><i style="flex:3" class="g"></i><i style="flex:2" class="a"></i><i style="flex:1"></i></span></div>
+                    <div class="b-card b-moving"><span class="co t2">O</span><b>Brand Assistant</b><small>Ona Studio</small><span class="b-meta"><svg><use href="#i-clock"></use></svg>Due Mon 21 Dec</span><span class="mini-bar"><i style="flex:4" class="g"></i><i style="flex:4"></i></span></div>
+                    <div class="b-card b-follow"><span class="co t4">M</span><b>Marketing Intern</b><small>Mar Foods</small><span class="b-meta"><svg><use href="#i-clock"></use></svg>Due in 9 days</span><span class="mini-bar"><i style="flex:1" class="g"></i><i style="flex:3" class="a"></i><i style="flex:3"></i></span></div>
+                  </div>
+                  <div class="b-col"><p class="b-h"><i class="dot b"></i>Applied<span class="b-n"><em class="n-a">1</em><em class="n-b">2</em></span></p>
+                    <div class="b-card"><span class="co t5">T</span><b>Product Assistant</b><small>Tinta Studio</small><span class="b-meta"><svg><use href="#i-clock"></use></svg>Sent 3 days ago</span><span class="mini-bar"><i style="flex:5" class="g"></i><i style="flex:1" class="a"></i></span></div>
+                    <div class="b-slot"></div>
+                  </div>
+                  <div class="b-col"><p class="b-h"><i class="dot y"></i>Interview<span class="b-n"><em>1</em></span></p>
+                    <div class="b-card"><span class="co t3">N</span><b>Data Analyst Intern</b><small>Nomad Coffee</small><span class="b-meta soon"><svg><use href="#i-clock"></use></svg>Interview in 2 days</span><span class="mini-bar"><i style="flex:2" class="g"></i><i style="flex:2" class="a"></i><i style="flex:4"></i></span></div>
+                  </div>
+                  <div class="b-col"><p class="b-h"><i class="dot g"></i>Offer<span class="b-n"><em>0</em></span></p></div>
+                </div>
+                <svg class="b-cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" fill="#14213D" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="pop pop-toast"><svg><use href="#i-check"></use></svg><span>Moved to <b>Applied</b></span><span class="pop-undo">Undo</span></div>
+              <div class="pop pop-cal"><span class="cal-ic"><small>Dec</small><b>21</b></span><span><b>Deadline in your calendar</b><small>Brand Assistant · Mon 21 Dec</small></span></div>
             </div>
           </article>
           <article class="stack-card" style="--i:1" aria-labelledby="sc2">
@@ -241,16 +245,22 @@
               <p>For each requirement, the question you may hear and your real example in STAR order: situation, task, action, result.</p>
               <ul class="sc-points" role="list"><li>Built from your own projects</li><li>An honest answer when you have no proof yet</li></ul>
             </div>
-            <div class="sc-ui ui-star" aria-hidden="true">
-              <p class="us-q">“Tell me about a report you made. Who used it, and what did it change?”</p>
-              <dl>
-                <div><dt>S</dt><dd>In the campaign tracker, a class project.</dd></div>
-                <div><dt>T</dt><dd>My part: keep a 4-week campaign on track.</dd></div>
-                <div><dt>A</dt><dd>I built the Excel tracker and a weekly summary.</dd></div>
-                <div><dt>R</dt><dd><mark>Used by 4 classmates every week.</mark></dd></div>
-              </dl>
-              <p class="us-check"><span class="box"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>I practised this answer out loud</p>
-              <img class="us-pen" src="img/obj-interview.webp" alt="" width="900" height="790" loading="lazy" decoding="async">
+            <div class="sc-stage s-star" aria-hidden="true">
+              <div class="win win-sheet">
+                <div class="win-bar"><svg class="wi"><use href="#i-interview"></use></svg><b>Interview sheet</b><small>Junior Marketing Analyst</small><span class="win-print"><svg><use href="#i-printer"></use></svg></span></div>
+                <div class="sheet-body">
+                  <p class="q-n"><span class="status" data-status="proven"><svg><use href="#i-proven"></use></svg>Reporting</span>Question 2 of 6</p>
+                  <p class="q">“Tell me about a report you made. Who used it, and what did it change?”</p>
+                  <dl class="star">
+                    <div><dt>S</dt><dd>A 4-week campaign in a class project.</dd></div>
+                    <div><dt>T</dt><dd>Keep the team on track every Friday.</dd></div>
+                    <div><dt>A</dt><dd>I built the Excel tracker and a one-page summary.</dd></div>
+                    <div><dt>R</dt><dd><span class="r-mark">Used by 4 classmates every week.</span></dd></div>
+                  </dl>
+                  <p class="q-check"><span class="box"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Practised out loud</p>
+                </div>
+              </div>
+              <div class="pop pop-proof"><span class="pp-k"><svg><use href="#i-folder"></use></svg>From My proof</span><b>Campaign tracker</b><small>Class project · Excel, Reporting</small><span class="pp-r"><svg><use href="#i-proven"></use></svg>Used by 4 classmates every week</span></div>
             </div>
           </article>
           <article class="stack-card" style="--i:2" aria-labelledby="sc3">
@@ -260,14 +270,21 @@
               <p>One step per application, every week, the smallest first. You see how close you are, and it is real progress, never a made-up score.</p>
               <ul class="sc-points" role="list"><li>Plan a step for a day</li><li>See what you miss most across offers</li></ul>
             </div>
-            <div class="sc-ui ui-today" aria-hidden="true">
-              <p class="ut-hello">Good afternoon, Lucía</p>
-              <div class="ut-seg"><i></i><i></i><i></i><i></i></div>
-              <ul>
-                <li class="first"><span class="mini-logo">N</span><span><b>Practise 3 interview answers</b><small>Data Analyst Intern · 20 min</small></span><span class="ut-tick"></span></li>
-                <li><span class="mini-logo c">C</span><span><b>Add the result to your tracker</b><small>Marketing Analyst · 5 min</small></span><span class="ut-tick"></span></li>
-                <li><span class="mini-logo o">O</span><span><b>Post 5 pieces for a real account</b><small>Brand Assistant · two evenings</small></span><span class="ut-tick"></span></li>
-              </ul>
+            <div class="sc-stage s-today" aria-hidden="true">
+              <div class="win win-today">
+                <div class="win-bar"><svg class="wi"><use href="#i-today"></use></svg><b>Today</b><small>Saturday 19 December</small></div>
+                <div class="today-body">
+                  <p class="t-hello">Good afternoon, Lucía</p>
+                  <p class="t-sub"><span class="t-n"><em class="n-a">0</em><em class="n-b">1</em></span> of 3 steps done this week</p>
+                  <div class="t-seg"><i></i><i></i><i></i></div>
+                  <ul class="t-list">
+                    <li class="tr1"><span class="co t3">N</span><span class="t-txt"><b>Practise 3 interview answers</b><small>Data Analyst Intern · Interview Tue</small></span><span class="t-time">20 min</span><span class="t-box"></span></li>
+                    <li class="tr2"><span class="co t1">C</span><span class="t-txt"><b>Add the result to Campaign tracker</b><small>Junior Marketing Analyst · makes 2 skills proven</small></span><span class="t-time">5 min</span><span class="t-box"></span></li>
+                    <li class="tr3"><span class="co t2">O</span><span class="t-txt"><b>Post 5 pieces for a real account</b><small>Brand Assistant · Social media is missing</small></span><span class="t-time">2 evenings</span><span class="t-box"></span></li>
+                  </ul>
+                </div>
+              </div>
+              <div class="note3d"><img src="img/obj-note.webp" alt="" width="498" height="450" loading="lazy" decoding="async"><span>Tue 10:00<br><small>interview!</small></span></div>
             </div>
           </article>
           <article class="stack-card sc-dark on-dark" style="--i:3" aria-labelledby="sc4">
@@ -277,13 +294,19 @@
               <p>Kept in the EU. Each row in the database carries your id, and the database only shows it to you. Download it or delete it in one click.</p>
               <ul class="sc-points" role="list"><li>No tracking cookies</li><li>GDPR: download (art. 20) and delete (art. 17)</li></ul>
             </div>
-            <div class="sc-ui ui-code" aria-hidden="true">
-              <p class="uc-file">supabase/schema.sql</p>
-              <pre><code><span class="k">create policy</span> "own checks"
-  <span class="k">on</span> public.checks
-  <span class="k">for all to</span> authenticated
-  <span class="k">using</span> (auth.uid() = user_id);</code></pre>
-              <p class="uc-result"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Without logging in: 401, nothing to read</p>
+            <div class="sc-stage s-api" aria-hidden="true">
+              <div class="win win-term">
+                <div class="win-bar"><span class="live"></span><b>Requests to the database</b><small>example</small></div>
+                <ol class="log">
+                  <li><span class="m">GET</span><span class="path">/checks</span><span class="who">no login</span><span class="code r">401</span><small>nothing to read</small></li>
+                  <li><span class="m">GET</span><span class="path">/checks</span><span class="who">Lucía</span><span class="code g">200</span><small>3 rows, all hers</small></li>
+                  <li><span class="m">GET</span><span class="path">/checks</span><span class="who">Marc</span><span class="code g">200</span><small>2 rows, all his</small></li>
+                  <li><span class="m">GET</span><span class="path">/checks?user=Lucía</span><span class="who">Marc</span><span class="code g">200</span><small>0 rows</small></li>
+                  <li><span class="m d">DELETE</span><span class="path">/account</span><span class="who">Lucía</span><span class="code g">204</span><small>all gone</small></li>
+                </ol>
+                <div class="policy"><p>supabase/schema.sql</p><pre><code><span class="k">create policy</span> "own checks" <span class="k">on</span> checks
+  <span class="k">using</span> (auth.uid() = user_id);</code></pre></div>
+              </div>
             </div>
           </article>
         </div>
@@ -318,18 +341,6 @@
             <p class="muted small">Every word has a project behind it.</p>
           </figure>
         </div>
-      </div>
-    </section>
-
-    <!-- 7b. FREE GUIDES: how to prove each skill (internal links, SEO and GEO) -->
-    <section class="section guides" aria-labelledby="guides-title">
-      <div class="wrap">
-        <div class="guides-head">
-          <h2 id="guides-title" class="h-section">Not sure how to prove it?<br><span class="h-quiet">There is a guide.</span></h2>
-          <p class="lead">For each skill offers ask for: what counts as proof, a first proof you can make this week, and the interview question you may hear. Free, no account.</p>
-        </div>
-        <p class="word-wall draw"><a href="skills/excel.html" class="is-hot" style="--d:0ms">Excel</a> <a href="skills/teamwork.html">Teamwork</a> <a href="skills/communication.html" class="is-hot" style="--d:350ms">Communication</a> <a href="skills/reporting.html" class="is-hot" style="--d:700ms">Reporting</a> <a href="skills/english.html">English</a> <a href="skills/spanish.html">Spanish</a> <a href="skills/analytics.html">Google Analytics</a> <a href="skills/data.html">Data analysis</a> <a href="skills/social.html">Social media</a> <a href="skills/writing.html">Copywriting</a> <a href="skills/design.html">Canva and design</a> <a href="skills/sql.html" class="is-hot" style="--d:1050ms">SQL</a> <a href="skills/python.html">Python</a> <a href="skills/crm.html">CRM</a> <a href="skills/abtest.html">A/B testing</a> <a href="skills/seo.html">SEO and ads</a> <a href="skills/pm.html">Project management</a> <a href="skills/research.html">Market research</a> <a href="skills/customer.html">Customer service</a> <a href="skills/sales.html">Sales</a> <a href="skills/leadership.html">Leadership</a></p>
-        <a class="arrow-link" href="skills.html">All 21 skills guides<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
       </div>
     </section>
 

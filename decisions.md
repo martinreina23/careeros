@@ -14,6 +14,22 @@ Findings used:
 
 ---
 
+## 0000. v3.2 (19 December 2026): faster to use, and the cards at the level of Linear, Resend and Attio
+
+**Adrián's feedback:** the home page stays as it is; the right side of cards 1-4 looked made by AI; copying and pasting the offer felt old and slow; "connect LinkedIn and InfoJobs"; "it has to be functional and fast, not only pretty". We opened Linear, Resend and Attio in his browser.
+
+**What we learned from them:** the real interface at its real size (13-14 px text, 16 px icons, 1 px borders), cut by the edge of the card and fading out; one thing that happens in each screen; a 3D object only where it means something.
+
+**What LinkedIn and InfoJobs allow (checked 19 Dec 2026):** LinkedIn has no self-serve API to search jobs or read a profile: those APIs are for approved partners only, and it is not taking new partners for job posting. It does let every member download their own data (Positions.csv, Projects.csv, Skills.csv). InfoJobs offers a public API, but it needs an app registered with an InfoJobs account and a secret key that cannot live in a public web page.
+
+| Element | Why | Rule / source |
+|---|---|---|
+| Cards 1-4: real app windows, cut by the card, one live event each (a card moves to Applied; your project fills the STAR answer; a step is done and the next moves up; requests to the database, 401 without login) | Show the product working, not a picture of it | References: Linear, Resend, Attio; our style guide: product-first, one signature |
+| Check a job: paste anywhere (Ctrl/⌘+V), read at once; "Paste the offer" button; the text box only if you want it | Less work: no box to click, no button to press | Heuristic 7 (efficiency); CRO P3 unit 11 (cut time to value) |
+| "Clip to CareerOS" bookmark for LinkedIn and InfoJobs | One click from the offer page to the check. It reads only the page you are on, when you click, and sends nothing to a server (the offer travels after "#") | Huntr and Teal do the same with a Chrome extension; LinkedIn has no job API for us |
+| Skills found in your own words when you add a project | No grid of 21 boxes to tick; you only correct | Heuristic 6 (recognition, not recall) |
+| Import from LinkedIn: upload the data file LinkedIn gives you; we read Projects.csv and Positions.csv in the browser | The legal way to bring your experience in. No result is invented and no skill is guessed: you add the result | LinkedIn API terms; our brand: never invent proof |
+
 ## 000. v3.1 (19 December 2026): what competitors have that we did not, in our own language
 
 **Research:** we opened the home pages of Teal, Huntr, Jobscan and Big Interview (19 Dec 2026). All four have a menu with *Product / Resources / Pricing*, a pricing page, free guides that bring visitors from Google, and a page for organisations. Teal and Huntr give a match score; Jobscan gives a "match rate"; Big Interview has an answer builder and a simulator. None of them starts from *your proof* for one offer. We crossed this with Arnau's slides: landing anatomy and pricing pages (CRO P3, units 9 and 9.4), activation (unit 11), honest proof (CRO P2), on-page SEO and GEO (CRO P4), competitive analysis (direct, indirect, substitute).

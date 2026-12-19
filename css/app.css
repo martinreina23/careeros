@@ -352,10 +352,43 @@ details.card[open] > summary .icon { transform: rotate(180deg); }
 .project .result .icon { width: 16px; height: 16px; flex: none; margin-top: 1px; }
 .project .tags { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .project-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-xs); }
-.skill-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s2); }
-.skill-picks label { display: flex; align-items: center; gap: var(--s2); min-height: 36px; padding: 0 var(--s3); border: 1px solid var(--line); border-radius: 10px; font-size: var(--fs-s); cursor: pointer; }
-.skill-picks label:has(input:checked) { border-color: var(--ink); background: var(--surface); font-weight: 600; }
-.skill-picks input { accent-color: var(--ink); }
+/* Skills as pills; the ones found in your words get a highlighter mark */
+.skill-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.skill-picks label { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px 0 10px; border: 1px solid var(--line); border-radius: var(--r-pill); background: #FFFFFF; font-size: 13px; font-weight: 500; color: var(--ink-2); cursor: pointer; transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease); }
+.skill-picks label:hover { border-color: var(--line-strong); }
+.skill-picks input { width: 14px; height: 14px; margin: 0; accent-color: var(--ink); }
+.skill-picks label:has(input:checked) { border-color: var(--ink); background: var(--ink); color: #FFFFFF; font-weight: 600; }
+.skill-picks label:has(input:checked) input { accent-color: var(--highlight); }
+.skill-picks label:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(36, 64, 160, .35); }
+.skill-picks label.is-found::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -3px; height: 3px; border-radius: 2px; background: var(--highlight); }
+.skills-found { margin-bottom: var(--s3); }
+.skills-found.is-on { color: var(--ink); font-weight: 600; }
+
+/* Check a job: paste anywhere, clip in one click, or try an example */
+.intake { display: grid; gap: var(--s4); }
+.intake-top { display: grid; gap: var(--s4); }
+@media (min-width: 64em) { .intake-top { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.intake-drop { display: grid; align-content: center; justify-items: start; gap: var(--s3); min-height: 320px; padding: var(--s7) var(--s6); border-radius: 20px; border: 1.5px dashed var(--line-strong); background: radial-gradient(circle, rgba(20, 33, 61, .08) 1px, transparent 1.2px) 0 0 / 18px 18px, #FFFFFF; }
+.intake-drop h2 { font-size: var(--fs-2xl); letter-spacing: -.03em; }
+.intake-drop > .muted { max-width: 30em; }
+.intake-keys { display: flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 600; }
+.intake-keys kbd { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--line-strong); border-bottom-width: 3px; background: #FFFFFF; font: 600 15px var(--font); color: var(--ink); }
+.intake-msg { margin-top: var(--s2); }
+.intake-ways { display: grid; gap: var(--s4); align-content: start; }
+.way { display: grid; gap: var(--s2); padding: var(--s5); border: 1px solid var(--line); border-radius: 20px; background: #FFFFFF; }
+.way > p:not(.way-k):not(.small) { color: var(--ink-2); font-size: var(--fs-s); }
+.way-k { display: flex; align-items: center; gap: var(--s2); font-weight: 700; }
+.way-k svg { width: 18px; height: 18px; color: var(--muted); }
+.clip-btn { justify-self: start; display: inline-flex; align-items: center; gap: var(--s2); margin: var(--s2) 0; padding: 10px 16px; border-radius: 12px; background: var(--highlight); color: var(--ink); font-weight: 700; text-decoration: none; cursor: grab; box-shadow: 0 1px 0 rgba(20, 33, 61, .2), inset 0 -2px 0 rgba(20, 33, 61, .12); }
+.clip-btn svg { width: 18px; height: 18px; }
+.clip-btn:active { cursor: grabbing; }
+.way .samples { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.imp-list { display: grid; gap: 2px; max-height: 50vh; overflow: auto; margin: var(--s3) 0 0; padding: 0; list-style: none; }
+.imp-list label { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s3); border-radius: 10px; cursor: pointer; }
+.imp-list label:hover { background: var(--surface); }
+.imp-list input { margin-top: 3px; accent-color: var(--ink); }
+.imp-list b { display: block; font-size: var(--fs-s); }
+.imp-list small { color: var(--muted); font-size: var(--fs-xs); }
 
 /* 10. INTERVIEW ------------------------------------------------ */
 .qa { display: grid; gap: var(--s3); padding: var(--s5); border-top: 1px solid var(--line); }

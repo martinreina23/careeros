@@ -308,6 +308,44 @@
   }
 
 
+  /* 5a. CLIP AN OFFER FROM LINKEDIN OR INFOJOBS ----------------
+     A bookmarklet: a bookmark that runs a few lines on the page the
+     student is looking at, only when they click it. It takes the
+     title, the company and the description (or the text they
+     selected) and opens CareerOS with it after "#", so nothing goes
+     to any server. Huntr and Teal do the same with a Chrome extension. */
+  function bookmarklet() {
+    const code = "(function(){var d=document,q=function(s,r){var e=(r||d).querySelector(s);return e?e.innerText.trim():''};" +
+      "var h=location.hostname,t=q('h1'),c='',x='',u=location.href.split('?')[0];" +
+      "if(/linkedin\\./.test(h)){var bx=d.querySelector('[data-testid=expandable-text-box]'),pn=(bx&&bx.closest('[data-testid=lazy-column]'))||d," +
+      "jl=pn.querySelector('a[href*=\"/jobs/view/\"]'),cl=pn.querySelector('a[href*=\"/company/\"]');" +
+      "if(jl){t=jl.innerText.trim();u=jl.href.split('?')[0]}if(cl)c=cl.innerText.trim().split('\\n')[0];x=bx?bx.innerText.trim():'';" +
+      "if(!x){c=c||q('.topcard__org-name-link')||q('.job-details-jobs-unified-top-card__company-name');x=q('.show-more-less-html__markup')||q('.description__text')||q('#job-details')}}" +
+      "else if(/infojobs\\./.test(h)){c=q('.ij-OfferDetailHeader-companyLogo-companyName')||q('[data-testid=company-name]');" +
+      "x=q('.ij-OfferDetailPage-mainContent')||q('.ij-OfferDetailDescription-Paragarph')||q('[data-testid=offer-description]')}" +
+      "var s=String(getSelection());if(s.length>80)x=s;if(!x)x=q('main')||d.body.innerText;" +
+      "var p=JSON.stringify({t:t,c:c,u:u,s:h.replace(/^www\\./,''),x:x.slice(0,15000)});" +
+      "var b=btoa(unescape(encodeURIComponent(p))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');" +
+      "window.open('" + cloud.root + "app/check.html#clip='+b,'_blank')})()";
+    return 'javascript:' + encodeURIComponent(code);
+  }
+  function readClip() {
+    let raw = '';
+    if (/^#clip=/.test(location.hash)) raw = location.hash.slice(6);
+    else { try { raw = sessionStorage.getItem('careeros.clip') || ''; } catch (e) { /* fine */ } }
+    if (!raw) return null;
+    try { sessionStorage.removeItem('careeros.clip'); } catch (e) { /* fine */ }
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      const b = raw.replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(b + '='.repeat((4 - b.length % 4) % 4));
+      const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0))));
+      const site = /linkedin/i.test(p.s || '') ? 'LinkedIn' : /infojobs/i.test(p.s || '') ? 'InfoJobs' : String(p.s || '').slice(0, 40);
+      return { title: String(p.t || '').slice(0, 200), company: String(p.c || '').split('\n')[0].slice(0, 80), url: String(p.u || '').slice(0, 500), site: site, text: String(p.x || '').slice(0, 20000) };
+    } catch (e) { return null; }
+  }
+
+
   /* 5b. JUMP TO (Ctrl K / Cmd K) ------------------------------
      One box to reach any page, application, project or skills
      guide with the keyboard, like Linear or GitHub. Arrows move,
@@ -628,8 +666,30 @@
       draft.reqs = C.detectSkills(draft.text).map(r => ({ skill: r.id, optional: r.optional, projectId: C.autoLink(r.id, db.projects) }));
       if (draft.reqs.length) track('demo_offer_imported', { requirements: draft.reqs.length });
     }
+    // An offer clipped with the "Clip to CareerOS" button comes after "#clip=".
+    const clip = !check ? readClip() : null;
+    if (clip && clip.text) {
+      const text = [clip.title, clip.company].filter(Boolean).join('\n') + '\n\n' + clip.text;
+      draft = { text: text.slice(0, 20000), url: isUrl(clip.url) ? clip.url : '', company: clip.company, reqs: [] };
+      draft.reqs = C.detectSkills(draft.text).map(r => ({ skill: r.id, optional: r.optional, projectId: C.autoLink(r.id, db.projects) }));
+      track('offer_clipped', { site: clip.site, requirements: draft.reqs.length });
+      setTimeout(() => toast('Offer clipped from ' + (clip.site || 'the web')), 300);
+    }
     let editing = !check && !draft.text;
     let timer = 0;
+    // Paste anywhere on the page (Ctrl+V / Cmd+V): the offer is read at once.
+    if (!check) {
+      const onPaste = e => {
+        if (!editing || page !== 'check') return;
+        const tgt = e.target;
+        if (tgt && (/input|select/i.test(tgt.tagName) || (tgt.tagName === 'TEXTAREA' && tgt.id !== 'offer') || tgt.isContentEditable)) return;
+        const t = (e.clipboardData && e.clipboardData.getData('text')) || '';
+        if (!t.trim()) return;
+        e.preventDefault();
+        tryRead(t, 'paste');
+      };
+      document.addEventListener('paste', onPaste);
+    }
 
     const current = () => check || draft;
     function autosave() {
@@ -646,20 +706,53 @@
       const t = text.trim();
       if (!t) return false;
       const reqs = C.detectSkills(t).map(r => ({ skill: r.id, optional: r.optional, projectId: C.autoLink(r.id, db.projects) }));
-      draft = { text: t, reqs: reqs };
+      draft = { text: t, reqs: reqs, url: draft ? draft.url : '', company: draft ? draft.company : '' };
       editing = false;
       track('offer_pasted', { requirements: reqs.length });
       paint();
       return true;
     }
 
+    // Read it if we find requirements; if not, open the text box with what came in.
+    function tryRead(text, how) {
+      const t = String(text || '').trim();
+      if (C.detectSkills(t).length) { track('offer_read', { how: how }); read(t); return true; }
+      const ta = $('#offer'), manual = $('.intake-manual'), msg = $('#intake-msg');
+      if (manual) manual.hidden = false;
+      if (ta) { ta.value = t; ta.setAttribute('aria-invalid', 'true'); ta.focus(); }
+      if (msg) { msg.hidden = false; msg.textContent = t ? 'We found no requirements in that text. Paste the whole offer, with the part about what they look for.' : 'The clipboard is empty. Copy the offer first.'; }
+      return false;
+    }
+
     function offerEditor() {
-      const ta = h('textarea', { class: 'textarea', id: 'offer', rows: '14', 'aria-describedby': 'offer-help offer-error', placeholder: 'Paste the whole offer here: the title, the company and what they ask for.' });
+      const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+      const msg = h('p', { class: 'error intake-msg', id: 'intake-msg', role: 'alert', hidden: true });
+      const paste = h('button', { class: 'btn btn-primary btn-l', type: 'button', onclick: async () => {
+        try { tryRead(await navigator.clipboard.readText(), 'button'); }
+        catch (e) { msg.hidden = false; msg.textContent = 'Your browser did not let us read the clipboard. Press ' + (mac ? '⌘' : 'Ctrl') + '+V on this page instead.'; }
+      } }, svg('marker'), 'Paste the offer');
+      const type = h('button', { class: 'btn btn-secondary btn-l', type: 'button', onclick: () => { form.hidden = false; $('#offer').focus(); } }, svg('edit'), 'Type or edit it');
+      const drop = h('div', { class: 'intake-drop' },
+        h('p', { class: 'intake-keys', 'aria-hidden': 'true' }, h('kbd', { text: mac ? '⌘' : 'Ctrl' }), h('span', { text: '+' }), h('kbd', { text: 'V' })),
+        h('h2', { text: 'Paste a job offer' }),
+        h('p', { class: 'muted', text: 'Copy the offer from LinkedIn, InfoJobs or any site and paste it anywhere on this page. It is read at once, here in your browser.' }),
+        h('div', { class: 'head-actions' }, paste, type), msg);
+      const clipLink = h('a', { class: 'clip-btn', href: bookmarklet(), title: 'Drag me to your bookmarks bar', onclick: e => { e.preventDefault(); toast('Drag the button to your bookmarks bar'); } }, svg('marker'), 'Clip to CareerOS');
+      const ways = h('div', { class: 'intake-ways' },
+        h('div', { class: 'way' },
+          h('p', { class: 'way-k' }, svg('link'), 'From LinkedIn or InfoJobs, in one click'),
+          h('p', { text: 'Drag this button to your bookmarks bar. On any offer page, click it: the offer opens here, already read.' }),
+          clipLink,
+          h('p', { class: 'small muted', text: 'It reads only the page you are looking at, when you click. If it finds nothing, select the offer text first.' })),
+        h('div', { class: 'way' },
+          h('p', { class: 'way-k' }, svg('scan'), 'No offer at hand?'),
+          h('p', { text: 'Try one of ours. It is read in one click.' }),
+          h('div', { class: 'samples' }, C.SAMPLES.map(sm => h('button', { class: 'chip-btn', type: 'button', onclick: () => tryRead(sm.text, 'sample') }, sm.name)))));
+
+      const ta = h('textarea', { class: 'textarea', id: 'offer', rows: '10', 'aria-describedby': 'offer-help offer-error', placeholder: 'Paste the whole offer here: the title, the company and what they ask for.', onpaste: () => setTimeout(() => { if (ta.value.trim().length > 120) tryRead(ta.value, 'paste'); }, 0) });
       ta.value = current().text || '';
       const err = h('p', { class: 'error', id: 'offer-error', hidden: true }, svg('alert'), 'We found no requirements. Paste the full offer text, with the part about what they look for.');
-      const samples = h('div', { class: 'samples' }, h('span', { class: 'small muted', text: 'No offer at hand? Try one:' }),
-        C.SAMPLES.map(s => h('button', { class: 'chip-btn', type: 'button', 'aria-pressed': 'false', onclick: e => { ta.value = s.text; $$('.chip-btn', samples).forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, s.name)));
-      const form = h('form', { class: 'card card-pad', novalidate: true, onsubmit: e => {
+      const form = h('form', { class: 'card card-pad intake-manual', novalidate: true, hidden: !(current().text), onsubmit: e => {
         e.preventDefault();
         const found = C.detectSkills(ta.value).length;
         err.hidden = found > 0;
@@ -668,9 +761,8 @@
         read(ta.value);
       } },
         h('div', { class: 'field' }, h('label', { class: 'label', for: 'offer', text: 'Job offer' }), h('p', { class: 'help', id: 'offer-help', text: 'Copy all the text of the offer. It is read in your browser with a list of about 20 skills.' }), ta, err),
-        samples,
-        h('div', { class: 'head-actions', style: 'margin-top:var(--s5)' }, h('button', { class: 'btn btn-primary btn-l', type: 'submit' }, svg('marker'), 'Read the offer')));
-      return form;
+        h('div', { class: 'head-actions', style: 'margin-top:var(--s4)' }, h('button', { class: 'btn btn-primary', type: 'submit' }, svg('marker'), 'Read the offer')));
+      return h('section', { class: 'intake' }, h('div', { class: 'intake-top' }, drop, ways), form);
     }
 
     function reqRow(r, i, reqs) {
@@ -773,7 +865,7 @@
         actions.append(h('button', { class: 'btn btn-primary', type: 'button', id: 'save-check', onclick: async e => {
           e.currentTarget.disabled = true;
           const t = draft.text;
-          const fresh = { id: cloud.newId(), title: C.titleOf(t), text: t, reqs: draft.reqs, savedAt: new Date().toISOString(), meta: { company: C.companyOf(t), status: 'preparing', deadline: '', url: '', notes: '', practiced: [], planned: '', history: [{ stage: 'preparing', at: new Date().toISOString() }] } };
+          const fresh = { id: cloud.newId(), title: C.titleOf(t), text: t, reqs: draft.reqs, savedAt: new Date().toISOString(), meta: { company: (draft.company || C.companyOf(t) || '').slice(0, 80), status: 'preparing', deadline: '', url: draft.url || '', notes: '', practiced: [], planned: '', history: [{ stage: 'preparing', at: new Date().toISOString() }] } };
           try {
             await data.saveCheck(fresh);
             try { sessionStorage.removeItem('careeros.demo'); } catch (err) { /* fine */ }
@@ -788,14 +880,14 @@
       headBox.replaceChildren(h('a', { class: 'crumb', href: 'applications.html' }, svg('back'), 'Applications'),
         h('div', { class: 'page-head' },
           h('div', null,
-            h('h1', { text: check ? check.title : 'Check a job' }),
+            h('h1', { text: check ? check.title : (!editing && draft && draft.text ? C.titleOf(draft.text) : 'Check a job') }),
             h('p', null, check ? [metaOf(check).company ? metaOf(check).company + ' · ' : '', stageEl(metaOf(check).status)] : (editing ? 'One real offer, your own proof, one next step. It takes under 10 minutes.' : 'Here is what the offer asks for. Link your proof to each requirement.'))),
           actions));
     }
 
     function paint() {
       paintHead();
-      if (editing) { view.replaceChildren(headBox, offerEditor()); $('#offer').focus(); return; }
+      if (editing) { view.replaceChildren(headBox, offerEditor()); const o = $('#offer'); if (o && !o.closest('[hidden]')) o.focus(); return; }
       const c = current();
       const reqs = c.reqs.map(r => Object.assign({}, r));
       const rows = C.buildRows(reqs, db.projects);
@@ -998,6 +1090,23 @@
       } finally { $('#pd-save').disabled = false; }
     });
     $$('[data-action="add-project"]').forEach(b => b.addEventListener('click', () => openProject({ onSaved: () => { if (page === 'proof') renderProof(); } })));
+    // The skills are marked from what you write; a skill you click yourself stays as you left it.
+    picks.addEventListener('change', e => { if (e.target.name === 'skill') e.target.dataset.touched = '1'; });
+    ['#pd-name', '#pd-what', '#pd-result'].forEach(sel => $(sel).addEventListener('input', autoSkills));
+  }
+  function autoSkills() {
+    const text = ['#pd-name', '#pd-what', '#pd-result'].map(sel => $(sel).value).join('\n');
+    const found = C.detectSkills(text).map(r => r.id);
+    $$('#pd-skills input').forEach(i => {
+      const isFound = found.indexOf(i.value) >= 0;
+      i.parentElement.classList.toggle('is-found', isFound);
+      if (!i.dataset.touched && isFound) i.checked = true;
+      if (!i.dataset.touched && !isFound && i.dataset.auto) i.checked = false;
+      if (isFound) i.dataset.auto = '1'; else delete i.dataset.auto;
+    });
+    const out = $('#pd-found');
+    out.textContent = found.length ? 'Found in what you wrote: ' + found.map(C.label).join(', ') + '. Change them if they are not right.' : 'Write what you did: we mark the skills we find in it. You can change them.';
+    out.classList.toggle('is-on', found.length > 0);
   }
   function openProject(ctx) {
     projectCtx = ctx || {};
@@ -1007,11 +1116,118 @@
     $('#pd-what').value = p ? p.what : '';
     $('#pd-result').value = p ? p.result : '';
     $('#pd-link').value = p ? p.link : '';
-    $$('#pd-skills input').forEach(i => { i.checked = p ? p.skills.indexOf(i.value) >= 0 : i.value === projectCtx.skill; });
+    $$('#pd-skills input').forEach(i => { i.checked = p ? p.skills.indexOf(i.value) >= 0 : i.value === projectCtx.skill; delete i.dataset.touched; delete i.dataset.auto; if (i.checked) i.dataset.touched = '1'; });
+    autoSkills();
     ['#pd-name-error', '#pd-skills-error'].forEach(s => { $(s).hidden = true; });
     $('#pd-name').removeAttribute('aria-invalid');
     $('#project-dialog').showModal();
     (projectCtx.focus === 'result' ? $('#pd-result') : $('#pd-name')).focus();
+  }
+
+
+  /* 12b. IMPORT FROM LINKEDIN ------------------------------------
+     LinkedIn gives no public API to read your profile, but it lets
+     you download your own data (Settings > Data privacy > Get a copy
+     of your data). We read that ZIP here, in the browser, and take
+     Projects.csv and Positions.csv. Nothing is sent anywhere until
+     you choose what to import. */
+  async function unzipCsvs(file) {
+    const buf = new Uint8Array(await file.arrayBuffer());
+    const dv = new DataView(buf.buffer);
+    let eocd = -1;
+    for (let i = buf.length - 22; i >= Math.max(0, buf.length - 66000); i--) { if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; } }
+    if (eocd < 0) throw new Error('This is not a ZIP file.');
+    const count = dv.getUint16(eocd + 10, true);
+    let p = dv.getUint32(eocd + 16, true);
+    const out = {};
+    for (let n = 0; n < count; n++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true);
+      const nameLen = dv.getUint16(p + 28, true), extraLen = dv.getUint16(p + 30, true), commentLen = dv.getUint16(p + 32, true);
+      const local = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nameLen));
+      p += 46 + nameLen + extraLen + commentLen;
+      const base = name.split('/').pop();
+      if (!/^(Projects|Positions)\.csv$/i.test(base)) continue;
+      const start = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
+      const data = buf.subarray(start, start + size);
+      let text;
+      if (method === 0) text = new TextDecoder().decode(data);
+      else if (method === 8 && 'DecompressionStream' in window) text = await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      else continue;
+      out[base.toLowerCase()] = text;
+    }
+    return out;
+  }
+  function parseCsv(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    const head = rows.findIndex(r => r.some(c => /^title$/i.test(c.trim())));
+    if (head < 0) return [];
+    const keys = rows[head].map(k => k.trim().toLowerCase());
+    return rows.slice(head + 1).filter(r => r.some(c => c.trim())).map(r => Object.fromEntries(keys.map((k, i) => [k, (r[i] || '').trim()])));
+  }
+  async function importLinkedIn(files) {
+    const csvs = {};
+    for (const f of files) {
+      if (/\.zip$/i.test(f.name)) Object.assign(csvs, await unzipCsvs(f));
+      else if (/\.csv$/i.test(f.name)) csvs[f.name.toLowerCase()] = await f.text();
+    }
+    const items = [];
+    Object.entries(csvs).forEach(([name, text]) => {
+      parseCsv(text).forEach(r => {
+        const isJob = /position/.test(name) || r['company name'] !== undefined;
+        const title = isJob ? [r.title, r['company name']].filter(Boolean).join(' at ') : r.title;
+        if (!title) return;
+        const what = (r.description || '').slice(0, 2000);
+        const skills = C.detectSkills(title + '\n' + what).map(x => x.id);
+        items.push({ name: title.slice(0, 120), what: what, result: '', link: isUrl(r.url) ? r.url.slice(0, 500) : '', skills: skills, kind: isJob ? 'Job' : 'Project' });
+      });
+    });
+    return items;
+  }
+  function initImport() {
+    const btn = $('[data-action="import-linkedin"]'), input = $('#li-file');
+    if (!btn || !input) return;
+    btn.addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+      const files = Array.from(input.files || []); input.value = '';
+      if (!files.length) return;
+      let items = [];
+      try { items = await importLinkedIn(files); } catch (e) { toast(e.message || 'We could not read that file'); return; }
+      const have = new Set(db.projects.map(x => x.name.toLowerCase()));
+      const list = h('ul', { class: 'imp-list', role: 'list' }, items.map((it, i) => h('li', null,
+        h('label', null, h('input', { type: 'checkbox', value: String(i), checked: !have.has(it.name.toLowerCase()) && it.skills.length > 0 }),
+          h('span', null, h('b', { text: it.name }), h('small', { text: it.kind + (it.skills.length ? ' · ' + it.skills.map(C.label).join(', ') : ' · no skills found yet') + (have.has(it.name.toLowerCase()) ? ' · already in My proof' : '') }))))));
+      const dlg = h('dialog', { class: 'dialog', 'aria-labelledby': 'imp-t' },
+        h('div', { class: 'dialog-head' }, h('h2', { id: 'imp-t', text: items.length ? 'Import from LinkedIn' : 'Nothing to import' })),
+        h('div', { class: 'dialog-body' }, items.length
+          ? [h('p', { class: 'small muted', text: 'We found ' + items.length + ' jobs and projects. LinkedIn has no results field, so add a result to each one later: that is what makes its skills proven.' }), list]
+          : h('p', { text: 'We did not find Projects.csv or Positions.csv in that file. In LinkedIn: Me → Settings & Privacy → Data privacy → Get a copy of your data. Then upload the ZIP here as it is.' })),
+        h('div', { class: 'dialog-foot' },
+          h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => dlg.close() }, items.length ? 'Cancel' : 'Close'),
+          items.length ? h('button', { class: 'btn btn-primary', type: 'button', onclick: async e => {
+            const picked = $$('input:checked', list).map(c => items[Number(c.value)]);
+            // We never guess a skill: one with no skill found is left for you to add by hand.
+            const chosen = picked.filter(it => it.skills.length).map(it => ({ id: cloud.newId(), name: it.name, what: it.what, result: '', link: it.link, skills: it.skills }));
+            const skipped = picked.length - chosen.length;
+            if (!chosen.length) { dlg.close(); if (skipped) toast('No skills found in those: add them by hand'); return; }
+            e.currentTarget.disabled = true;
+            await data.saveProjects(chosen);
+            track('linkedin_imported', { projects: chosen.length });
+            dlg.close(); toast(chosen.length + ' imported' + (skipped ? ', ' + skipped + ' left out (no skill found)' : '') + '. Add a result to each one'); renderProof();
+          } }, 'Import selected') : null));
+      dlg.addEventListener('close', () => dlg.remove());
+      document.body.append(dlg); dlg.showModal();
+    });
   }
 
 
@@ -1020,6 +1236,7 @@
     initShell();
     initProjectDialog();
     initPalette();
+    initImport();
     if (!cloud || !cloud.enabled) {
       view.replaceChildren(h('div', { class: 'card empty' }, h('h2', { text: 'Accounts are not set up here' }), h('p', { text: 'This copy of CareerOS has no Supabase project in js/config.js. Open the published site to use the app.' })));
       return;

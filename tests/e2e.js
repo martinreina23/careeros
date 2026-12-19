@@ -92,10 +92,16 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
 
   /* 6. Check a job: new offer, marks, save */
   await p.goto(S + 'app/check.html'); await ready(p);
+  ok('new check: paste box first, text box hidden', await p.isVisible('.intake-drop') && !(await p.isVisible('#offer')));
+  ok('clip button is a bookmarklet to our own app', /^javascript:/.test(await p.getAttribute('.clip-btn', 'href')) && decodeURIComponent(await p.getAttribute('.clip-btn', 'href')).includes(S + 'app/check.html#clip='));
+  await p.click('text=Type or edit it');
   await p.click('#view form button[type=submit]');
   ok('empty offer: error next to the field', await p.isVisible('#offer-error'));
+  // Paste anywhere on the page: read at once
+  await p.evaluate(t => { const dt = new DataTransfer(); dt.setData('text/plain', t); document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, 'Barista. Calma Coffee.\nWe are looking for: friendly people.');
+  ok('paste with no requirements: says so, keeps the text', (await p.textContent('#intake-msg')).includes('no requirements') && (await p.inputValue('#offer')).includes('Barista'));
+  await p.goto(S + 'app/check.html'); await ready(p);
   await p.click('.chip-btn:has-text("Marketing analyst")');
-  await p.click('text=Read the offer');
   await p.waitForSelector('.req');
   ok('offer read: 6 requirements', (await p.$$('.req')).length === 6);
   ok('the offer is marked with the highlighter', (await p.$$('.offer-text mark')).length === 6);
@@ -153,6 +159,40 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   await p.keyboard.press('Escape');
   ok('Esc closes Jump to', !(await p.$('.cmdk[open]')));
 
+  /* 8b. Faster input: paste anywhere, clip from LinkedIn/InfoJobs, skills found in your words, LinkedIn import */
+  await p.goto(S + 'app/check.html'); await ready(p);
+  await p.evaluate(t => { const dt = new DataTransfer(); dt.setData('text/plain', t); document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, 'Sales Intern\nNubo Foods, Madrid\n\nWhat we look for:\n- Excel and SQL\n- Good English');
+  await p.waitForSelector('.req');
+  const pastedSkills = await p.$$eval('.req .req-name', els => els.map(e => e.firstChild.textContent));
+  ok('Ctrl+V anywhere: offer read at once', ['Excel', 'SQL', 'English'].every(k => pastedSkills.includes(k)), pastedSkills.join(','));
+  const clipPayload = { t: 'Junior Data Analyst', c: 'Lumen Bank\n4,1 ★', u: 'https://www.infojobs.net/madrid/junior-data-analyst/of-i123', s: 'www.infojobs.net', x: 'Requisitos: Excel avanzado, SQL, Power BI y nivel alto de inglés. Valorable Python.' };
+  const enc = Buffer.from(JSON.stringify(clipPayload), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  await p.goto(S + 'app/index.html'); await ready(p);
+  await p.goto(S + 'app/check.html#clip=' + enc); await ready(p);
+  await p.waitForSelector('.req');
+  const clipReqs = await p.$$eval('.req .req-name', els => els.map(e => e.firstChild.textContent));
+  ok('clipped offer: read, with title and company', (await p.textContent('h1')).includes('Junior Data Analyst') && clipReqs.length >= 3, (await p.textContent('h1')) + ' / ' + clipReqs.join(','));
+  ok('clipped offer: the link is cleaned from the address bar', !p.url().includes('#clip='));
+  await p.click('#save-check'); await p.waitForURL(/check\.html\?id=/);
+  st = await state();
+  const clipped = st.checks.find(c => c.title.startsWith('Junior Data Analyst'));
+  ok('clipped offer: saved with its company and link', clipped && clipped.meta.company === 'Lumen Bank' && clipped.meta.url.includes('infojobs.net'));
+  await p.goto(S + 'app/proof.html'); await ready(p);
+  await p.click('.head-actions [data-action="add-project"]');
+  await p.fill('#pd-what', 'Built a Power BI dashboard and wrote SQL queries for the sales team.');
+  ok('project: skills found in your words are marked', await p.isChecked('#pd-skills input[value="sql"]') && await p.isChecked('#pd-skills input[value="reporting"]') && (await p.textContent('#pd-found')).includes('SQL'));
+  await p.click('#pd-skills input[value="sql"]');
+  await p.fill('#pd-what', 'Built a Power BI dashboard and wrote SQL queries for the sales team. ');
+  ok('project: a skill you unticked stays unticked', !(await p.isChecked('#pd-skills input[value="sql"]')));
+  await p.click('#project-dialog button[value="cancel"] >> nth=1');
+  await p.setInputFiles('#li-file', require('path').join(__dirname, 'linkedin-export.zip'));
+  await p.waitForSelector('.imp-list li');
+  ok('LinkedIn ZIP: jobs and projects found', (await p.$$('.imp-list li')).length === 3);
+  await p.click('dialog[open] button:has-text("Import selected")');
+  await p.waitForTimeout(600);
+  st = await state();
+  ok('LinkedIn import: saved without results, no skill guessed', st.projects.some(x => x.name === 'Social media intern at Ona Studio' && x.result === '' && x.skills.includes('social')) && !st.projects.some(x => x.name.startsWith('Volunteer')));
+
   /* 9. My proof: add with validation, XSS stays text, delete with confirm */
   await p.goto(S + 'app/proof.html'); await ready(p);
   await p.click('.head-actions [data-action="add-project"]');
@@ -178,7 +218,8 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   ok('name updated in the account and the menu', (await p.textContent('.side-user')).includes('Lucy'));
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('button:has-text("Download my data")')]);
   const json = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
-  ok('download my data: JSON with projects and applications', json.projects.length === 4 && json.applications.length === 4);
+  st = await state();
+  ok('download my data: JSON with projects and applications', json.projects.length === st.projects.length && json.applications.length === st.checks.length && json.applications.length >= 5);
   await p.click('[data-action="logout"] >> nth=0');
   await p.waitForURL(/login\.html\?loggedout=1/);
   ok('log out goes to the login page with a note', (await p.textContent('#login-note')).includes('logged out'));
@@ -201,7 +242,7 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   /* 12. Sessions: an old token is refreshed; a broken one goes to login */
   await fetch(M + '/__test/expire');
   await p.goto(S + 'app/applications.html'); await ready(p);
-  ok('expired access token: refreshed, app still works', (await p.$$('.app-card')).length === 4);
+  ok('expired access token: refreshed, app still works', (await p.$$('.app-card')).length === (await state()).checks.length);
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('careeros.session')); s.access_token = 'bad'; s.refresh_token = 'bad'; s.expires_at = 1; localStorage.setItem('careeros.session', JSON.stringify(s)); });
   await p.goto(S + 'app/index.html');
   await p.waitForURL(/login\.html\?expired=1/);

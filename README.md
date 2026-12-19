@@ -24,6 +24,14 @@ The university pays (B2B2C): free for students, and the careers office gets a re
 | Cards with a coloured top line, underlined links as a list | A real app: light sidebar with your profile and "Log out", search, a board you can drag, loading skeletons, example data in one click, "Saving… Saved" | It has to look like a product people use every week |
 | A static home page | A 3D hero (Three.js), a story told in layers while you scroll, cards that stack, a wall of applications, words that fill in, our own animated logo | One wow moment per page, and motion that explains the product |
 
+## v3.2 (19 December 2026): faster to use
+
+- **Paste anywhere:** on Check a job, press Ctrl+V (⌘+V) and the offer is read at once.
+- **Clip to CareerOS:** a bookmark for LinkedIn and InfoJobs. On an offer, one click opens the check, already read. Tested on a real LinkedIn and a real InfoJobs offer on 19 Dec 2026. Sites change their pages: if it finds nothing, select the text first.
+- **Skills from your words:** when you add a project, the skills we find in what you wrote are marked for you.
+- **Import from LinkedIn:** upload the data file LinkedIn gives you (Settings & Privacy → Data privacy → Get a copy of your data). We read Projects.csv and Positions.csv in the browser.
+- **Home page cards:** the real app at its real size, with one live event in each.
+
 ## v3.1 (19 December 2026): what competitors have, in our own language
 
 | New | What it is | Why |
@@ -75,7 +83,7 @@ js/hero3d.js          The 3D scene, built from src/hero3d.js (only the parts of 
 src/hero3d.js         Source of the 3D scene
 img/                  Logo, AI renders (ChatGPT), cut-out objects for the layers, 3D still
 supabase/schema.sql   Tables, security rules (RLS), delete my account
-tests/                e2e.js (76 checks) against mock-supabase.js; render-art.* renders the 3D still
+tests/                e2e.js (87 checks) against mock-supabase.js; render-art.* renders the 3D still
 tools/                build_pages.py writes the inner pages and the 21 guides; build_app_pages.py the 6 app pages
 decisions.md          Why every element is there      ai-log.md   How we used AI
 ```
@@ -94,7 +102,7 @@ decisions.md          Why every element is there      ai-log.md   How we used AI
 
 | Check | Result |
 |---|---|
-| End-to-end tests (`tests/e2e.js`) | 76 of 76 pass (v3.1 adds menu, pricing, comparison, guides, Jump to, history and pipeline): closed app, `?next`, errors, sign up, board, check, interview, proof, XSS, settings, log out, open redirect, expired and broken sessions, demo → account, delete account |
+| End-to-end tests (`tests/e2e.js`) | 87 of 87 pass (v3.2 adds paste, clip, skills from your words and LinkedIn import; v3.1 added menu, pricing, comparison, guides, Jump to, history and pipeline): closed app, `?next`, errors, sign up, board, check, interview, proof, XSS, settings, log out, open redirect, expired and broken sessions, demo → account, delete account |
 | axe-core (WCAG 2.2 AA + best practices) | 0 violations on 21 pages and states (Jump to open included), at 1440 and 390 px |
 | Lighthouse mobile, home | Performance 99, Accessibility 100, Best practices 100, SEO 100 (LCP 1.9 s, CLS 0) |
 | Lighthouse mobile, FAQ and login | 100 / 100 / 100; login SEO lower on purpose (`noindex`) |

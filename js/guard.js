@@ -16,6 +16,9 @@
     document.documentElement.classList.add('js', 'has-session');
     return;
   }
+  // An offer clipped from LinkedIn or InfoJobs comes after "#": keep it
+  // for after the login (the hash would be lost in the redirect).
+  if (/^#clip=/.test(location.hash)) { try { sessionStorage.setItem('careeros.clip', location.hash.slice(6)); } catch (e) { /* fine */ } }
   var here = location.pathname.split('/').pop() || 'index.html';
   location.replace('../login.html?next=' + encodeURIComponent('app/' + here + location.search));
 }());

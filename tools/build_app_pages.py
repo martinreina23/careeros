@@ -109,7 +109,7 @@ def shell(page, title, desc, main):
         <div class="field"><label class="label" for="pd-what">What you did</label><textarea class="textarea" id="pd-what" maxlength="2000" rows="3" style="min-height:6rem" placeholder="Built an Excel tracker for a 4-week campaign."></textarea></div>
         <div class="field"><label class="label" for="pd-result">Result <span class="opt">(a number or an outcome)</span></label><input class="input" id="pd-result" maxlength="1000" aria-describedby="pd-result-help" placeholder="Used by 4 classmates every week"><p class="help" id="pd-result-help">With a result, the skills of this project count as proven.</p></div>
         <div class="field"><label class="label" for="pd-link">Link <span class="opt">(optional)</span></label><input class="input" id="pd-link" type="url" maxlength="500" placeholder="https://"></div>
-        <fieldset class="field" style="border:0;padding:0;margin-top:var(--s4)"><legend class="label" style="margin-bottom:var(--s2)">Skills it shows</legend><div class="skill-picks" id="pd-skills"></div><p class="error" id="pd-skills-error" hidden>Choose at least one skill.</p></fieldset>
+        <fieldset class="field" style="border:0;padding:0;margin-top:var(--s4)"><legend class="label" style="margin-bottom:var(--s2)">Skills it shows</legend><p class="help skills-found" id="pd-found">Write what you did: we mark the skills we find in it. You can change them.</p><div class="skill-picks" id="pd-skills"></div><p class="error" id="pd-skills-error" hidden>Choose at least one skill.</p></fieldset>
       </div>
       <div class="dialog-foot"><button class="btn btn-secondary" value="cancel" formnovalidate>Cancel</button><button class="btn btn-primary" id="pd-save" value="save">Save project</button></div>
     </form>
@@ -143,7 +143,7 @@ pages = {
  'interview': ('interview', 'Interview prep', 'For each requirement: the question you may hear and your real example in STAR order.', f'''        <div id="view" aria-busy="true"><span class="skeleton sk-line" style="width:40%;margin-bottom:24px"></span><span class="skeleton sk-card" style="height:360px"></span></div>'''),
  'proof': ('proof', 'My proof', 'Your class projects, jobs and courses, and the skills each one proves.', f'''        <div class="page-head">
           <div><h1>My proof</h1><p>Class projects, jobs and courses. A project with a result proves its skills.</p></div>
-          <div class="head-actions"><button class="btn btn-primary" type="button" data-action="add-project"><svg aria-hidden="true"><use href="#i-plus"></use></svg>Add a project</button></div>
+          <div class="head-actions"><button class="btn btn-secondary" type="button" data-action="import-linkedin"><svg aria-hidden="true"><use href="#i-download"></use></svg>Import from LinkedIn</button><button class="btn btn-primary" type="button" data-action="add-project"><svg aria-hidden="true"><use href="#i-plus"></use></svg>Add a project</button><input type="file" id="li-file" accept=".zip,.csv" multiple hidden></div>
         </div>
         <div id="view" aria-busy="true">{SK}</div>'''),
  'settings': ('settings', 'Settings', 'Your CareerOS account: name, password, your data and deleting your account.', f'''        <div class="page-head"><div><h1>Settings</h1><p>Your account and your data. Everything is kept in the EU, and only you can see it.</p></div></div>
