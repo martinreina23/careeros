@@ -559,12 +559,15 @@
   let showClosed = false;
   try { boardMode = localStorage.getItem('careeros.view') === 'list' ? 'list' : 'board'; } catch (e) { /* fine */ }
 
+  // A finger, not a mouse: texts and controls that assume a keyboard or dragging change.
+  const touch = () => matchMedia('(pointer: coarse)').matches;
+
   function renderApplications() {
     const q = (params.get('q') || '').trim().toLowerCase();
     const match = c => !q || (c.title + ' ' + metaOf(c).company).toLowerCase().indexOf(q) >= 0;
     const list = sortApps(db.checks).filter(match);
     $('#apps-sub').textContent = db.checks.length
-      ? db.checks.filter(isActive).length + ' active · ' + db.checks.filter(c => metaOf(c).status === 'interview').length + ' in interview. Drag a card or use its menu to change the stage.'
+      ? db.checks.filter(isActive).length + ' active · ' + db.checks.filter(c => metaOf(c).status === 'interview').length + ' in interview. ' + (touch() ? 'Use the menu on each card to change its stage.' : 'Drag a card or use its menu to change the stage.')
       : 'Every offer you checked, with its stage, deadline and next step.';
 
     if (!db.checks.length) {
@@ -614,7 +617,21 @@
             h('td', { style: 'max-width:280px' }, stepFor(c).title));
         }))));
     }
-    view.replaceChildren(toolbar, body);
+    // On a phone the board shows one stage at a time: chips jump to it, and follow your swipe.
+    let jump = null;
+    if (boardMode === 'board') {
+      const cols = $$('.col', body);
+      jump = h('nav', { class: 'stage-jump', 'aria-label': 'Stages' }, stages.map((st, i) => h('button', { type: 'button', 'aria-current': String(i === 0), onclick: () => {
+        body.scrollTo({ left: cols[i].offsetLeft - body.offsetLeft - 16, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      } }, C.stageLabel(st.id), h('span', { class: 'count', text: String(list.filter(c => metaOf(c).status === st.id).length) }))));
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(es => es.forEach(e => {
+          if (e.isIntersecting && e.intersectionRatio > .6) { const i = cols.indexOf(e.target); $$('button', jump).forEach((bt, k) => bt.setAttribute('aria-current', String(k === i))); }
+        }), { root: body, threshold: [.6] });
+        cols.forEach(c => io.observe(c));
+      }
+    }
+    view.replaceChildren(toolbar, ...(jump ? [jump] : []), body);
   }
   function setMode(m) { boardMode = m; try { localStorage.setItem('careeros.view', m); } catch (e) { /* fine */ } renderApplications(); }
 
@@ -726,6 +743,10 @@
       const t = String(text || '').trim();
       if (C.detectSkills(t).length) { track('offer_read', { how: how }); read(t); return true; }
       const ta = $('#offer'), manual = $('.intake-manual'), msg = $('#intake-msg');
+      if (/^https?:\/\/\S+$/i.test(t)) {
+        if (msg) { msg.hidden = false; msg.textContent = 'That is a link. We do not open LinkedIn, InfoJobs or other sites for you. Open the offer, copy its text, and paste the text here.'; }
+        return false;
+      }
       if (manual) manual.hidden = false;
       if (ta) { ta.value = t; ta.setAttribute('aria-invalid', 'true'); ta.focus(); }
       if (msg) { msg.hidden = false; msg.textContent = t ? 'We found no requirements in that text. Paste the whole offer, with the part about what they look for.' : 'The clipboard is empty. Copy the offer first.'; }
@@ -743,11 +764,14 @@
       const drop = h('div', { class: 'intake-drop spot' },
         h('p', { class: 'intake-keys', 'aria-hidden': 'true' }, h('kbd', { text: mac ? '⌘' : 'Ctrl' }), h('span', { text: '+' }), h('kbd', { text: 'V' })),
         h('h2', { text: 'Paste a job offer' }),
-        h('p', { class: 'muted', text: 'Copy the offer from LinkedIn, InfoJobs or any site and paste it anywhere on this page. It is read at once, here in your browser.' }),
+        h('p', { class: 'muted', text: touch() ? 'Copy the offer from LinkedIn, InfoJobs or any site, then tap Paste the offer. It is read at once, on your phone.' : 'Copy the offer from LinkedIn, InfoJobs or any site and paste it anywhere on this page. It is read at once, here in your browser.' }),
         h('div', { class: 'head-actions' }, paste, type), msg);
       const clipLink = h('a', { class: 'clip-btn', href: bookmarklet(), title: 'Drag me to your bookmarks bar', onclick: e => { e.preventDefault(); toast('Drag the button to your bookmarks bar'); } }, svg('marker'), 'Clip to CareerOS');
       const ways = h('div', { class: 'intake-ways' },
-        h('div', { class: 'way spot' },
+        h('div', { class: 'way way-phone' },
+          h('p', { class: 'way-k' }, svg('link'), 'From the LinkedIn or InfoJobs app'),
+          h('p', { text: 'Open the offer, press and hold its text, choose Select all and Copy. Then tap Paste the offer. A link alone is not enough: we do not open other sites for you.' })),
+        h('div', { class: 'way way-clip spot' },
           h('p', { class: 'way-k' }, svg('link'), 'From LinkedIn or InfoJobs, in one click'),
           h('p', { text: 'Drag this button to your bookmarks bar. On any offer page, click it: the offer opens here, already read.' }),
           clipLink,
@@ -784,7 +808,7 @@
         h('option', { value: '__new', text: '+ Add a project…' }));
       const row = r.row;
       return h('li', { class: 'req', style: '--i:' + i },
-        h('div', { class: 'req-name' }, C.label(r.skill), h('span', { class: 'tag', text: r.optional ? 'Nice to have' : 'Required' })),
+        h('div', { class: 'req-name' }, C.label(r.skill), r.optional ? h('span', { class: 'tag', text: 'Nice to have' }) : null),
         statusEl(row.status),
         h('div', { class: 'req-proof' }, sel,
           h('button', { class: 'btn btn-ghost btn-icon', type: 'button', 'aria-label': 'Remove ' + C.label(r.skill), title: 'Remove', onclick: () => { setReqs(reqs.filter((_, k) => k !== i)); track('requirement_edited', { change: 'removed' }); } }, svg('x'))),
@@ -815,7 +839,7 @@
       const stage = h('select', { class: 'select', id: 'd-stage' }, C.STAGES.map(s => h('option', { value: s.id, selected: s.id === m.status, text: s.label })));
       const due = h('input', { class: 'input', id: 'd-deadline', type: 'date', value: m.deadline });
       const url = h('input', { class: 'input', id: 'd-url', type: 'url', maxlength: '500', placeholder: 'https://', value: m.url });
-      const notes = h('textarea', { class: 'textarea', id: 'd-notes', maxlength: '2000', rows: '3', style: 'min-height:5rem;font-size:var(--fs-s)', placeholder: 'Contact person, salary, what to ask…' });
+      const notes = h('textarea', { class: 'textarea', id: 'd-notes', maxlength: '2000', rows: '3', style: 'min-height:5rem', placeholder: 'Contact person, salary, what to ask…' });
       notes.value = m.notes;
       const timeline = h('ol', { class: 'timeline', 'aria-label': 'History of this application' });
       const paintTimeline = () => {
@@ -902,8 +926,14 @@
       reqs.forEach((r, i) => { r.row = rows[i]; });
       const cnt = C.countStatus(rows);
 
+      const paper = h('div', { class: 'offer-paper', id: 'offer-paper' }, markedOffer(c.text, c.reqs));
+      const fold = h('button', { class: 'btn btn-secondary offer-fold', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'offer-paper', onclick: e => {
+        const open = !paper.classList.contains('is-open'); paper.classList.toggle('is-open', open);
+        e.currentTarget.setAttribute('aria-expanded', String(open)); e.currentTarget.lastChild.textContent = open ? 'Fold the offer' : 'Show the whole offer';
+      } }, svg('chevron'), h('span', { text: 'Show the whole offer' }));
       const left = h('div', { class: 'sticky-col stack' },
-        h('div', { class: 'offer-paper' }, markedOffer(c.text, c.reqs)),
+        h('p', { class: 'fold-label', text: 'The offer, with what CareerOS found marked' }),
+        paper, fold,
         check ? null : h('button', { class: 'btn btn-ghost', type: 'button', style: 'justify-self:start', onclick: () => { editing = true; paint(); } }, svg('edit'), 'Edit the offer'));
 
       const missingSkills = C.SKILLS.filter(s => !c.reqs.some(r => r.skill === s.id));
@@ -968,7 +998,7 @@
           paint();
         } });
         return h('article', { class: 'qa' },
-          h('div', { class: 'req-name' }, C.label(r.skill), h('span', { class: 'tag', text: r.optional ? 'Nice to have' : 'Required' }), statusEl(r.status)),
+          h('div', { class: 'req-name' }, C.label(r.skill), r.optional ? h('span', { class: 'tag', text: 'Nice to have' }) : null, statusEl(r.status)),
           h('p', { class: 'qa-q', text: '“' + (C.QUESTIONS[r.skill] || 'Tell me about your experience with ' + C.label(r.skill) + '.') + '”' }),
           star,
           h('div', { class: 'qa-foot' }, h('label', { class: 'practised' }, box, 'I practised this answer out loud'), p && p.link ? h('a', { class: 'link small', href: p.link, target: '_blank', rel: 'noopener noreferrer', text: 'Open the project' }) : null));

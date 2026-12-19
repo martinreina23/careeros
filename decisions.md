@@ -14,6 +14,29 @@ Findings used:
 
 ---
 
+## 000000. v3.4 (19 December 2026): built for the phone first
+
+Arnau's mobile rules: *at 360 px, no sideways scroll and touch targets of 44 px or more* (CSS·JS slide 22); main action within thumb reach, less typing, no intrusive pop-ups, test on real devices (CRO P3, slide 13); targets of 44 × 44 (CRO P3, 9.2). Deliverable: three screenshots and CLS (`docs/responsive/`).
+
+How we decided: we tested every page at 360, 390, 430 and 768 px with touch on, listed each problem, and only then changed the structure. Each line below is one problem we found.
+
+| Element on the phone | Problem we found | Rule / source | How we check it |
+|---|---|---|---|
+| No sideways scroll on any page | The 3D story objects made the page 383 px wide at 360 px, so the phone could slide sideways | CSS·JS 22 | Test: layout width = 360 on every page |
+| Every target 44 px or more (buttons, chips, tabs, links in cards, crumbs, selects, the skill pills, the logo) | 22 targets were 17 to 40 px | CRO P3 9.2 | Audit at 4 widths: 0 small targets; Lighthouse target size: pass |
+| Text fields at 16 px | Fields at 13 to 14 px make the iPhone zoom in when you type | CRO P3 13 (less typing friction) | Test: every field ≥ 16 px |
+| "Start free" bar at the bottom of the home page, after the hero; it steps aside in the demo and the last call | On a phone the main button was far from the thumb after the first screen | CRO P3 13 (thumb reach, no intrusive pop-ups: it never covers the content you read) | Test: shows after the hero, hides in the demo |
+| Demo: tabs in one sliding row, the offer folded with "Show the whole offer", the 3 answers side by side at 44 px | The demo was 3 screens of text before the result | CRO P3 13; heuristic 8 (minimalist) | Test: folded ≤ 320 px, opens on tap |
+| A pasted link gets a clear message (demo and app) | On a phone people paste the link, not the text; before, nothing happened | Heuristic 9 (help users recover from errors) | Test: link → "That is a link…" |
+| App, Check a job: one big "Paste the offer" button and a tip for the LinkedIn and InfoJobs apps; no keyboard keys, no bookmark button | Ctrl+V keys and a bookmark button do nothing on a phone | Heuristic 2 (match the real world) | Test on touch |
+| App, result: next step and requirements first, the long offer last and folded; "Save as application" waits low, above the tab bar | The offer pushed what to do 2 screens down | Heuristic 8; CRO P3 13 (thumb reach) | Test: requirements above the offer; button fixed low |
+| App, board: one stage at a time with chips to jump, two on a tablet | Four columns side by side were cut and hard to swipe | Heuristic 6 (recognition: chips show the count per stage) | Test: chip moves the board |
+| Pricing and comparison tables: each feature becomes a small card on the phone; the comparison shows CareerOS next to one tool you pick | Wide tables needed sideways scrolling | CSS·JS 22 | Test: no sideways scroll; picker swaps the column |
+| Only "Nice to have" is tagged; "Required" on every line is gone | A tag on every line is noise; the exception is what matters | Heuristic 8 | Test: no "Required" |
+| Words that assume a mouse change on touch ("use the menu on each card" instead of "drag") | Drag and drop does not work with a finger | Heuristic 2 | Read on a phone |
+
+Results: tests 111 of 111; axe 0 problems at 1440 and 390 (touch); Lighthouse mobile home 98 · 100 · 100 · 100, CLS 0; W3C 0 errors. The menu is now the same on every page (the inner pages still had the older drop-down menu).
+
 ## 00000. v3.3 (19 December 2026): the demo without the old text box, and free components adapted
 
 | Element | Why | Rule / source |

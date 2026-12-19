@@ -259,6 +259,13 @@ def desk(inner, label, extra_class='', objs=True):
 def qa_html(items):
     return '<dl class="qa-grid">' + ''.join(f'<div><dt>{q}</dt><dd>{a}</dd></div>' for q, a in items) + '</dl>'
 
+def label_cells(table_html, labels):
+    """Adds data-label to each body cell, so on a phone each row can show as a small card."""
+    def row(m):
+        cells = iter(labels)
+        return re.sub(r'<td>', lambda _: '<td data-label="' + next(cells, '') + '">', m.group(0))
+    return re.sub(r'<tr[^>]*><th scope="row">.*?</tr>', row, table_html, flags=re.S)
+
 def TICK(d=0):
     return pen('tick', d) + '<span class="visually-hidden">Yes</span>'
 NO = '<span class="no" aria-hidden="true">—</span><span class="visually-hidden">No</span>'
@@ -297,7 +304,7 @@ pricing = f'''    <section class="desk-hero" aria-labelledby="pr-title">
     </section>
     <div class="wrap section-tight">
       <h2 class="h-section h-mid">What is in each plan</h2>
-      <div class="ledger-wrap sheet-flat draw" role="region" aria-label="Features in each plan" tabindex="0">
+      <div class="ledger-wrap sheet-flat draw stack-sm" role="region" aria-label="Features in each plan" tabindex="0">
         <table class="ledger">
           <caption class="visually-hidden">Features in each plan</caption>
           <thead><tr><th scope="col"><span class="visually-hidden">Feature</span></th><th scope="col">Free</th><th scope="col"><span class="hl-pen">Season pass</span></th><th scope="col">University</th></tr></thead>
@@ -316,6 +323,7 @@ pricing = f'''    <section class="desk-hero" aria-labelledby="pr-title">
       <h2 class="h-section h-mid">Questions about paying</h2>
       {qa_html(PRICE_FAQ)}
     </div>'''
+pricing = label_cells(pricing, ['Free', 'Season pass', 'University'])
 page('pricing.html', 'Pricing · CareerOS: free, €19 a season, or free with your university',
      'CareerOS is free for one offer and free with partner universities. A whole internship season costs €19 once, VAT included, with no subscription.', pricing, faq_ld(PRICE_FAQ))
 
@@ -368,8 +376,9 @@ compare = f'''    <section class="desk-hero" aria-labelledby="cmp-h">
     </section>
     <div class="wrap section-tight">
       <h2 class="h-section h-mid">Side by side</h2>
-      <div class="ledger-wrap sheet-flat draw" role="region" aria-label="Comparison table, scroll sideways on small screens" tabindex="0">
-        <table class="ledger ledger-wide">
+      <div class="cmp-pick" role="group" aria-label="Compare CareerOS with"><button type="button" aria-pressed="true" data-col="3">Job trackers</button><button type="button" aria-pressed="false" data-col="4">ATS scanners</button><button type="button" aria-pressed="false" data-col="5">Interview practice</button><button type="button" aria-pressed="false" data-col="6">ChatGPT</button></div>
+      <div class="ledger-wrap sheet-flat draw" role="region" aria-label="Comparison table" tabindex="0">
+        <table class="ledger ledger-wide" data-show="3">
           <caption class="visually-hidden">CareerOS compared with job trackers, ATS scanners, interview practice and ChatGPT</caption>
           <thead><tr><th scope="col"><span class="visually-hidden">What it does</span></th><th scope="col"><span class="hl-pen">CareerOS</span></th><th scope="col">Job trackers<small>Teal, Huntr</small></th><th scope="col">ATS scanners<small>Jobscan</small></th><th scope="col">Interview practice<small>Big Interview</small></th><th scope="col">ChatGPT</th></tr></thead>
           <tbody>

@@ -194,7 +194,8 @@
               <p class="error" id="demo-error" hidden>We found no requirements. Paste the part of the offer that says what they look for.</p>
               <button class="btn btn-primary" type="submit"><svg aria-hidden="true"><use href="#i-marker"></use></svg>Read the offer</button>
             </form>
-            <p class="demo-hint" id="demo-help"><kbd>Ctrl</kbd><span aria-hidden="true">+</span><kbd>V</kbd> anywhere here reads your own offer. Nothing is sent: it is read in your browser. <button class="link-btn" type="button" id="demo-edit-btn">Edit the text</button></p>
+            <button class="btn btn-secondary jp-more" type="button" id="demo-more" aria-expanded="false" aria-controls="demo-post"><svg aria-hidden="true"><use href="#i-chevron"></use></svg><span>Show the whole offer</span></button>
+            <p class="demo-hint" id="demo-help"><span class="kbd-hint"><kbd>Ctrl</kbd><span aria-hidden="true">+</span><kbd>V</kbd> anywhere here reads your own offer. </span>Nothing is sent: it is read in your browser. <button class="link-btn" type="button" id="demo-edit-btn">Edit the text</button></p>
           </div>
           <div class="demo-result" id="demo-result" aria-live="polite"></div>
         </div>
@@ -395,6 +396,13 @@
       </div>
     </section>
   </main>
+
+  <!-- On a phone: the main action where the thumb is, once the hero is gone (CRO P3 · 13) -->
+  <div class="m-cta" id="m-cta" aria-hidden="true">
+    <a class="btn btn-primary" href="signup.html" tabindex="-1" data-when="out">Start free</a>
+    <a class="btn btn-primary" href="app/index.html" tabindex="-1" data-when="in" hidden>Open my CareerOS</a>
+    <a class="btn btn-secondary" href="#demo" tabindex="-1">Try it</a>
+  </div>
 
   <footer class="site-footer">
     <div class="wrap footer-grid">

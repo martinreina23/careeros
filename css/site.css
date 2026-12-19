@@ -247,7 +247,6 @@
 
 /* The offer as a job post, with what CareerOS found marked */
 .job-post { display: grid; align-content: start; max-height: 440px; overflow: auto; padding: var(--s5); border: 1px solid var(--line); border-radius: 16px; background: #FFFFFF; scrollbar-width: thin; }
-@media (max-width: 59.99em) { .job-post { max-height: none; overflow: visible; } }
 .job-post:focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
 .jp-head { display: flex; align-items: center; gap: var(--s3); padding-bottom: var(--s4); margin-bottom: var(--s2); border-bottom: 1px solid var(--line); }
 .jp-logo { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: #E8EEFF; color: #2440A0; font-weight: 700; font-size: 18px; }
@@ -687,7 +686,7 @@ html:not(.js) .word-wall a.is-hot { background-size: 100% 82%; }
 .pl-name { grid-area: n; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
 .pl-dots { grid-area: d; align-self: end; margin-bottom: 7px; border-bottom: 2px dotted #C9CED6; }
 .pl-price { grid-area: p; font-size: 24px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; text-align: right; }
-.pl-price i { display: block; font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.pl-price i { display: block; font-style: normal; font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
 .price-list small { grid-area: s; margin-top: 4px; font-size: 13px; color: var(--muted); }
 .price-list .is-pick .pl-price { font-size: 34px; }
 .pn-price { right: -100px; top: 172px; }
@@ -829,3 +828,60 @@ blockquote.q { margin: 0 0 var(--s4); font-size: clamp(var(--fs-xl), 2.6vw, var(
 .words mark.w.on { color: var(--ink); background-size: 100% 100%; }
 @media (prefers-reduced-motion: reduce) { .words .w, .words mark.w { color: inherit; background-size: 100% 100%; } .wall-grid { animation: none; } }
 @keyframes pulse { 50% { opacity: .35; } }
+
+/* Sections never push the page sideways: what sticks out (parallax objects,
+   the tilted wall) is cut at the screen edge. "clip" keeps sticky working. */
+main > section, main > div { overflow-x: clip; }
+
+/* 14. MOBILE STRUCTURE (Arnau: CSS·JS 22, CRO P3 13) --------------
+   Small screen first: one column, the action within thumb reach,
+   44 px targets, folded long texts, no sideways scroll at 360 px. */
+.jp-more { display: none; justify-self: start; }
+@media (max-width: 59.99em) {
+  .demo-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--s5)); padding: 2px var(--s5); scrollbar-width: none; }
+  .demo-tabs::-webkit-scrollbar { display: none; }
+  .demo-tabs button { flex: none; min-height: var(--tap); }
+  .job-post { max-height: none; overflow: visible; }
+  .job-post:not(.is-open) { max-height: 300px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+  .jp-more:not([hidden]) { display: inline-flex; }
+  .answer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .answer span { justify-content: center; min-height: var(--tap); padding: 4px 6px; text-align: center; white-space: normal; line-height: 1.15; }
+  .demo-item { grid-template-columns: minmax(0, 1fr); }
+  .wall-copy { position: relative; z-index: 1; margin-inline: var(--s4); padding: var(--s5); border-radius: 20px; background: rgba(247, 248, 250, .9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+}
+.m-cta { display: none; }
+@media (max-width: 59.99em) {
+  .m-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--s2); padding: var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-top: 1px solid var(--line); transform: translateY(110%); transition: transform var(--t-panel) var(--ease); }
+  .m-cta.is-on { transform: none; }
+  .m-cta .btn { min-height: 48px; }
+  .m-cta [hidden] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .m-cta { transition: none; } }
+/* Tables on a phone: each feature becomes a small card with labels */
+@media (max-width: 40em) {
+  .ledger-wrap.stack-sm { overflow: visible; }
+  .stack-sm .ledger, .stack-sm .ledger tbody, .stack-sm .ledger tr, .stack-sm .ledger th, .stack-sm .ledger td { display: block; }
+  .stack-sm .ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .stack-sm .ledger tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px var(--s2); padding: var(--s4); border-bottom: 1px solid var(--line); }
+  .stack-sm .ledger tbody th { grid-column: 1 / -1; min-width: 0; padding: 0 0 var(--s2); border: 0; }
+  .stack-sm .ledger td { padding: 0; border: 0; font-size: 13px; }
+  .stack-sm .ledger td::before { content: attr(data-label); display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .stack-sm .ledger-total { border-top: 2px solid var(--ink); }
+}
+/* Comparison on a phone: CareerOS against one tool at a time */
+.cmp-pick { display: none; }
+@media (max-width: 40em) {
+  .cmp-pick { display: flex; gap: var(--s2); margin: var(--s4) calc(-1 * var(--s5)) 0; padding: 2px var(--s5); overflow-x: auto; scrollbar-width: none; }
+  .cmp-pick::-webkit-scrollbar { display: none; }
+  .cmp-pick button { flex: none; min-height: var(--tap); padding: 0 var(--s4); border: 1px solid var(--line); border-radius: var(--r-pill); background: #FFFFFF; font: 600 var(--fs-s) var(--font); color: var(--ink-2); cursor: pointer; }
+  .cmp-pick button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #FFFFFF; }
+  .ledger-wide { min-width: 0; table-layout: fixed; }
+  .ledger-wide th, .ledger-wide td { padding: 12px 10px; }
+  .ledger-wide tbody th { min-width: 0; width: 40%; }
+  .ledger-wide[data-show] th:nth-child(n+3), .ledger-wide[data-show] td:nth-child(n+3) { display: none; }
+  .ledger-wide[data-show="3"] th:nth-child(3), .ledger-wide[data-show="3"] td:nth-child(3),
+  .ledger-wide[data-show="4"] th:nth-child(4), .ledger-wide[data-show="4"] td:nth-child(4),
+  .ledger-wide[data-show="5"] th:nth-child(5), .ledger-wide[data-show="5"] td:nth-child(5),
+  .ledger-wide[data-show="6"] th:nth-child(6), .ledger-wide[data-show="6"] td:nth-child(6) { display: table-cell; }
+}
+

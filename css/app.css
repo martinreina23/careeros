@@ -31,11 +31,13 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
   transition: transform var(--t-panel) var(--ease);
 }
 .side.is-open { transform: none; box-shadow: var(--shadow-lift); }
+/* Closed on a phone means closed for the keyboard and screen readers too */
+@media (max-width: 63.99em) { .side { visibility: hidden; transition: transform var(--t-panel) var(--ease), visibility 0s linear var(--t-panel); } .side.is-open { visibility: visible; transition: transform var(--t-panel) var(--ease); } }
 @media (min-width: 64em) {
   .side { position: sticky; top: 0; height: 100dvh; width: auto; transform: none; transition: none; }
 }
 .side-top { display: flex; align-items: center; justify-content: space-between; padding: var(--s1) var(--s2); }
-.side-close { width: 36px; min-height: 36px; }
+.side-close { width: var(--tap); min-height: var(--tap); }
 @media (min-width: 64em) { .side-close { display: none; } }
 .side-new { margin: 0 var(--s1); }
 .side nav { flex: 1; overflow: auto; }
@@ -112,7 +114,7 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
 .save-state[data-state="error"]::before { background: var(--missing); }
 .save-state:empty { display: none; }
 @keyframes pulse { 50% { opacity: .3; } }
-.avatar-link { border-radius: 50%; text-decoration: none; }
+.avatar-link { display: grid; place-items: center; min-width: var(--tap); min-height: var(--tap); border-radius: 50%; text-decoration: none; }
 
 /* 4. PAGE HEAD ------------------------------------------------ */
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s6); }
@@ -201,7 +203,7 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
 .onboard ol { display: grid; gap: var(--s2); margin: var(--s5) 0 0; padding: 0; list-style: none; max-width: 520px; }
 .onboard li a, .onboard li > span { display: flex; align-items: center; gap: var(--s3); min-height: 44px; padding: 0 var(--s4); border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid var(--night-line); color: #FFFFFF; text-decoration: none; font-weight: 600; }
 .onboard li a:hover { background: rgba(255, 255, 255, .1); }
-.onboard li .n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .4); font-size: 11px; flex: none; }
+.onboard li .n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .4); font-size: 12px; flex: none; }
 .onboard li.done .n { background: var(--highlight); border-color: var(--highlight); color: var(--ink); }
 .onboard li.done a, .onboard li.done > span { color: var(--night-muted); text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, .3); }
 .onboard li .arrow { margin-left: auto; width: 16px; height: 16px; opacity: .6; }
@@ -217,13 +219,16 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
 .step-row.is-first { background: linear-gradient(90deg, var(--highlight-soft), #FFFFFF 70%); }
 
 .deadlines { display: grid; gap: var(--s1); list-style: none; margin: 0; padding: 0; }
-.deadlines li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s3); align-items: center; padding: var(--s2) 0; }
+.deadlines li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s3); align-items: center; position: relative; padding: var(--s2) 0; }
 .cal { display: grid; place-items: center; width: 48px; height: 52px; border: 1px solid var(--line); border-radius: 12px; line-height: 1; }
 .cal b { font-size: var(--fs-l); letter-spacing: -.02em; }
 .cal small { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .cal.is-soon { border-color: #EBB8AE; background: var(--missing-bg); }
 .cal.is-soon small { color: var(--missing); }
 .deadlines a { font-weight: 600; text-decoration: none; }
+.deadlines a::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }  /* the whole row is the link */
+.deadlines a:focus-visible { box-shadow: none; }
+.deadlines a:focus-visible::after { box-shadow: var(--focus); }
 .deadlines a:hover { text-decoration: underline; }
 .deadlines .muted { font-size: var(--fs-xs); }
 
@@ -400,7 +405,7 @@ details.card[open] > summary .icon { transform: rotate(180deg); }
 .star dd { margin: 0; color: var(--ink-2); }
 .star dd.is-missing { color: var(--partly); font-weight: 600; }
 .qa-foot { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; justify-content: space-between; }
-.practised { display: inline-flex; align-items: center; gap: var(--s2); font-weight: 600; cursor: pointer; }
+.practised { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--tap); font-weight: 600; cursor: pointer; }
 .practised input { width: 18px; height: 18px; accent-color: var(--proven); }
 
 /* 11. SETTINGS ------------------------------------------------- */
@@ -412,7 +417,7 @@ details.card[open] > summary .icon { transform: rotate(180deg); }
 
 /* 12. MOBILE TAB BAR ------------------------------------------- */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .94); backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
-.tabbar a { display: grid; justify-items: center; gap: 2px; padding: 6px 0; border-radius: 10px; color: var(--muted); font-size: 11px; font-weight: 600; text-decoration: none; }
+.tabbar a { display: grid; justify-items: center; gap: 2px; min-height: 52px; padding: 6px 0; border-radius: 10px; color: var(--muted); font-size: 12px; font-weight: 600; text-decoration: none; }
 .tabbar a .icon { width: 22px; height: 22px; }
 .tabbar a[aria-current="page"] { color: var(--ink); background: var(--surface-2); }
 @media (min-width: 64em) { .tabbar { display: none; } }
@@ -436,3 +441,49 @@ details.card[open] > summary .icon { transform: rotate(180deg); }
   .card { border: 0; }
   .qa { break-inside: avoid; }
 }
+
+/* 15. MOBILE STRUCTURE ---------------------------------------------
+   The thumb does the work: the main action sits low, the list you
+   act on comes before the text you read, and nothing needs a
+   keyboard shortcut. */
+@media (pointer: coarse) {
+  .side-link { min-height: var(--tap); }
+  .search kbd, .cmdk-btn { display: none; }
+  .seg button, .seg a { min-height: 40px; }
+}
+/* Applications: on a phone the board is one stage at a time, with chips to jump */
+.stage-jump { display: none; }
+@media (max-width: 63.99em) {
+  .stage-jump { display: flex; gap: var(--s2); margin: 0 calc(-1 * var(--s4)) var(--s3); padding: 0 var(--s4) 2px; overflow-x: auto; scrollbar-width: none; }
+  .stage-jump::-webkit-scrollbar { display: none; }
+  .stage-jump button { display: inline-flex; align-items: center; gap: var(--s2); flex: none; min-height: var(--tap); padding: 0 var(--s4); border: 1px solid var(--line); border-radius: var(--r-pill); background: #FFFFFF; font: 600 var(--fs-s) var(--font); color: var(--ink-2); cursor: pointer; }
+  .stage-jump button[aria-current="true"] { border-color: var(--ink); background: var(--ink); color: #FFFFFF; }
+  .stage-jump .count { margin: 0; background: rgba(20, 33, 61, .08); color: inherit; }
+  .stage-jump button[aria-current="true"] .count { background: rgba(255, 255, 255, .18); }
+  .board { grid-auto-columns: 86%; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--s4)); padding: 0 var(--s4) var(--s3); scroll-padding: 0 var(--s4); scrollbar-width: none; }
+  .board::-webkit-scrollbar { display: none; }
+  .col { min-height: 260px; }
+}
+@media (min-width: 40em) and (max-width: 63.99em) { .board { grid-auto-columns: calc(50% - 8px); } }
+/* Check result: what to do first, the long offer last and folded */
+.offer-fold { display: none; }
+@media (max-width: 63.99em) {
+  .check-grid { display: flex; flex-direction: column; }
+  .check-grid > .sticky-col { order: 2; }
+  .offer-paper:not(.is-open) { max-height: 220px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+  .offer-fold { display: inline-flex; }
+  #save-check { position: fixed; left: var(--s4); right: var(--s4); bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 25; min-height: 52px; box-shadow: 0 16px 32px -8px rgba(20, 33, 61, .45); }
+  .page:has(#save-check) { padding-bottom: 160px; }
+}
+.fold-label { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+/* Check a job on a phone: one big paste button; no shortcuts, no bookmark */
+.way-phone { display: none; }
+@media (pointer: coarse) {
+  .intake-keys, .way-clip { display: none; }
+  .way-phone { display: grid; }
+  .intake-drop { min-height: 0; padding: var(--s6) var(--s5); }
+  .intake-drop .head-actions { width: 100%; }
+  .intake-drop .head-actions .btn { flex: 1 1 100%; }
+}
+@media (max-width: 40em) { .step-row .btn { justify-self: stretch; } }
+

@@ -78,7 +78,7 @@ def shell(page, title, desc, main):
         <form class="search" role="search" action="applications.html">
           <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
           <label class="visually-hidden" for="q">Search your applications</label>
-          <input class="search-input" id="q" name="q" type="search" placeholder="Search applications" autocomplete="off">
+          <input class="search-input" id="q" name="q" type="search" placeholder="Search applications" autocomplete="off" enterkeyhint="search">
           <kbd aria-hidden="true">/</kbd>
         </form>
         <button class="cmdk-btn" type="button" data-action="open-cmdk" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>Jump to<kbd aria-hidden="true">Ctrl K</kbd></button>

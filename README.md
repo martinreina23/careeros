@@ -83,7 +83,7 @@ js/hero3d.js          The 3D scene, built from src/hero3d.js (only the parts of 
 src/hero3d.js         Source of the 3D scene
 img/                  Logo, AI renders (ChatGPT), cut-out objects for the layers, 3D still
 supabase/schema.sql   Tables, security rules (RLS), delete my account
-tests/                e2e.js (87 checks) against mock-supabase.js; render-art.* renders the 3D still
+tests/                e2e.js (111 checks, 21 of them on a phone at 360 px) against mock-supabase.js; render-art.* renders the 3D still
 tools/                build_pages.py writes the inner pages and the 21 guides; build_app_pages.py the 6 app pages
 decisions.md          Why every element is there      ai-log.md   How we used AI
 ```
@@ -102,9 +102,10 @@ decisions.md          Why every element is there      ai-log.md   How we used AI
 
 | Check | Result |
 |---|---|
-| End-to-end tests (`tests/e2e.js`) | 87 of 87 pass (v3.2 adds paste, clip, skills from your words and LinkedIn import; v3.1 added menu, pricing, comparison, guides, Jump to, history and pipeline): closed app, `?next`, errors, sign up, board, check, interview, proof, XSS, settings, log out, open redirect, expired and broken sessions, demo → account, delete account |
+| End-to-end tests (`tests/e2e.js`) | 111 of 111 pass (v3.4 adds 21 phone checks at 360 px with touch: no sideways scroll, thumb bar, folded offer, 44 px answers, link message, stacked tables, board chips, save button low, 16 px fields; v3.2 adds paste, clip, skills from your words and LinkedIn import; v3.1 added menu, pricing, comparison, guides, Jump to, history and pipeline): closed app, `?next`, errors, sign up, board, check, interview, proof, XSS, settings, log out, open redirect, expired and broken sessions, demo → account, delete account |
 | axe-core (WCAG 2.2 AA + best practices) | 0 violations on 21 pages and states (Jump to open included), at 1440 and 390 px |
-| Lighthouse mobile, home | Performance 99, Accessibility 100, Best practices 100, SEO 100 (LCP 1.9 s, CLS 0) |
+| Lighthouse mobile, home | Performance 98, Accessibility 100, Best practices 100, SEO 100 (LCP 2.0 s, CLS 0, tap targets pass) |
+| Phone and tablet (v3.4) | Every page and app screen at 360, 390, 430 and 768 px with touch: no sideways scroll, 0 targets under 44 px, every field 16 px. Screenshots at 390 / 768 / 1440 px in `docs/responsive/`. Why each change: `decisions.md`, v3.4 |
 | Lighthouse mobile, FAQ and login | 100 / 100 / 100; login SEO lower on purpose (`noindex`) |
 | Lighthouse mobile, pricing, compare, skills, a guide | 99–100 in all four (LCP 1.2–2.1 s, CLS 0) |
 | W3C validator | HTML 0 errors; CSS only flags `animation-timeline` (the validator does not know it yet) |

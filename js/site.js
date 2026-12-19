@@ -207,8 +207,11 @@
     own.addEventListener('click', () => { press(own); openEdit(''); });
     tabs.append(own);
 
-    function openEdit(text) { ta.value = text; demo.hidden = false; post.hidden = true; editBtn.hidden = true; ta.focus(); }
-    function closeEdit() { demo.hidden = true; post.hidden = false; editBtn.hidden = false; }
+    const more = $('#demo-more');
+    const fold = open => { post.classList.toggle('is-open', open); more.setAttribute('aria-expanded', String(open)); more.lastChild.textContent = open ? 'Fold the offer' : 'Show the whole offer'; };
+    more.addEventListener('click', () => fold(!post.classList.contains('is-open')));
+    function openEdit(text) { ta.value = text; demo.hidden = false; post.hidden = true; more.hidden = true; editBtn.hidden = true; ta.focus(); }
+    function closeEdit() { demo.hidden = true; post.hidden = false; more.hidden = false; editBtn.hidden = false; fold(false); }
     editBtn.addEventListener('click', () => openEdit(current));
 
     // The offer as a job post: title, company, headings, bullets; what CareerOS found is marked.
@@ -255,7 +258,11 @@
     function show(text, how) {
       const t = String(text || '').trim();
       const found = C.detectSkills(t);
-      if (!found.length) { openEdit(t); err.hidden = false; ta.setAttribute('aria-invalid', 'true'); return false; }
+      if (!found.length) {
+        openEdit(/^https?:\/\/\S+$/i.test(t) ? '' : t);
+        err.textContent = /^https?:\/\/\S+$/i.test(t) ? 'That is a link. We do not open other sites for you: open the offer, copy its text and paste the text here.' : 'We found no requirements. Paste the part of the offer that says what they look for.';
+        err.hidden = false; ta.setAttribute('aria-invalid', 'true'); return false;
+      }
       err.hidden = true; ta.removeAttribute('aria-invalid');
       current = t;
       closeEdit();
@@ -269,7 +276,7 @@
 
     // Paste anywhere in the demo (or on the page while the demo is on screen).
     let demoInView = false;
-    if ('IntersectionObserver' in window) new IntersectionObserver(es => { demoInView = es[0].isIntersecting; }, { threshold: .3 }).observe($('#demo'));
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { demoInView = es[0].isIntersecting; }, { rootMargin: '-30% 0px -30% 0px' }).observe($('#demo'));  // the demo fills the middle of the screen (works on tall phone layouts too)
     document.addEventListener('paste', e => {
       const tgt = e.target;
       if (tgt === ta || /input|textarea|select/i.test(tgt.tagName) || tgt.isContentEditable) return;
@@ -293,7 +300,7 @@
         li.style.setProperty('--i', i);
         const fs = el('fieldset');
         const lg = el('legend', 'demo-skill', C.label(r.id) + ' ');
-        lg.append(el('span', 'tag', r.optional ? 'Nice to have' : 'Required'));
+        if (r.optional) lg.append(el('span', 'tag', 'Nice to have'));
         const group = el('div', 'answer');
         [['proven', 'Yes, with a result'], ['partly', 'Yes, no result'], ['missing', 'Not yet']].forEach(([v, t]) => {
           const lab = el('label');
@@ -344,6 +351,28 @@
 
     show(current, null);
   }
+
+  // On a phone, the main action sits at the bottom once the hero is gone,
+  // and steps aside where the page already offers it (demo, last call).
+  const mcta = $('#m-cta');
+  if (mcta && 'IntersectionObserver' in window) {
+    const seen = new Map();
+    const update = () => {
+      const on = !seen.get('hero') && !seen.get('demo') && !seen.get('final') && !seen.get('footer');
+      mcta.classList.toggle('is-on', on);
+      mcta.setAttribute('aria-hidden', String(!on));
+      $$('a', mcta).forEach(a => a.tabIndex = on ? 0 : -1);
+    };
+    const watch = (sel, key) => { const t = $(sel); if (!t) return; seen.set(key, true); new IntersectionObserver(es => { seen.set(key, es[0].isIntersecting); update(); }).observe(t); };
+    watch('.hero', 'hero'); watch('#demo', 'demo'); watch('.final', 'final'); watch('.site-footer', 'footer');
+  }
+
+  // Comparison on a phone: CareerOS next to one tool at a time.
+  const pick = $('.cmp-pick'), wide = $('.ledger-wide');
+  if (pick && wide) $$('button', pick).forEach(bt => bt.addEventListener('click', () => {
+    wide.dataset.show = bt.dataset.col;
+    $$('button', pick).forEach(x => x.setAttribute('aria-pressed', String(x === bt)));
+  }));
 
   // A border that lights up under the pointer (adapted from Magic UI's Magic Card, MIT).
   document.addEventListener('pointermove', e => {

@@ -294,3 +294,24 @@ mark, .mark {
 .spot::before { content: ""; position: absolute; inset: 0; z-index: 2; padding: 1.5px; border-radius: inherit; background: radial-gradient(320px circle at var(--mx, -999px) var(--my, -999px), rgba(233, 190, 18, .95), rgba(233, 190, 18, .25) 40%, transparent 70%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity 300ms var(--ease); pointer-events: none; }
 .spot:hover::before { opacity: 1; }
 @media (hover: none) { .spot::before { display: none; } }
+
+/* 13. MOBILE (Arnau: CSS·JS 22 and CRO P3 13) ---------------------
+   At 360 px: no sideways scroll; touch targets of 44 px with space
+   between them; text fields of 16 px so phones do not zoom in;
+   keyboard hints only where there is a keyboard. */
+/* ":root" raises the weight of these rules so the page and app styles
+   (loaded later) cannot shrink a field or a target back. */
+@media (max-width: 63.99em) {
+  :root :is(.input, .select, .textarea, .search-input, select, textarea, input[type="search"], input[type="email"], input[type="password"], input[type="text"], input[type="url"], input[type="date"]) { font-size: 16px; }
+}
+@media (pointer: coarse) {
+  :root :is(.btn, .btn-s, .btn-icon, .chip-btn, .link-btn, .arrow-link, .seg button, .seg a, .demo-tabs button, .skill-picks label, .check-row, .crumb, .search-input, .select, .input) { min-height: var(--tap); }
+  :root :is(.btn-icon) { min-width: var(--tap); }
+  :root :is(.card-head .link, .crumbs a, .forgot-link, .gap-guide, .logo) { display: inline-flex; align-items: center; min-height: var(--tap); }
+  :root .crumbs a { min-width: var(--tap); justify-content: center; }
+  :root .check-row { align-items: center; }
+  :root .check-row input { margin-top: 0; }
+  :root .app-card .move select { min-height: var(--tap); font-size: 16px; }
+  .kbd-hint, kbd.kbd-only { display: none !important; }
+}
+.link-btn { display: inline-flex; align-items: center; }
