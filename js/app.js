@@ -426,6 +426,15 @@
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); if (dlg.open) dlg.close(); else open(); }
     });
     $$('[data-action="open-cmdk"]').forEach(b => b.addEventListener('click', open));
+    // On a phone there is no Ctrl K: tapping the search box opens Jump to, which also finds
+    // applications and shows results while you type.
+    const q = $('#q');
+    if (q && matchMedia('(pointer: coarse)').matches) {
+      q.readOnly = true;
+      q.setAttribute('aria-haspopup', 'dialog');
+      q.addEventListener('click', e => { e.preventDefault(); open(); });
+      q.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    }
   }
 
 
@@ -936,7 +945,7 @@
         check ? null : h('button', { class: 'btn btn-ghost', type: 'button', style: 'justify-self:start', onclick: () => { editing = true; paint(); } }, svg('edit'), 'Edit the offer'));
 
       const missingSkills = C.SKILLS.filter(s => !c.reqs.some(r => r.skill === s.id));
-      const addSel = h('select', { class: 'select', id: 'add-req', 'aria-label': 'Add a requirement' }, h('option', { value: '', text: 'Add a requirement CareerOS missed…' }), missingSkills.map(s => h('option', { value: s.id, text: s.label })));
+      const addSel = h('select', { class: 'select', id: 'add-req', 'aria-label': 'Add a requirement' }, h('option', { value: '', text: 'Add a requirement…' }), missingSkills.map(s => h('option', { value: s.id, text: s.label })));
       const reqCard = h('section', { class: 'card', 'aria-labelledby': 'req-title' },
         h('div', { class: 'card-head' }, h('h2', { id: 'req-title', text: 'What they ask for' }), h('span', { class: 'small muted', text: cnt.total + ' requirements' })),
         h('div', { class: 'summary-line' }, statusEl('proven'), h('b', { text: String(cnt.proven) }), statusEl('partly'), h('b', { text: String(cnt.partly) }), statusEl('missing'), h('b', { text: String(cnt.missing) }), proofBar(cnt)),

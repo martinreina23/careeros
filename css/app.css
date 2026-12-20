@@ -84,14 +84,14 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
 .search-input { padding-right: 70px; }
 .search-jump { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); font: 600 11.5px var(--font); color: var(--muted); cursor: pointer; transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
 .search-jump:hover { color: var(--ink); border-color: var(--line-strong); }
-@media (pointer: coarse) { .search-jump { display: none; } .search-input { padding-right: var(--s3); } }
+@media (pointer: coarse) { .search-jump { display: none; } .search-input { padding-right: var(--s3); cursor: pointer; } }
 .cmdk kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; font: 600 11px var(--font); color: var(--muted); background: var(--surface); }
 .cmdk { width: min(640px, calc(100vw - 2rem)); margin-top: 12vh; overflow: hidden; }
 .cmdk[open] { display: flex; flex-direction: column; max-height: min(560px, 76dvh); }
 .cmdk-head { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
 .cmdk-head > svg { width: 20px; height: 20px; flex: none; color: var(--muted); }
 .cmdk-input { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; font-size: var(--fs-m); color: var(--ink); }
-.cmdk-input:focus { outline: none; }
+.cmdk-input:focus, .cmdk-input:focus-visible { outline: none; box-shadow: none; }
 .cmdk-list { flex: 1; overflow-y: auto; margin: 0; padding: var(--s2); list-style: none; overscroll-behavior: contain; }
 .cmdk-group { padding: var(--s3) var(--s3) var(--s1); font-size: var(--fs-xs); font-weight: 700; color: var(--muted); }
 .cmdk-item { display: flex; align-items: center; gap: var(--s3); min-height: 44px; padding: var(--s2) var(--s3); border-radius: 10px; cursor: pointer; }
@@ -105,6 +105,8 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
 .cmdk-item[aria-selected="true"] .cmdk-enter { opacity: 1; }
 .cmdk-foot { display: flex; gap: var(--s4); padding: var(--s2) var(--s4); border-top: 1px solid var(--line); background: var(--surface); font-size: var(--fs-xs); color: var(--muted); }
 .cmdk-foot span { display: inline-flex; align-items: center; gap: 3px; }
+/* Phone: no keyboard hints (there are no arrow keys), and the box sits near the top, above the on-screen keyboard. */
+@media (pointer: coarse) { .cmdk-foot, .cmdk-head kbd { display: none; } .cmdk { margin-top: 12px; } }
 .save-state { display: inline-flex; align-items: center; gap: var(--s2); color: var(--muted); font-size: var(--fs-xs); font-weight: 600; }
 .save-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
 .save-state[data-state="saving"]::before { background: var(--partly); animation: pulse 1s ease-in-out infinite; }
@@ -128,7 +130,8 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
 /* 5. CARDS ---------------------------------------------------- */
 .card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; }
 .card-pad { padding: var(--s5); }
-.card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s4) var(--s5); border-bottom: 1px solid var(--line); }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px var(--s3); padding: var(--s4) var(--s5); border-bottom: 1px solid var(--line); }
+.card-head h2 { flex: none; }
 .card-head h2 { font-size: var(--fs-m); font-weight: 700; letter-spacing: -.01em; }
 .card-head .link { font-size: var(--fs-s); }
 .card-body { padding: var(--s4) var(--s5) var(--s5); }
@@ -450,7 +453,7 @@ details.card[open] > summary .icon { transform: rotate(180deg); }
 /* Applications: on a phone the board is one stage at a time, with chips to jump */
 .stage-jump { display: none; }
 @media (max-width: 63.99em) {
-  .stage-jump { display: flex; gap: var(--s2); margin: 0 calc(-1 * var(--s4)) var(--s3); padding: 0 var(--s4) 2px; overflow-x: auto; scrollbar-width: none; }
+  .stage-jump { display: flex; gap: var(--s2); margin: 0 calc(-1 * var(--s4)) var(--s3); padding: 0 var(--s4) 2px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
   .stage-jump::-webkit-scrollbar { display: none; }
   .stage-jump button { display: inline-flex; align-items: center; gap: var(--s2); flex: none; min-height: var(--tap); padding: 0 var(--s4); border: 1px solid var(--line); border-radius: var(--r-pill); background: #FFFFFF; font: 600 var(--fs-s) var(--font); color: var(--ink-2); cursor: pointer; }
   .stage-jump button[aria-current="true"] { border-color: var(--ink); background: var(--ink); color: #FFFFFF; }
@@ -490,6 +493,7 @@ details.card[open] > summary .icon { transform: rotate(180deg); }
 .onboard-line .segments span.on { background: var(--highlight); }
 .onboard-line p { flex: 1 1 220px; margin: 0; color: var(--ink-2); }
 .onboard-line a { color: var(--ink); font-weight: 600; }
+.onboard-line .link-btn { min-width: 44px; padding: 0 var(--s2); justify-content: center; }
 .stats { margin-top: var(--s5); }
 
 /* Applications, list view on a phone: each application is a small card, not a squeezed table */

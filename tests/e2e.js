@@ -401,6 +401,40 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   ok('a draft has one main button: Save', await v.$eval('#save-check', e => e.classList.contains('btn-primary')) && !(await v.$('.next .btn-primary')));
   await v.context().close();
 
+  /* 17. Phone review, screen by screen (20-12-2026): things that must fit */
+  const f = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+  f.on('pageerror', e => errors.push('phone fit: ' + e.message));
+  await f.goto(S + 'index.html'); await f.waitForTimeout(400);
+  await f.evaluate(() => scrollTo(0, 300)); await f.waitForTimeout(300);
+  ok('phone fit: over the dark hero, the header gets a dark glass once you scroll', await f.$eval('.site-header', e => e.classList.contains('is-dark') && e.classList.contains('is-scrolled') && getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'));
+  ok('phone fit: the four-step path fits on one line', await f.$$eval('#story-flow li', ls => new Set(ls.map(l => Math.round(l.getBoundingClientRect().top))).size === 1));
+  const noteFit = await f.evaluate(() => {
+    const inside = (a, b) => { const r = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return r.left >= q.left - 1 && r.right <= q.right + 1 && r.top >= q.top - 1 && r.bottom <= q.bottom + 1; };
+    const t = document.querySelector('.note3d span'), n = document.querySelector('.note3d img');
+    return { today: !!t && inside(t, n) };
+  });
+  ok('phone fit: "Tue 10:00 interview!" is written inside its sticky note', noteFit.today);
+  for (const u of ['pricing', 'compare', 'skills/reporting']) {
+    await f.goto(S + u + '.html'); await f.waitForTimeout(300);
+    const r = await f.evaluate(() => { const d = document.querySelector('.desk').getBoundingClientRect(), n = document.querySelector('.desk .pen-note').getBoundingClientRect(); return n.left >= d.left && n.right <= d.right && n.bottom <= d.bottom; });
+    ok('phone fit: the handwritten note on ' + u + ' stays inside its board', r);
+  }
+  ok('phone fit: the result ring fits round the words (one or two lines)', await f.$eval('.ps-result', e => { const r = e.getBoundingClientRect(), g = e.querySelector('.pen-ring').getBoundingClientRect(); return g.left < r.left && g.right > r.right && g.top < r.top && g.bottom > r.bottom; }));
+  ok('phone fit: breadcrumb slashes sit on the same line as the links', await f.$$eval('.crumbs > *', els => { const c = els.map(e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }); return Math.max(...c) - Math.min(...c) < 3; }));
+  await f.goto(S + 'universities.html'); await f.waitForTimeout(300);
+  ok('phone fit: pilot week cards are as tall as their text', await f.$$eval('.flow-cards > li', ls => ls.every(l => l.getBoundingClientRect().height < 120)));
+  await f.goto(S + 'signup.html');
+  await f.fill('#su-email', 'fit@example.com'); await f.fill('#su-pass', PASS);
+  await Promise.all([f.waitForURL(/app\//), f.click('#signup-form button[type=submit]')]); await ready(f);
+  await f.click('text=Load example data'); await f.waitForSelector('.step-row');
+  await f.tap('#q'); await f.waitForSelector('.cmdk[open]');
+  ok('phone fit: tapping the search box opens Jump to, ready to type', await f.evaluate(() => document.activeElement.id === 'cmdk-q') && !(await f.isVisible('.cmdk-foot')));
+  await f.keyboard.press('Escape');
+  ok('phone fit: card titles keep one line ("Your pipeline")', await f.$eval('#fn', e => e.getBoundingClientRect().height < 30));
+  await f.goto(S + 'app/check.html'); await ready(f); await f.click('.chip-btn >> nth=0'); await f.waitForSelector('#save-check');
+  ok('phone fit: "Add a requirement…" is not cut', await f.$eval('#add-req', e => e.options[0].text === 'Add a requirement…'));
+  await f.context().close();
+
   ok('no JavaScript errors or alerts', errors.length === 0, errors.join(' | '));
   } catch (e) {
     ok('test run stopped', false, e.message.split('\n')[0] + ' · errors: ' + (errors || []).join(' | '));

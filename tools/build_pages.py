@@ -106,7 +106,7 @@ how = f'''    <section class="page-hero">
     <div class="wrap section prose">
       <h2 id="h-status">How we decide each status</h2>
       <p>We use words, not numbers. A rule you can check yourself:</p>
-      <ul>
+      <ul class="status-list">
         <li><span class="status" data-status="proven"><svg aria-hidden="true"><use href="#i-proven"></use></svg>Proven</span> One of your projects shows this skill, and it has a result.</li>
         <li><span class="status" data-status="partly"><svg aria-hidden="true"><use href="#i-partly"></use></svg>Partly proven</span> One of your projects shows this skill, but it has no result yet.</li>
         <li><span class="status" data-status="missing"><svg aria-hidden="true"><use href="#i-missing"></use></svg>Missing</span> None of your projects shows this skill yet.</li>
@@ -159,7 +159,7 @@ uni = '''    <section class="page-hero">
         <header class="rs-head">
           <div>
             <p class="rs-kicker">CareerOS · Monthly report</p>
-            <h3 id="rs-title">Business and Marketing · November 2026</h3>
+            <h3 id="rs-title">Business and Marketing, <span class="nowrap">November 2026</span></h3>
           </div>
           <span class="tag">Demo data</span>
         </header>
@@ -219,7 +219,7 @@ uni = '''    <section class="page-hero">
           <p class="price-why">What changes for your office: students arrive at interviews with real examples in STAR order, and your team spends less time on general CV reviews.</p>
         </div>
         <form class="form-card" id="uni-form" novalidate aria-labelledby="book">
-          <h2 id="book" style="font-size:var(--fs-xl);letter-spacing:-.02em">Book a 20-minute demo</h2>
+          <h2 id="book" style="font-size:var(--fs-xl);letter-spacing:-.02em">Book a <span class="nowrap">20-minute</span> demo</h2>
           <div class="field"><label class="label" for="u-name">Your name</label><input class="input" id="u-name" autocomplete="name" maxlength="120" required aria-describedby="u-name-error"><p class="error" id="u-name-error" hidden>Please write your name.</p></div>
           <div class="field"><label class="label" for="u-email">Work email</label><input class="input" id="u-email" type="email" inputmode="email" autocomplete="email" maxlength="200" required aria-describedby="u-email-error"><p class="error" id="u-email-error" hidden>This email looks incomplete. Example: name@university.edu</p></div>
           <div class="field"><label class="label" for="u-uni">University</label><input class="input" id="u-uni" autocomplete="organization" maxlength="160" required aria-describedby="u-uni-error"><p class="error" id="u-uni-error" hidden>Please write the name of your university.</p></div>
@@ -271,6 +271,8 @@ PEN_PATHS = {
     'tick':   ('0 0 24 24', ['M4 13.2 9.4 18.4 20.4 5']),
     'ring':   ('0 0 120 60', ['M62 5C22 3 3 17 6 33c3 18 46 23 80 19 27-4 32-23 21-35C96 5 70 2 40 9']),
     'ringw':  ('0 0 240 60', ['M124 5C44 3 6 17 12 33c6 18 92 23 160 19 54-4 64-23 42-35C192 5 140 2 80 9']),
+    # a hand-drawn loop with straight sides: it goes round a result on one or two lines without cutting the letters
+    'ringp':  ('0 0 240 60', ['M132 5C96 3 44 3 20 7 6 10 3 20 3 31c0 13 5 22 21 24 46 4 146 3 192-1 17-2 21-12 21-24 0-13-6-22-23-24-34-4-84-3-116 2']),
     'arrow':  ('0 0 80 54', ['M4 6c26 0 52 14 66 40', 'M57 40l14 6 2-15']),
     'strike': ('0 0 200 12', ['M2 7C52 3 124 10 198 4']),
     'box':    ('0 0 28 28', ['M5 6c7-2 14-1 18-1 1 6 0 13 0 18-7 1-13 0-18 0-1-6 0-12 0-17']),
@@ -278,7 +280,7 @@ PEN_PATHS = {
 }
 def pen(kind, d=0, cls=''):
     vb, paths = PEN_PATHS[kind]
-    pa = ' preserveAspectRatio="none"' if kind in ('ring', 'ringw', 'strike', 'under') else ''
+    pa = ' preserveAspectRatio="none"' if kind in ('ring', 'ringw', 'ringp', 'strike', 'under') else ''
     segs = ''.join(f'<path pathLength="1" d="{x}"/>' for x in paths)
     extra = (' ' + cls) if cls else ''
     return f'<svg class="pen pen-{kind}{extra}" viewBox="{vb}"{pa} aria-hidden="true" style="--d:{d}ms">{segs}</svg>'
@@ -311,7 +313,7 @@ NO = '<span class="no" aria-hidden="true">—</span><span class="visually-hidden
 # the recommended plan marked, the total and the terms next to the price.
 PRICE_FAQ = [
     ('Does the season pass renew by itself?', 'No. It lasts 3 months and then it ends. There is no subscription to cancel.'),
-    ('Is VAT included?', 'Yes, the €19 for students includes VAT. The university licence is shown without VAT (+21 % in Spain), because universities compare prices before tax.'),
+    ('Is VAT included?', 'Yes, the €19 for students includes VAT. The university licence is shown without VAT (+21 % in Spain), because universities compare prices before tax.'),
     ('My university is not a partner. Can I still use CareerOS?', 'Yes. The free plan lets you check one real offer and keep it as an application, with its interview sheet. The season pass is for when you apply to many.'),
     ('Can I take my data with me?', 'Yes, on every plan. Settings has “Download my data” (a JSON file) and “Delete my account”.'),
     ('Are payments real?', 'No. CareerOS is a student project: no payment is taken and the prices are our proposal for a real launch.'),
@@ -375,10 +377,10 @@ UNK = '<span class="no" title="Its home page does not say">—</span><span class
 tools_sheet = f'''<div class="sheet draw">
             <p class="sheet-co">For this offer, <b>what can I prove?</b></p>
             <ul class="cross-list" role="list">
-              <li><b>Job tracker</b><span>keeps your list of jobs</span>{pen('strike', 200)}</li>
-              <li><b>ATS scanner</b><span>matches your CV to keywords</span>{pen('strike', 450)}</li>
-              <li><b>Interview practice</b><span>lets you rehearse</span>{pen('strike', 700)}</li>
-              <li><b>ChatGPT</b><span>writes the words you ask for</span>{pen('strike', 950)}</li>
+              <li><b><span class="x-word">Job tracker{pen('strike', 200)}</span></b><span>keeps your list of jobs</span></li>
+              <li><b><span class="x-word">ATS scanner{pen('strike', 450)}</span></b><span>matches your CV to keywords</span></li>
+              <li><b><span class="x-word">Interview practice{pen('strike', 700)}</span></b><span>lets you rehearse</span></li>
+              <li><b><span class="x-word">ChatGPT{pen('strike', 950)}</span></b><span>writes the words you ask for</span></li>
               <li class="is-ours"><b><span class="hl-pen" style="--d:1250ms">CareerOS</span></b><span>checks your proof, gives one step</span>{pen('tick', 1600)}</li>
             </ul>
             <p class="pen-note pn-cross" aria-hidden="true" style="--d:1900ms">good tools, <br>other jobs</p>
@@ -463,7 +465,7 @@ EXAMPLE = {  # what "proven" looks like: a project + a result (fictional example
     'sql': ('3 business questions answered with SQL on a free dataset', 'each query and its answer in one shared page'),
     'python': ('a script that automates a weekly task', 'saves 30 minutes every week'),
     'crm': ('a contact list for a student club in a free CRM', '60 members tracked through one term'),
-    'abtest': ('two versions of the same post for the same audience', 'version B got 40 % more clicks'),
+    'abtest': ('two versions of the same post for the same audience', 'version B got 40 % more clicks'),
     'seo': ('one page improved for one keyword', 'from position 18 to 6 in Google in a month'),
     'pm': ('a small event planned in Trello', 'done on time with 5 volunteers'),
     'research': ('a 10-question survey with 20 people', 'three findings the team acted on'),
@@ -492,7 +494,7 @@ for i, s in enumerate(skills):
             <p class="sheet-co">The offer asks for</p>
             <p class="ps-req"><span class="hl-pen" style="--d:200ms">{lab}</span></p>
             <div class="ps-row"><span class="ps-k">Your project</span><span>{cap(ex[0])}</span></div>
-            <div class="ps-row"><span class="ps-k">Its result</span><span class="ring-wrap ps-result">{cap(ex[1])}{pen('ringw', 800, 'pen-ring')}</span></div>
+            <div class="ps-row"><span class="ps-k">Its result</span><span class="ring-wrap ps-result">{cap(ex[1])}{pen('ringp', 800, 'pen-ring')}</span></div>
             <p class="ps-status"><span class="status" data-status="proven"><svg aria-hidden="true"><use href="#i-proven"></use></svg>Proven</span></p>
             <p class="pen-note pn-proof" aria-hidden="true" style="--d:1500ms">project + result <br>= proof</p>
           </div>'''
@@ -560,7 +562,7 @@ hub = f'''    <section class="page-hero index-hero">
         <p class="eyebrow">Skills guides</p>
         <h1 class="h-section" style="margin-top:12px">How to prove the skills<br><span class="h-quiet">internship offers ask for most.</span></h1>
         <p class="lead">21 guides. For each one: what counts as proof, a first proof you can make this week, and the interview question you may hear.</p>
-        <div class="hub-search"><label class="visually-hidden" for="skill-q">Find a skill</label><svg aria-hidden="true"><use href="#i-search"></use></svg><input id="skill-q" type="search" placeholder="Find a skill, like pivot tables or presenting" autocomplete="off"></div>
+        <div class="hub-search"><label class="visually-hidden" for="skill-q">Find a skill</label><svg aria-hidden="true"><use href="#i-search"></use></svg><input id="skill-q" type="search" placeholder="Find a skill, like SQL or Excel" autocomplete="off"></div>
       </div>
     </section>
     <div class="wrap section-tight">

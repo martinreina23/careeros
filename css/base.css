@@ -94,6 +94,9 @@ img, svg, canvas, video { display: block; max-width: 100%; }
 img { height: auto; }
 button, input, select, textarea { font: inherit; color: inherit; }
 h1, h2, h3, h4, p, ul, ol, figure, blockquote, dl, dd { margin: 0; }
+/* Headings that wrap keep their lines close; no word left alone on the last line. */
+h1, h2, h3, h4 { line-height: 1.2; text-wrap: balance; }
+p, li, dd, label, figcaption { text-wrap: pretty; }
 ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
 a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 :focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
@@ -315,7 +318,7 @@ mark, .mark {
   :root .app-card .move select { min-height: var(--tap); font-size: 16px; }
   .kbd-hint, kbd.kbd-only { display: none !important; }
 }
-.link-btn { display: inline-flex; align-items: center; }
+.link-btn { display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
 /* 14. A JOB OFFER AS A JOB POST (shared by the demo and the app, so they look the same) */
 .jp-head { display: flex; align-items: center; gap: var(--s3); padding-bottom: var(--s4); margin-bottom: var(--s2); border-bottom: 1px solid var(--line); }
@@ -343,6 +346,15 @@ mark, .mark {
 a.flow-node:hover { color: var(--ink); border-color: var(--line-strong); }
 .flow-node.is-on { color: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 3px var(--highlight-soft); }
 /* the same path, with a line of text in each step (a pilot, week by week) */
+/* On a phone the four steps fit on one line as words with arrows, without boxes. */
+@media (max-width: 39.99em) {
+  .flow:not(.flow-cards) { flex-wrap: nowrap; gap: 0; }
+  .flow:not(.flow-cards) > li + li { padding-left: 26px; }
+  .flow:not(.flow-cards) > li + li::before { left: 5px; width: 16px; }
+  .flow:not(.flow-cards) .flow-node { padding: 0 2px; border-color: transparent; background: none; white-space: nowrap; }
+  .flow:not(.flow-cards) .flow-node.is-on { border-color: transparent; box-shadow: none; text-decoration: underline 3px var(--highlight); text-underline-offset: 5px; }
+  .flow:not(.flow-cards) a.flow-node { text-decoration: underline; text-underline-offset: 3px; }
+}
 .flow-cards > li { flex: 1 1 220px; }
 .flow-cards > li > b, .flow-cards > li > span { display: block; }
 .flow-cards > li { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
@@ -353,7 +365,9 @@ a.flow-node:hover { color: var(--ink); border-color: var(--line-strong); }
 .flow-cards span { font-size: var(--fs-s); color: var(--ink-2); }
 @media (max-width: 47.99em) {
   .flow-cards { flex-direction: column; }
+  .flow-cards > li { flex: 0 0 auto; }
   .flow-cards > li + li { margin-left: 0; margin-top: 26px; }
   .flow-cards > li + li::before { left: 24px; top: -18px; transform: rotate(90deg); }
 }
 
+.nowrap { white-space: nowrap; }

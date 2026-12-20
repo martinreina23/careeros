@@ -14,6 +14,28 @@ Findings used:
 
 ---
 
+## 00000000. v4.1 (20 December 2026): phone review, screen by screen
+
+Adrián sent two screenshots: the writing on the sticky notes did not follow the paper, and the circle round "Google Analytics" crossed the dash and the next word. Then he asked to check every phone screen, one capture at a time. We took 102 captures at 390 px (with real motion, as a phone user sees it), read them one by one, fixed what did not fit, and took them all again.
+
+| # | Change | Why | Checked by |
+|---|---|---|---|
+| 1 | The writing on both sticky notes is centred on the paper and turned like it (the paper in `obj-note.webp` is turned 16.5° and centred at 49.8 % / 47.5 %, measured from its pixels) | Before, the text was turned 4-5°, so "Next step" crossed the top edge and "interview!" came out on the left | Test: the text box is inside the note |
+| 2 | The circle round "Google Analytics" has room on both sides | It crossed the dash and "is" | Capture |
+| 3 | Over the dark hero, the header turns to dark glass once the page moves | The 3D picture slid under the white logo | Test |
+| 4 | Pilot week cards (universities): fixed a CSS bug (`flex: 1 1 220px` in a column made each card 220 px tall) | Two lines of text floated in a tall empty box | Test: cards shorter than 120 px |
+| 5 | Handwritten notes under the paper (pricing, comparison, 21 guides) sit fully on the board, on every screen size | They crossed the edge of the paper or of the board | Test on 3 pages |
+| 6 | The result in the guides is circled with a loop with straight sides; on a phone the label sits above the result | The oval cut "Used by 4… week" when it wrapped to 2-3 lines | Test + capture of 4 guides |
+| 7 | Crossed-out tools: the line is as wide as the word; on a phone each name sits above what it does | "Interview practice" wrapped and only half was crossed | Capture |
+| 8 | Breadcrumb "/" on the same line as the links | They sat higher | Test |
+| 9 | Headings wrap with close lines and no word alone (`line-height: 1.2`, `text-wrap: balance`; text `pretty`); "20-minute", "real-looking", "November 2026" and "21 %" never split | Wide gaps and words cut at the hyphen | Captures |
+| 10 | Space between sections on a phone: 64 px instead of 96 px | Up to 240 px of empty screen between sections | Captures |
+| 11 | The four-step path is one line of words on a phone | "→ Interview" fell alone onto a second line | Test |
+| 12 | App: tapping the search box on a phone opens Jump to (results while you type) | There is no Ctrl K on a phone: typing showed nothing | Test |
+| 13 | App: card titles stay on one line ("Your pipeline", "Your proof map"); "Hide" looks like a link and is 44 px wide; "Add a requirement…" is not cut | Squeezed titles, a system-looking button, a cut select | Tests |
+
+Result: tests 144 of 144 (12 new phone checks); axe 0 problems at 1440 and 390 (touch); no sideways scroll and no small targets at 360, 390, 430 and 768 px; W3C 0 errors; no JavaScript errors in the 100 captures.
+
 ## 0000000. v4 (20 December 2026): fixes from a screen-by-screen review
 
 How we decided: we captured every screen (24 on desktop, 25 on a phone) and asked three questions in order: does it work (severity 0–4, Designing Websites That Work slide 36), is it clear in five seconds and does it say what to do next (slides 23, 24, 52, 58; CRO P3 · 04), and does it look made by AI (the 15 patterns Adrian Krebs counted in 500 Show HN sites). What already worked and the team liked (3D hero, the highlighter story, the stacked cards, the paper and pen look) was not touched. References: Linear (product shown real and specific, a path with arrows instead of numbers, the same structure in every view) and Attio (one full scene with specific data).
@@ -44,7 +66,7 @@ How we decided: we captured every screen (24 on desktop, 25 on a phone) and aske
 
 Result: the home page has 0 clear Krebs patterns (2 borderline: the hero glow and the frosted header). Tests 132 of 132; axe 0 problems at 1440 and 390 (touch); no small targets at 360-768 px; Lighthouse mobile home 99 · 100 · 100 · 100 (CLS 0), universities 100 · 100 · 100 · 100; W3C 0 errors.
 
-Before publishing: run `supabase/schema.sql` again in the Supabase SQL editor (it adds `demo_requests`; it can be run more than once). Until then the form says it could not send.
+The `demo_requests` table was created in Supabase on 20 December 2026 (SQL editor) and tested from the live site. Requests are read in Supabase → Table Editor → `demo_requests`.
 
 ## 000000. v3.4 (19 December 2026): built for the phone first
 

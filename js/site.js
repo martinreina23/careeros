@@ -23,6 +23,8 @@
     new IntersectionObserver(es => header.classList.toggle('is-dark', es[0].isIntersecting), { rootMargin: '-68px 0px 0px 0px' }).observe(hero);
   } else if (header) header.classList.remove('is-dark');
 
+  if (header) { const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 8); addEventListener('scroll', onScroll, { passive: true }); onScroll(); }
+
   const toggle = $('.nav-toggle'), nav = $('#site-nav');
   if (toggle && nav) {
     toggle.addEventListener('click', () => {

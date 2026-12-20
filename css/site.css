@@ -13,7 +13,8 @@
 /* 1. LAYOUT -------------------------------------------------- */
 .wrap { width: min(1200px, 100% - 2 * var(--s5)); margin-inline: auto; }
 @media (min-width: 40em) { .wrap { width: min(1200px, 100% - 2 * var(--s7)); } }
-.section { padding: var(--s9) 0; }
+.section { padding: var(--s8) 0; }
+@media (min-width: 40em) { .section { padding: var(--s9) 0; } }
 @media (min-width: 60em) { .section { padding: var(--s10) 0; } }
 .section-head { max-width: 40rem; margin-bottom: var(--s7); }
 .section-head .eyebrow { margin-bottom: var(--s3); }
@@ -28,6 +29,8 @@
   transition: background-color var(--t-panel) var(--ease), border-color var(--t-panel) var(--ease), color var(--t-panel) var(--ease);
 }
 .site-header.is-dark { background: transparent; border-color: transparent; color: #FFFFFF; backdrop-filter: none; }
+/* Once the page moves, the picture slides under the header: give it a dark glass so the logo stays readable. */
+.site-header.is-dark.is-scrolled { background: rgba(11, 19, 34, .78); border-color: rgba(255, 255, 255, .08); backdrop-filter: saturate(1.4) blur(14px); }
 @media (min-width: 60em) {
   .site-header:not(.is-dark) { inset: 12px 0 auto; width: min(1120px, 100% - 48px); margin-inline: auto; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 8px 30px rgba(20, 33, 61, .08); }
   .site-header:not(.is-dark) .header-row { width: auto; padding: 0 var(--s3) 0 var(--s5); min-height: 60px; }
@@ -172,8 +175,8 @@
 .paper-reqs li { display: flex; align-items: center; gap: 6px; min-height: 34px; white-space: nowrap; }
 .paper-reqs li::before { content: "–"; color: var(--muted); }
 .hl { font-weight: 600; padding: 1px 3px; margin: 0 -3px; background: linear-gradient(100deg, transparent 0 2px, rgba(255, 217, 61, .95) 4px calc(100% - 4px), transparent calc(100% - 2px)) no-repeat 0 0 / 0% 100%; }
-.ring { position: relative; }
-.ring::after { content: ""; position: absolute; inset: -6px -9px; border: 1.8px solid var(--pen); border-radius: 50%; transform: rotate(-3deg); clip-path: inset(0 100% 0 0); transition: clip-path 900ms var(--ease) 900ms; }
+.ring { position: relative; margin: 0 6px 0 5px; }
+.ring::after { content: ""; position: absolute; inset: -6px -8px; border: 1.8px solid var(--pen); border-radius: 50%; transform: rotate(-3deg); clip-path: inset(0 100% 0 0); transition: clip-path 900ms var(--ease) 900ms; }
 .chip { margin-left: auto; padding: 2px 8px; border-radius: var(--r-pill); font-size: 11px; font-weight: 700; opacity: 0; transform: scale(.6); transition: opacity 300ms var(--ease), transform 500ms cubic-bezier(.2, 1.5, .4, 1); }
 .chip[data-s="proven"] { background: var(--proven-bg); color: var(--proven); }
 .chip[data-s="partly"] { background: var(--partly-bg); color: var(--partly); }
@@ -185,9 +188,12 @@
 .paper-lines span:nth-child(1) { width: 92%; } .paper-lines span:nth-child(2) { width: 78%; } .paper-lines span:nth-child(3) { width: 60%; }
 .obj-cap { width: 88px; left: 462px; top: 214px; transform: rotate(18deg); }
 .obj-marker { width: 196px; left: 396px; top: 4px; transform-origin: 3% 96%; filter: drop-shadow(10px 24px 18px rgba(20, 33, 61, .22)); }
-.note { width: 214px; left: 226px; top: 396px; opacity: 0; transform: translate(150px, -280px) rotate(28deg) scale(1.15); transition: opacity 300ms var(--ease), transform 900ms cubic-bezier(.2, 1.25, .35, 1); filter: drop-shadow(0 18px 22px rgba(20, 33, 61, .22)); }
+.note { width: 236px; left: 214px; top: 392px; opacity: 0; transform: translate(150px, -280px) rotate(28deg) scale(1.15); transition: opacity 300ms var(--ease), transform 900ms cubic-bezier(.2, 1.25, .35, 1); filter: drop-shadow(0 18px 22px rgba(20, 33, 61, .22)); }
 .note img { width: 100%; }
-.note-text { position: absolute; inset: 22% 18% 20% 14%; display: grid; align-content: center; gap: 2px; font-family: var(--hand); color: var(--ink); font-size: 26px; line-height: .95; transform: rotate(-4deg); }
+/* The paper inside obj-note.webp is turned 16.5° to the left and centred at
+   49.8 % / 47.5 % of the image (measured from its pixels), so the writing
+   sits on that centre with the same turn and stays inside the paper. */
+.note-text { position: absolute; left: 49.8%; top: 47.5%; width: 60%; display: grid; gap: 2px; font-family: var(--hand); color: var(--ink); font-size: 25px; line-height: .95; transform: translate(-50%, -50%) rotate(-16.5deg); }
 .note-text span { font-family: var(--font); font-size: 10px; font-weight: 700; letter-spacing: .02em; opacity: .7; }
 .note-text small { font-size: 21px; color: var(--pen); }
 /* States: what each step shows */
@@ -195,7 +201,7 @@
 .story-stage[data-step="2"] .obj-proof, .story-stage[data-step="3"] .obj-proof { opacity: 1; transform: none; }
 .story-stage[data-step="2"] .chip, .story-stage[data-step="3"] .chip { opacity: 1; transform: none; }
 .story-stage[data-step="2"] .ring::after, .story-stage[data-step="3"] .ring::after { clip-path: inset(0 0 0 0); }
-.story-stage[data-step="3"] .note { opacity: 1; transform: rotate(-5deg); }
+.story-stage[data-step="3"] .note { opacity: 1; transform: rotate(6deg); }
 .story-stage.is-done .hl { background-size: 100% 100%; }
 /* Small screens: no sticky stage (it would cover the text). The stage
    plays the three steps by itself when it comes into view. */
@@ -245,7 +251,6 @@
 .demo-edit .btn { justify-self: start; }
 .demo-hint { font-size: var(--fs-xs); color: var(--muted); }
 .demo-hint kbd { padding: 0 5px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px; background: #FFFFFF; font: 600 11px var(--font); color: var(--ink); }
-.link-btn { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 .demo-tabs .own { border-style: dashed; }
 
 
@@ -440,7 +445,7 @@
 .t-list .tr1 { background: linear-gradient(90deg, var(--highlight-soft), #FFFFFF 70%); }
 .note3d { right: 22px; top: 22px; width: 160px; z-index: 3; transform: rotate(7deg); filter: drop-shadow(0 16px 18px rgba(20, 33, 61, .2)); }
 .note3d img { width: 100%; }
-.note3d span { position: absolute; inset: 24% 16% 22% 14%; display: grid; align-content: center; font-family: var(--hand); font-size: 26px; line-height: .95; color: var(--ink); transform: rotate(-5deg); }
+.note3d span { position: absolute; left: 49.8%; top: 47.5%; width: 60%; display: grid; justify-items: center; font-family: var(--hand); font-size: 26px; line-height: .95; color: var(--ink); text-align: center; transform: translate(-50%, -50%) rotate(-16.5deg); }
 .note3d small { font-size: 22px; color: var(--pen); }
 .js .s-today .note3d { opacity: 0; transform: translate(60px, -40px) rotate(24deg) scale(1.1); }
 .is-in .note3d { animation: note-land 800ms cubic-bezier(.2, 1.25, .35, 1) .2s forwards; }
@@ -586,6 +591,9 @@
 .prose p, .prose li { color: var(--ink-2); }
 .prose p + p { margin-top: var(--s3); }
 .prose ul { padding-left: 1.2em; display: grid; gap: var(--s2); }
+.prose .status-list { margin-top: var(--s3); padding-left: 0; list-style: none; gap: var(--s3); }
+.prose > h2:first-child { margin-top: 0; }
+.prose p + ul { margin-top: var(--s3); }
 .faq { display: grid; border-top: 1px solid var(--line); margin-top: var(--s4); }
 .faq details { border-bottom: 1px solid var(--line); }
 .faq summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: var(--s4) 0; font-weight: 600; cursor: pointer; list-style: none; }
@@ -622,7 +630,8 @@ html:not(.js) .word-wall a.is-hot { background-size: 100% 82%; }
 /* 12b. PEN AND PAPER PAGES (pricing, compare, skills guides) -------
    The same objects as the home page: a sheet on the desk, the
    highlighter, blue pen strokes that draw themselves, the marker. */
-.section-tight { padding: var(--s8) 0 var(--s9); }
+.section-tight { padding: var(--s8) 0; }
+@media (min-width: 40em) { .section-tight { padding: var(--s8) 0 var(--s9); } }
 .h-mid { font-size: var(--fs-2xl); margin: var(--s9) 0 var(--s5); }
 .section-tight > .h-mid:first-child { margin-top: 0; }
 .desk-hero { position: relative; padding: 128px 0 var(--s6); border-bottom: 1px solid var(--line); }
@@ -632,6 +641,9 @@ html:not(.js) .word-wall a.is-hot { background-size: 100% 82%; }
 .desk { position: relative; display: grid; place-items: center; min-height: 440px; margin: 0; padding: var(--s7) var(--s4); }
 .desk-bg { position: absolute; inset: 0; border-radius: 32px; background: radial-gradient(circle, #D9DDE4 1.1px, transparent 1.3px) 0 0 / 22px 22px, linear-gradient(160deg, #F4F5F8, #E9ECF1); box-shadow: inset 0 0 0 1px var(--line); }
 .desk-s { min-height: 380px; }
+/* room under the paper for the handwritten note, so it sits on the board and not across an edge */
+.desk:has(.pn-cross, .pn-proof) { padding-bottom: 92px; }
+.desk:has(.pn-price) { padding-bottom: 76px; }
 .desk-marker { position: absolute; width: 150px; right: 2%; top: -28px; transform: rotate(8deg); filter: drop-shadow(10px 24px 18px rgba(20, 33, 61, .22)); pointer-events: none; }
 .desk-cap { position: absolute; width: 62px; left: 5%; bottom: 7%; transform: rotate(-24deg); filter: drop-shadow(4px 10px 8px rgba(20, 33, 61, .18)); pointer-events: none; }
 @media (max-width: 40em) { .desk { min-height: 0; padding: var(--s6) var(--s3); } .desk-marker { width: 96px; top: -36px; right: -4px; } .desk-cap { display: none; } }
@@ -665,15 +677,15 @@ html:not(.js) .word-wall a.is-hot { background-size: 100% 82%; }
 /* Pricing: a price list on paper, with leaders like a menu */
 .price-list { margin: 6px 0 0; padding: 0; list-style: none; }
 .price-list li { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "n d p" "s s s"; align-items: baseline; column-gap: 10px; padding: 16px 0 14px; border-bottom: 1px solid var(--line); }
-.pl-name { grid-area: n; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.pl-name { grid-area: n; font-size: 18px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
 .pl-dots { grid-area: d; align-self: end; margin-bottom: 7px; border-bottom: 2px dotted #C9CED6; }
 .pl-price { grid-area: p; font-size: 24px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; text-align: right; }
 .pl-price i { display: block; font-style: normal; font-size: 12px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
 .price-list small { grid-area: s; margin-top: 4px; font-size: 13px; color: var(--muted); }
 .price-list .is-pick .pl-price { font-size: 34px; }
-.pn-price { right: -100px; top: 172px; }
-.pn-price .pen-arrow { position: absolute; width: 44px; height: 30px; left: -40px; top: -2px; transform: scaleX(-1) rotate(8deg); }
-@media (max-width: 60em) { .pn-price { right: 6px; top: auto; bottom: -40px; font-size: 24px; } .pn-price br { display: none; } .pn-price .pen-arrow { display: none; } }
+/* The note goes under the paper on every screen size: beside it, it crossed the edge of the board. */
+.pn-price { right: 18px; bottom: -40px; font-size: 24px; }
+.pn-price br, .pn-price .pen-arrow { display: none; }
 
 /* Ledger: a printed table, pen ticks instead of green "Yes" */
 .ledger-wrap { position: relative; overflow-x: auto; }
@@ -703,12 +715,14 @@ html:not(.js) .word-wall a.is-hot { background-size: 100% 82%; }
 .cross-list li { position: relative; display: flex; align-items: baseline; gap: 10px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .cross-list li b { flex: none; width: 9.5rem; }
 .cross-list li > span { color: var(--muted); }
-.cross-list .pen-strike { position: absolute; left: -6px; top: calc(13px + .45em); width: 9.4rem; height: 12px; }
+.cross-list .x-word { position: relative; }
+.cross-list .pen-strike { position: absolute; left: -5px; top: calc(50% - 5px); width: calc(100% + 10px); height: 12px; }
 .cross-list .is-ours { border-bottom: 0; }
 .cross-list .is-ours > span { color: var(--ink); font-weight: 600; }
 .cross-list .pen-tick { position: absolute; right: -6px; top: 8px; width: 28px; height: 28px; }
-.pn-cross { right: -24px; bottom: -50px; }
-@media (max-width: 60em) { .pn-cross { right: 0; bottom: -46px; } .cross-list li b { width: 8rem; } .cross-list .pen-strike { width: 8.2rem; } }
+.pn-cross { right: -24px; bottom: -64px; }
+@media (max-width: 60em) { .pn-cross { right: 0; bottom: -62px; } }
+@media (max-width: 40em) { .cross-list li { display: grid; gap: 2px; padding-right: 30px; } .cross-list li b { width: auto; } }
 .uses { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
 .uses li { display: grid; gap: var(--s2); padding: var(--s5) 0; border-bottom: 1px solid var(--line); font-size: var(--fs-l); }
 @media (min-width: 60em) { .uses li { grid-template-columns: 1fr 1fr; gap: var(--s7); } }
@@ -718,7 +732,7 @@ html:not(.js) .word-wall a.is-hot { background-size: 100% 82%; }
 .uses .is-ours .arrow-link { font-size: var(--fs-m); color: var(--pen); }
 
 /* Skills guide: the proof sheet, a to-do written in pen, STAR by hand */
-.crumbs { display: flex; flex-wrap: wrap; gap: var(--s2); color: var(--muted); }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); color: var(--muted); }
 .crumbs a { color: var(--muted); }
 .crumbs a:hover { color: var(--ink); }
 .short-answer { color: var(--ink-2); }
@@ -728,11 +742,13 @@ html:not(.js) .word-wall a.is-hot { background-size: 100% 82%; }
 .ps-req { margin: 14px 0 10px; font-size: 30px; font-weight: 700; letter-spacing: -.03em; }
 .ps-row { display: grid; grid-template-columns: 6.5rem 1fr; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .ps-k { font-size: 12px; font-weight: 700; color: var(--muted); padding-top: 2px; }
-.ps-result { display: block; font-weight: 600; }
-.ps-result .pen-ring { left: -12px; top: -9px; width: calc(100% + 22px); height: calc(100% + 18px); }
+.ps-result { display: block; width: fit-content; font-weight: 600; }
+.ps-result .pen-ring { left: -16px; top: -10px; width: calc(100% + 32px); height: calc(100% + 20px); }
+/* Phone: the label sits above its value, so the result has the whole width (one or two lines). */
+@media (max-width: 40em) { .ps-row { grid-template-columns: 1fr; gap: 4px; } .ps-result { margin: 6px 16px 6px 0; } }
 .ps-status { margin-top: 16px; }
-.pn-proof { right: -10px; bottom: -30px; }
-@media (max-width: 60em) { .pn-proof { right: 4px; bottom: -40px; font-size: 24px; } }
+.pn-proof { right: -10px; bottom: -62px; }
+@media (max-width: 60em) { .pn-proof { right: 4px; bottom: -58px; font-size: 24px; } }
 .guide { display: grid; gap: var(--s8); }
 @media (min-width: 60em) { .guide { grid-template-columns: minmax(0, 1fr) 260px; align-items: start; } .g-side { position: sticky; top: 110px; } }
 .g-body { max-width: 46rem; }
@@ -818,7 +834,7 @@ main > section, main > div { overflow-x: clip; }
    44 px targets, folded long texts, no sideways scroll at 360 px. */
 .jp-more { display: none; justify-self: start; }
 @media (max-width: 59.99em) {
-  .demo-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--s5)); padding: 2px var(--s5); scrollbar-width: none; }
+  .demo-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--s5)); padding: 2px var(--s5); scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
   .demo-tabs::-webkit-scrollbar { display: none; }
   .demo-tabs button { flex: none; min-height: var(--tap); }
   .job-post { max-height: none; overflow: visible; }
@@ -851,7 +867,7 @@ main > section, main > div { overflow-x: clip; }
 /* Comparison on a phone: CareerOS against one tool at a time */
 .cmp-pick { display: none; }
 @media (max-width: 40em) {
-  .cmp-pick { display: flex; gap: var(--s2); margin: var(--s4) calc(-1 * var(--s5)) 0; padding: 2px var(--s5); overflow-x: auto; scrollbar-width: none; }
+  .cmp-pick { display: flex; gap: var(--s2); margin: var(--s4) calc(-1 * var(--s5)) 0; padding: 2px var(--s5); overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
   .cmp-pick::-webkit-scrollbar { display: none; }
   .cmp-pick button { flex: none; min-height: var(--tap); padding: 0 var(--s4); border: 1px solid var(--line); border-radius: var(--r-pill); background: #FFFFFF; font: 600 var(--fs-s) var(--font); color: var(--ink-2); cursor: pointer; }
   .cmp-pick button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #FFFFFF; }
@@ -914,3 +930,5 @@ main > section, main > div { overflow-x: clip; }
 @media (min-width: 30em) { .demo-item { grid-template-areas: "skill answer" "quote answer"; } }
 @media (max-width: 59.99em) { .demo-item { grid-template-areas: "skill" "quote" "answer"; } }
 
+/* Phone: "Edit the text" goes on its own line under the note, not squeezed into it. */
+@media (max-width: 59.99em) { .demo-hint .link-btn { display: flex; width: max-content; } }
