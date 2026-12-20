@@ -30,13 +30,12 @@
         <a class="logo" href="../index.html"><svg class="logo-mark" aria-hidden="true"><use href="#i-mark"></use></svg>CareerOS</a>
         <button class="btn btn-ghost btn-icon side-close" type="button" data-action="close-menu" aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
       </div>
-      <a class="btn btn-primary side-new" href="check.html"><svg aria-hidden="true"><use href="#i-plus"></use></svg>New check</a>
+      <a class="btn btn-primary side-new" href="check.html"><svg aria-hidden="true"><use href="#i-plus"></use></svg>Check an offer</a>
       <nav aria-label="App">
         <p class="side-group">Your job search</p>
         <ul role="list">
           <li><a class="side-link" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-today"></use></svg>Today</a></li>
           <li><a class="side-link" href="applications.html"><svg class="icon" aria-hidden="true"><use href="#i-board"></use></svg>Applications<span class="count" data-count="apps"></span></a></li>
-          <li><a class="side-link" href="check.html"><svg class="icon" aria-hidden="true"><use href="#i-scan"></use></svg>Check a job</a></li>
           <li><a class="side-link" href="interview.html"><svg class="icon" aria-hidden="true"><use href="#i-interview"></use></svg>Interview prep</a></li>
           <li><a class="side-link" href="proof.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-folder"></use></svg>My proof<span class="count" data-count="proof"></span></a></li>
         </ul>
@@ -61,10 +60,9 @@
         <form class="search" role="search" action="applications.html">
           <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
           <label class="visually-hidden" for="q">Search your applications</label>
-          <input class="search-input" id="q" name="q" type="search" placeholder="Search applications" autocomplete="off" enterkeyhint="search">
-          <kbd aria-hidden="true">/</kbd>
+          <input class="search-input" id="q" name="q" type="search" placeholder="Search or jump to…" autocomplete="off" enterkeyhint="search">
+          <button class="search-jump" type="button" data-action="open-cmdk" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Jump to a page, an application or a guide (Ctrl K)">Ctrl K</button>
         </form>
-        <button class="cmdk-btn" type="button" data-action="open-cmdk" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>Jump to<kbd aria-hidden="true">Ctrl K</kbd></button>
         <div class="topbar-right">
           <span class="save-state" id="save-state" role="status" aria-live="polite"></span>
           <a class="avatar-link" href="settings.html" aria-label="Your account settings"><span class="avatar" data-user="initials" aria-hidden="true"></span></a>

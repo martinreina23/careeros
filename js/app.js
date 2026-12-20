@@ -369,7 +369,7 @@
       h('p', { class: 'cmdk-foot' }, h('span', null, h('kbd', { text: '↑' }), h('kbd', { text: '↓' }), ' move'), h('span', null, h('kbd', { text: 'Enter' }), ' open'), h('span', null, h('kbd', { text: 'Esc' }), ' close')));
     document.body.append(dlg);
     const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const PAGES = [['Today', 'index.html', 'today'], ['Applications', 'applications.html', 'board'], ['Check a job', 'check.html', 'scan'], ['Interview prep', 'interview.html', 'interview'], ['My proof', 'proof.html', 'folder'], ['Settings', 'settings.html', 'settings']];
+    const PAGES = [['Today', 'index.html', 'today'], ['Applications', 'applications.html', 'board'], ['Check an offer', 'check.html', 'scan'], ['Interview prep', 'interview.html', 'interview'], ['My proof', 'proof.html', 'folder'], ['Settings', 'settings.html', 'settings']];
     function source() {
       const out = PAGES.map(([t, href, ic]) => ({ group: 'Pages', title: t, href: href, ic: ic }));
       out.push({ group: 'Actions', title: 'Check a new job offer', href: 'check.html', ic: 'plus' });
@@ -452,7 +452,15 @@
     const doneN = steps.filter(s => s.done).length;
     let hideOnboard = false;
     try { hideOnboard = localStorage.getItem('careeros.onboard.hidden') === '1'; } catch (e) { /* blocked storage */ }
-    if (doneN < 4 && !hideOnboard) {
+    const hideIt = () => { try { localStorage.setItem('careeros.onboard.hidden', '1'); } catch (e) { /* fine */ } renderToday(); };
+    const nextSetup = steps.find(s => !s.done);
+    if (db.checks.length && doneN < 4 && !hideOnboard) {
+      // Set up is under way: it shrinks to one line, so this week comes first.
+      out.push(h('section', { class: 'onboard-line', 'aria-label': 'Set up your job search' },
+        h('div', { class: 'segments', 'aria-hidden': 'true' }, steps.map(st => h('span', { class: st.done ? 'on' : '' }))),
+        h('p', null, h('b', { text: 'Set up: ' + doneN + ' of 4 done.' }), ' Next: ', h('a', { href: nextSetup.href, text: nextSetup.text })),
+        h('button', { class: 'link-btn', type: 'button', onclick: hideIt }, 'Hide')));
+    } else if (doneN < 4 && !hideOnboard) {
       out.push(h('section', { class: 'onboard', 'aria-labelledby': 'ob-title' },
         h('img', { class: 'onboard-art', src: '../img/obj-note.webp', alt: '', width: '498', height: '450', loading: 'lazy' }),
         h('div', null,
@@ -464,7 +472,7 @@
               : h('a', { href: s.href }, h('span', { class: 'n', text: String(i + 1) }), s.text, svg('arrow', 'icon arrow'))))),
           h('div', { class: 'head-actions on-dark', style: 'margin-top:var(--s5)' },
             db.checks.length ? null : h('button', { class: 'btn btn-secondary', type: 'button', onclick: async e => { e.target.disabled = true; try { await loadExamples(); renderToday(); } catch (err) { e.target.disabled = false; } } }, 'Load example data'),
-            h('button', { class: 'btn btn-secondary', type: 'button', onclick: () => { try { localStorage.setItem('careeros.onboard.hidden', '1'); } catch (e) { /* fine */ } renderToday(); } }, 'Hide for now')))));
+            h('button', { class: 'btn btn-secondary', type: 'button', onclick: hideIt }, 'Hide for now')))));
     }
 
     // Four numbers that answer "how is my search going?"
@@ -472,13 +480,15 @@
     const totals = C.countStatus(all);
     const soon = active.filter(c => { const d = metaOf(c).deadline; return d && C.daysUntil(d) >= 0 && C.daysUntil(d) <= 7; });
     const byStage = id => active.filter(c => metaOf(c).status === id).length;
-    out.push(h('div', { class: 'stats' },
+    const stats = (h('div', { class: 'stats' },
       h('div', { class: 'stat' }, h('p', { class: 'stat-label' }, svg('board'), 'Active applications'), h('p', { class: 'stat-num', text: String(active.length) }),
         h('div', { class: 'dots', 'aria-hidden': 'true' }, ['preparing', 'applied', 'interview'].map(id => h('span', { class: byStage(id) ? 'on' : '' })))),
       h('div', { class: 'stat' }, h('p', { class: 'stat-label' }, svg('interview'), 'Interviews'), h('p', { class: 'stat-num', text: String(byStage('interview')) })),
       h('div', { class: 'stat' }, h('p', { class: 'stat-label' }, svg('calendar'), 'Due in 7 days'), h('p', { class: 'stat-num', text: String(soon.length) })),
       h('div', { class: 'stat' }, h('p', { class: 'stat-label' }, svg('check'), 'Requirements proven'),
         h('p', { class: 'stat-num' }, String(totals.proven), h('small', { text: ' of ' + totals.total })), proofBar(totals))));
+    // A new user sees one thing to do: the welcome. Cards appear when they have something to say.
+    if (!db.checks.length && out.length) { view.replaceChildren(...out); return; }
 
     // This week: one step per active application
     const week = h('section', { class: 'card', 'aria-labelledby': 'wk' },
@@ -486,7 +496,7 @@
     if (!active.length) {
       week.append(h('div', { class: 'empty' }, h('img', { src: '../img/obj-marker.webp', alt: '', width: '200', height: '214', loading: 'lazy' }),
         h('h3', { text: 'Nothing to do yet' }), h('p', { text: 'Check one offer you really want. CareerOS lists what it asks for and gives you one step.' }),
-        h('div', { class: 'head-actions' }, h('a', { class: 'btn btn-primary', href: 'check.html' }, svg('plus'), 'Check a job'))));
+        h('div', { class: 'head-actions' }, h('a', { class: 'btn btn-primary', href: 'check.html' }, svg('plus'), 'Check an offer'))));
     } else {
       const list = h('div', { class: 'steps-list' });
       active.forEach((c, i) => {
@@ -549,7 +559,8 @@
       const sk = gaps[i][0];
       li.append(h('a', { class: 'gap-guide', href: '../skills/' + sk + '.html' }, 'How to prove it', hidden(C.label(sk)), svg('arrow')));
     });
-    out.push(h('div', { class: 'grid-2' }, week, h('div', { class: 'stack' }, dl, gp, fn)));
+    if (!db.checks.length) { out.push(week); view.replaceChildren(...out); return; }
+    out.push(h('div', { class: 'grid-2' }, week, h('div', { class: 'stack' }, dl, gp, fn)), stats);
     view.replaceChildren(...out);
   }
 
@@ -605,7 +616,7 @@
         return col;
       }));
     } else {
-      body = h('div', { class: 'card table-wrap' }, h('table', { class: 'table' },
+      body = h('div', { class: 'card table-wrap' }, h('table', { class: 'table apps-table' },
         h('thead', null, h('tr', null, ['Role', 'Stage', 'Deadline', 'Proof', 'Next step'].map(t => h('th', { scope: 'col', text: t })))),
         h('tbody', null, list.filter(c => showClosed || metaOf(c).status !== 'closed').map(c => {
           const m = metaOf(c), cnt = C.countStatus(rowsOf(c));
@@ -613,8 +624,8 @@
             h('td', null, h('div', { class: 'role' }, coLogo(m.company || c.title), h('div', null, h('a', { href: 'check.html?id=' + encodeURIComponent(c.id), text: c.title }), h('div', { class: 'muted small', text: m.company })))),
             h('td', null, stageEl(m.status)),
             h('td', null, dueEl(m.deadline) || h('span', { class: 'muted', text: '—' })),
-            h('td', null, h('span', { text: cnt.proven + ' of ' + cnt.total })),
-            h('td', { style: 'max-width:280px' }, stepFor(c).title));
+            h('td', { 'data-label': 'Proven' }, h('span', { text: cnt.proven + ' of ' + cnt.total })),
+            h('td', { class: 'next-cell', 'data-label': 'Next step' }, stepFor(c).title));
         }))));
     }
     // On a phone the board shows one stage at a time: chips jump to it, and follow your swipe.
@@ -653,27 +664,6 @@
 
   /* 8. CHECK A JOB -------------------------------------------- */
   // The offer with the words CareerOS found marked by the highlighter.
-  function markedOffer(text, reqs) {
-    const ranges = [];
-    reqs.forEach(r => {
-      const s = C.SKILL[r.skill];
-      if (!s) return;
-      let best = null;
-      s.re.forEach(re => { const m = re.exec(text); if (m && (!best || m.index < best.index)) best = { index: m.index, len: m[0].length }; });
-      if (best) ranges.push({ a: best.index, b: best.index + best.len, opt: r.optional });
-    });
-    ranges.sort((x, y) => x.a - y.a);
-    const box = h('div', { class: 'offer-text' });
-    let at = 0, i = 0;
-    ranges.forEach(r => {
-      if (r.a < at) return;
-      box.append(text.slice(at, r.a), h('mark', { class: r.opt ? 'is-optional' : '', style: '--i:' + (i++), text: text.slice(r.a, r.b) }));
-      at = r.b;
-    });
-    box.append(text.slice(at));
-    return box;
-  }
-
   function renderCheck() {
     const id = params.get('id');
     let check = id ? db.checks.find(c => c.id === id) : null;
@@ -818,13 +808,15 @@
     function nextCard(rows) {
       const n = C.nextStep(rows);
       const card = h('section', { class: 'next', 'aria-labelledby': 'next-title' },
-        h('p', { class: 'next-kicker' }, h('span', { text: 'YOUR NEXT STEP' }), h('span', { class: 'hand', 'aria-hidden': 'true', text: 'this week' })),
+        h('p', { class: 'next-kicker' }, h('span', { text: 'Your next step' }), h('span', { class: 'hand', 'aria-hidden': 'true', text: 'this week' })),
         h('h2', { id: 'next-title', text: n.title }),
         h('p', { text: n.why }),
         n.time ? h('p', { class: 'next-time' }, svg('clock'), n.time) : null);
       const act = h('div', { class: 'head-actions' });
-      if (n.type === 'result') act.append(h('button', { class: 'btn btn-primary', type: 'button', onclick: () => openProject({ project: db.projects.find(p => p.id === n.projectId), focus: 'result', onSaved: () => paint() }) }, n.action));
-      if (n.type === 'task') act.append(h('button', { class: 'btn btn-primary', type: 'button', onclick: () => openProject({ skill: n.skill, onSaved: p => { const reqs = current().reqs.map(r => (r.skill === n.skill ? Object.assign({}, r, { projectId: p.id }) : r)); setReqs(reqs); } }) }, n.action));
+      // Not saved yet: "Save as application" is the one main button; this one waits.
+      const main = check ? 'btn btn-primary' : 'btn btn-outline';
+      if (n.type === 'result') act.append(h('button', { class: main, type: 'button', onclick: () => openProject({ project: db.projects.find(p => p.id === n.projectId), focus: 'result', onSaved: () => paint() }) }, n.action));
+      if (n.type === 'task') act.append(h('button', { class: main, type: 'button', onclick: () => openProject({ skill: n.skill, onSaved: p => { const reqs = current().reqs.map(r => (r.skill === n.skill ? Object.assign({}, r, { projectId: p.id }) : r)); setReqs(reqs); } }) }, n.action));
       if (n.type === 'ready' && check && metaOf(check).status === 'preparing') act.append(h('button', { class: 'btn btn-primary', type: 'button', onclick: async () => { check = await saveMeta(check, { status: 'applied' }); toast('Marked as applied'); track('stage_changed', { stage: 'applied', how: 'next_step' }); paint(); } }, 'Mark as applied'));
       if (n.type === 'ready' && check) act.append(h('a', { class: 'btn btn-outline', href: 'interview.html?id=' + encodeURIComponent(check.id) }, 'Prepare the interview'));
       if (act.childNodes.length) card.append(act);
@@ -912,7 +904,7 @@
       headBox.replaceChildren(h('a', { class: 'crumb', href: 'applications.html' }, svg('back'), 'Applications'),
         h('div', { class: 'page-head' },
           h('div', null,
-            h('h1', { text: check ? check.title : (!editing && draft && draft.text ? C.titleOf(draft.text) : 'Check a job') }),
+            h('h1', { text: check ? check.title : (!editing && draft && draft.text ? C.titleOf(draft.text) : 'Check an offer') }),
             h('p', null, check ? [metaOf(check).company ? metaOf(check).company + ' · ' : '', stageEl(metaOf(check).status)] : (editing ? 'One real offer, your own proof, one next step. It takes under 10 minutes.' : 'Here is what the offer asks for. Link your proof to each requirement.'))),
           actions));
     }
@@ -926,7 +918,7 @@
       reqs.forEach((r, i) => { r.row = rows[i]; });
       const cnt = C.countStatus(rows);
 
-      const paper = h('div', { class: 'offer-paper', id: 'offer-paper' }, markedOffer(c.text, c.reqs));
+      const paper = h('div', { class: 'offer-paper job-post', id: 'offer-paper' }, ...C.offerPost(c.text, c.reqs, 2));
       const fold = h('button', { class: 'btn btn-secondary offer-fold', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'offer-paper', onclick: e => {
         const open = !paper.classList.contains('is-open'); paper.classList.toggle('is-open', open);
         e.currentTarget.setAttribute('aria-expanded', String(open)); e.currentTarget.lastChild.textContent = open ? 'Fold the offer' : 'Show the whole offer';
@@ -974,7 +966,7 @@
           return h('article', { class: 'app-card' }, h('div', { class: 'app-card-top' }, coLogo(m.company || c.title), h('div', null, h('h2', { class: 'card-title-s' }, h('a', { href: 'interview.html?id=' + encodeURIComponent(c.id), text: c.title })), h('p', { class: 'company', text: m.company }))),
             h('div', { class: 'app-card-foot' }, stageEl(m.status), h('span', { class: 'summary', text: done + ' of ' + rows.length + ' practised' })));
         }))
-          : h('div', { class: 'card empty' }, h('img', { src: '../img/obj-interview.webp', alt: '', width: '220', height: '193' }), h('h2', { text: 'No applications to prepare yet' }), h('p', { text: 'Check an offer first. Then this page turns each requirement into an interview question with your own example.' }), h('div', { class: 'head-actions' }, h('a', { class: 'btn btn-primary', href: 'check.html', text: 'Check a job' }))));
+          : h('div', { class: 'card empty' }, h('img', { src: '../img/obj-interview.webp', alt: '', width: '220', height: '193' }), h('h2', { text: 'No applications to prepare yet' }), h('p', { text: 'Check an offer first. Then this page turns each requirement into an interview question with your own example.' }), h('div', { class: 'head-actions' }, h('a', { class: 'btn btn-primary', href: 'check.html', text: 'Check an offer' }))));
       return;
     }
     let current = check;
@@ -982,26 +974,48 @@
       const m = metaOf(current);
       const rows = rowsOf(current).slice().sort((a, b) => Number(a.optional) - Number(b.optional));
       const done = m.practiced.filter(sk => rows.some(r => r.skill === sk)).length;
-      const items = rows.map(r => {
-        const p = r.project;
+      // One story can answer several questions: group them by the project behind them.
+      const practiseBox = r => h('input', { type: 'checkbox', checked: m.practiced.indexOf(r.skill) >= 0, onchange: async e => {
+        const set = new Set(metaOf(current).practiced);
+        if (e.target.checked) set.add(r.skill); else set.delete(r.skill);
+        current = await saveMeta(current, { practiced: Array.from(set) });
+        if (e.target.checked) track('answer_practised', { skill: r.skill });
+        paint();
+      } });
+      const question = r => h('article', { class: 'qa' },
+        h('div', { class: 'req-name' }, C.label(r.skill), r.optional ? h('span', { class: 'tag', text: 'Nice to have' }) : null, statusEl(r.status)),
+        h('p', { class: 'qa-q', text: '“' + (C.QUESTIONS[r.skill] || 'Tell me about your experience with ' + C.label(r.skill) + '.') + '”' }),
+        r.project ? null : h('p', { class: 'req-note', style: 'font-size:var(--fs-s)', text: 'No proof yet. Be honest: say what you know, and what you are doing to learn it. A first step: ' + (C.TASKS[r.skill] || 'find one project that shows it.') }),
+        h('div', { class: 'qa-foot' }, h('label', { class: 'practised' }, practiseBox(r), 'I practised this answer out loud')));
+      const groups = [];
+      rows.forEach(r => {
+        const key = r.project ? r.project.id : 'none';
+        let g = groups.find(x => x.key === key);
+        if (!g) { g = { key: key, project: r.project, rows: [] }; groups.push(g); }
+        g.rows.push(r);
+      });
+      groups.sort((a, b) => (a.key === 'none') - (b.key === 'none') || b.rows.length - a.rows.length);
+      const firstOpen = Math.max(0, groups.findIndex(g => g.rows.some(r => m.practiced.indexOf(r.skill) < 0)));
+      const items = groups.map((g, gi) => {
+        const p = g.project;
+        const n = g.rows.length;
+        const practised = g.rows.filter(r => m.practiced.indexOf(r.skill) >= 0).length;
+        const summary = h('summary', null,
+          h('span', { class: 'sg-title' }, p ? p.name : 'No proof yet'),
+          h('span', { class: 'sg-meta' }, (p ? 'One story, ' : '') + n + ' question' + (n > 1 ? 's' : '') + ' · ' + practised + ' practised'),
+          svg('chevron', 'icon sg-chev'));
         const star = p ? h('dl', { class: 'star' },
           h('div', null, h('dt', { text: 'S' }), h('dd', { text: 'In ' + C.lowerFirst(p.name) + '.' })),
           h('div', null, h('dt', { text: 'T' }), h('dd', { text: 'My part: ' + C.lowerFirst(C.endDot(p.what || 'say what you were responsible for')) })),
           h('div', null, h('dt', { text: 'A' }), h('dd', { text: 'Say the two or three things you did yourself, in order.' })),
-          h('div', null, h('dt', { text: 'R' }), p.result ? h('dd', { text: C.endDot(p.result) }) : h('dd', { class: 'is-missing', text: 'No result yet: add a number or an outcome to this project before the interview.' })))
-          : h('p', { class: 'req-note', style: 'font-size:var(--fs-s)', text: 'No proof yet. Be honest: say what you know, and what you are doing to learn it. A first step: ' + (C.TASKS[r.skill] || 'find one project that shows it.') });
-        const box = h('input', { type: 'checkbox', checked: m.practiced.indexOf(r.skill) >= 0, onchange: async e => {
-          const set = new Set(metaOf(current).practiced);
-          if (e.target.checked) set.add(r.skill); else set.delete(r.skill);
-          current = await saveMeta(current, { practiced: Array.from(set) });
-          if (e.target.checked) track('answer_practised', { skill: r.skill });
-          paint();
-        } });
-        return h('article', { class: 'qa' },
-          h('div', { class: 'req-name' }, C.label(r.skill), r.optional ? h('span', { class: 'tag', text: 'Nice to have' }) : null, statusEl(r.status)),
-          h('p', { class: 'qa-q', text: '“' + (C.QUESTIONS[r.skill] || 'Tell me about your experience with ' + C.label(r.skill) + '.') + '”' }),
-          star,
-          h('div', { class: 'qa-foot' }, h('label', { class: 'practised' }, box, 'I practised this answer out loud'), p && p.link ? h('a', { class: 'link small', href: p.link, target: '_blank', rel: 'noopener noreferrer', text: 'Open the project' }) : null));
+          h('div', null, h('dt', { text: 'R' }), p.result ? h('dd', { text: C.endDot(p.result) }) : h('dd', { class: 'is-missing', text: 'No result yet: add a number or an outcome to this project before the interview.' }))) : null;
+        return h('details', { class: 'story-group', open: gi === firstOpen },
+          summary,
+          h('div', { class: 'sg-body' },
+            star ? h('p', { class: 'sg-lead', text: 'Your story, in STAR order. Use it for ' + (n > 1 ? 'each of these questions' : 'this question') + ':' }) : null,
+            star,
+            p && p.link ? h('a', { class: 'link small', href: p.link, target: '_blank', rel: 'noopener noreferrer', text: 'Open the project' }) : null,
+            h('div', { class: 'sg-questions' }, g.rows.map(question))));
       });
       view.replaceChildren(
         h('a', { class: 'crumb', href: 'interview.html' }, svg('back'), 'Interview prep'),
@@ -1010,7 +1024,7 @@
           h('div', { class: 'head-actions' }, h('button', { class: 'btn btn-outline', type: 'button', onclick: () => window.print() }, svg('printer'), 'Print'), h('a', { class: 'btn btn-secondary', href: 'check.html?id=' + encodeURIComponent(current.id), text: 'Open the check' }))),
         h('div', { class: 'stat', style: 'margin-bottom:var(--s4)' }, h('p', { class: 'stat-label' }, svg('check'), 'Practised out loud'), h('p', { class: 'stat-num' }, String(done), h('small', { text: ' of ' + rows.length })),
           h('div', { class: 'dots', 'aria-hidden': 'true' }, rows.map(r => h('span', { class: m.practiced.indexOf(r.skill) >= 0 ? 'on' : '' })))),
-        h('div', { class: 'card' }, items.length ? items : h('p', { class: 'card-body muted', text: 'This application has no requirements yet.' })));
+        h('div', { class: 'story-groups' }, items.length ? items : h('p', { class: 'card card-body muted', text: 'This application has no requirements yet.' })));
     }
     paint();
   }

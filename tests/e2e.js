@@ -104,8 +104,8 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   await p.click('.chip-btn:has-text("Marketing analyst")');
   await p.waitForSelector('.req');
   ok('offer read: 6 requirements', (await p.$$('.req')).length === 6);
-  ok('the offer is marked with the highlighter', (await p.$$('.offer-text mark')).length === 6);
-  ok('optional skill marked apart', (await p.$$('.offer-text mark.is-optional')).length === 1);
+  ok('the offer is shown as a job post, marked with the highlighter (same as the demo)', (await p.$$('.offer-paper.job-post mark')).length === 6 && await p.isVisible('.offer-paper .jp-title'));
+  ok('optional skill marked apart', (await p.$$('.offer-paper mark.is-optional')).length === 1);
   ok('next step shown before saving', (await p.textContent('#next-title')).includes('Add the result'));
   await p.click('#save-check');
   await p.waitForURL(/check\.html\?id=/);
@@ -139,7 +139,8 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   await p.click('a:has-text("Interview sheet")');
   await p.waitForSelector('.qa');
   ok('interview: one question per requirement', (await p.$$('.qa')).length === 7);
-  ok('STAR uses the real project', (await p.textContent('.qa')).includes('Used by 4 classmates'));
+  ok('STAR uses the real project, once per story', (await p.textContent('.story-group[open]')).includes('Used by 4 classmates'));
+  ok('one story answers several questions', await p.$$eval('.story-group', gs => gs.some(g => g.querySelectorAll('.qa').length >= 2)));
   await p.check('.qa >> nth=0 >> input[type=checkbox]');
   await p.waitForTimeout(500);
   st = await state();
@@ -289,8 +290,11 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   ok('demo: Ctrl+V reads your own offer', (await p2.textContent('.jp-title')).includes('Sales Assistant') && (await p2.textContent('#demo-result h3')).includes('asks for'));
   await p2.click('#demo-tabs button:has-text("Marketing analyst")');
   const before = await p2.textContent('.next h4');
-  await p2.check('input[name="ans-excel"][value="partly"]', { force: true });
-  ok('demo: the next step follows your answers', (await p2.textContent('.next h4')) !== before && (await p2.textContent('.next h4')).includes('Excel'));
+  ok('demo: starts with Lucía’s real mix, not "0 of 6"', before.includes('Campaign tracker') && (await p2.textContent('.demo-summary')).includes('3 proven') && (await p2.textContent('.next')).includes('quickest win'));
+  await p2.check('input[name="ans-excel"][value="proven"]', { force: true });
+  await p2.check('input[name="ans-reporting"][value="proven"]', { force: true });
+  ok('demo: the next step follows your answers', (await p2.textContent('.next h4')) !== before && (await p2.textContent('.next h4')).includes('Apply now'));
+  ok('demo: explains what "with a result" means', (await p2.textContent('.demo-legend')).includes('a number or an outcome'));
   await Promise.all([p2.waitForURL(/signup\.html\?from=demo/), p2.click('.demo-cta a')]);
   ok('demo: signup says the offer comes along', (await p2.textContent('#signup-note')).includes('demo offer'));
   await p2.fill('#su-email', 'marc@example.com'); await p2.fill('#su-pass', PASS);
@@ -341,6 +345,9 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   await m.click('.stage-jump button:has-text("Interview")'); await m.waitForTimeout(900);
   ok('phone: a chip takes you to its stage', await m.$eval('.board', e => e.scrollLeft > 100) && await m.getAttribute('.stage-jump button:has-text("Interview")', 'aria-current') === 'true');
   ok('phone: app pages have no sideways scroll', await noSideways());
+  await m.click('.seg >> text=List'); await m.waitForTimeout(300);
+  ok('phone: the list view is cards, not a squeezed table', await m.$eval('.apps-table tr', e => getComputedStyle(e).display === 'grid') && await noSideways() && await m.$eval('.apps-table td a', e => e.getBoundingClientRect().height < 50));
+  await m.click('.seg >> text=Board'); await m.waitForTimeout(300);
   const appHref = await m.getAttribute('.app-card h3 a', 'href');
   await m.goto(S + 'app/' + appHref); await ready(m);
   const order = await m.evaluate(() => ({ req: document.querySelector('.req').getBoundingClientRect().top, offer: document.querySelector('.offer-paper').getBoundingClientRect().top }));
@@ -355,6 +362,40 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   const save = await m.$eval('#save-check', e => ({ pos: getComputedStyle(e).position, bottom: e.getBoundingClientRect().bottom, h: e.getBoundingClientRect().height }));
   ok('phone: "Save as application" waits low, above the tab bar', save.pos === 'fixed' && save.bottom < 760 && save.bottom > 600 && save.h >= 44);
   await m.context().close();
+
+  /* 16. v4: what the plan changed */
+  const v = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  v.on('pageerror', e => errors.push('v4: ' + e.message));
+  await v.goto(S + 'index.html'); await v.waitForSelector('.demo-item');
+  ok('home: no badge above the title, no statistics band, no numbered steps', !(await v.$('.hero .pill')) && !(await v.$('#gap-title')) && !(await v.$('.step-n')) && !(await v.$('.sc-n')));
+  ok('home: one line of proof next to the promise, with its source', (await v.textContent('.hero-proof')).includes('NACE'));
+  ok('home: a path with arrows instead of 1-2-3', (await v.$$('#story-flow .flow-node')).length === 4);
+  await v.goto(S + 'how-it-works.html');
+  ok('FAQ: no second price list, it links to pricing', !(await v.textContent('main')).includes('9,900') && !!(await v.$('main a[href="pricing.html"]')));
+  await v.goto(S + 'universities.html');
+  ok('universities: the page is the monthly report', await v.isVisible('.report-sheet') && (await v.$$('.rs-bars li')).length === 5 && !(await v.$('.cards-3')));
+  await v.click('#uni-form button[type=submit]');
+  ok('universities: errors next to the fields', await v.isVisible('#u-name-error'));
+  await v.fill('#u-name', 'Marta Ruiz'); await v.fill('#u-email', 'marta@uni.edu'); await v.fill('#u-uni', 'ESIC University');
+  await v.click('#uni-form button[type=submit]'); await v.waitForSelector('#uni-done:not([hidden])');
+  st = await state();
+  ok('universities: the demo request is really saved', st.demoRequests.length === 1 && st.demoRequests[0].email === 'marta@uni.edu');
+  await v.goto(S + 'signup.html');
+  await v.fill('#su-email', 'v4@example.com'); await v.fill('#su-pass', PASS);
+  await Promise.all([v.waitForURL(/app\//), v.click('#signup-form button[type=submit]')]); await ready(v);
+  ok('new user: Today shows one thing, the welcome (no empty cards)', await v.isVisible('.onboard') && !(await v.$('.stats')) && !(await v.$('.grid-2')));
+  ok('one name for one action: "Check an offer"', !(await v.textContent('body')).match(/New check|Check a job/) && (await v.textContent('.side-new')).includes('Check an offer'));
+  ok('one search box: Jump to opens from inside it', !(await v.$('.cmdk-btn')) && !!(await v.$('.search .search-jump')));
+  await v.click('.search-jump'); await v.waitForSelector('.cmdk[open]');
+  ok('the Ctrl K button opens Jump to', await v.isVisible('.cmdk[open]'));
+  await v.keyboard.press('Escape');
+  await v.click('text=Load example data'); await v.waitForSelector('.step-row');
+  const todayOrder = await v.evaluate(() => ({ line: !!document.querySelector('.onboard-line'), big: !!document.querySelector('.onboard'), weekFirst: document.querySelector('.grid-2').compareDocumentPosition(document.querySelector('.stats')) & Node.DOCUMENT_POSITION_FOLLOWING }));
+  ok('Today with data: set-up is one line, this week comes before the numbers', todayOrder.line && !todayOrder.big && !!todayOrder.weekFirst);
+  await v.goto(S + 'app/check.html'); await ready(v);
+  await v.click('.chip-btn >> nth=0'); await v.waitForSelector('#save-check');
+  ok('a draft has one main button: Save', await v.$eval('#save-check', e => e.classList.contains('btn-primary')) && !(await v.$('.next .btn-primary')));
+  await v.context().close();
 
   ok('no JavaScript errors or alerts', errors.length === 0, errors.join(' | '));
   } catch (e) {

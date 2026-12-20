@@ -122,12 +122,8 @@ how = f'''    <section class="page-hero">
       </ul>
 
       <h2 id="h-plans">Plans</h2>
-      <div class="cards-3">
-        <div><h3>Free</h3><p class="figure-num" style="font-size:var(--fs-3xl)">€0</p><p>The demo without an account, and one real offer with all its tools. Forever.</p></div>
-        <div><h3>Season pass</h3><p class="figure-num" style="font-size:var(--fs-3xl)">€19</p><p>Once, VAT included. 3 months of unlimited checks, applications and interview sheets. It does not renew by itself.</p></div>
-        <div><h3>University licence</h3><p class="figure-num" style="font-size:var(--fs-3xl)">€9,900</p><p>Per year + VAT. The season pass for every student, plus a monthly report for the careers office.</p></div>
-      </div>
-      <p style="margin-top:var(--s4)"><a class="arrow-link" href="pricing.html">See every plan side by side<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a></p>
+      <p>Free for one real offer; €19 once for a whole internship season; free for every student when the university has a licence. Every plan, side by side, is on one page, so the numbers never disagree.</p>
+      <p style="margin-top:var(--s4)"><a class="arrow-link" href="pricing.html">See the plans and prices<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a></p>
 
       <h2 id="h-faq">Questions</h2>
       <div class="faq">
@@ -150,48 +146,87 @@ uni = '''    <section class="page-hero">
       <div class="wrap">
         <p class="eyebrow">For university careers offices</p>
         <h1 class="h-section" style="margin-top:12px">See what your students can prove,<br><span class="h-quiet">before they apply.</span></h1>
-        <p class="lead">CareerOS helps your students prepare for one real offer at a time, with their own projects. Your office sees what they most often cannot prove yet, without names.</p>
-        <div class="hero-actions"><a class="btn btn-primary btn-l" href="#book">Book a 20-minute demo</a><a class="btn btn-secondary btn-l" href="index.html#demo">Try the student check</a></div>
+        <p class="lead">CareerOS helps your students prepare for one real offer at a time, with their own projects. Every month your office gets a report of what they most often cannot prove yet, without names.</p>
+        <div class="hero-actions"><a class="btn btn-primary btn-l" href="#book">Book a 20-minute demo</a><a class="btn btn-secondary btn-l" href="#report">See an example report</a></div>
       </div>
     </section>
-    <div class="wrap section">
-      <h2 class="h-section" style="font-size:var(--fs-2xl)">What your office gets</h2>
-      <div class="cards-3">
-        <div><h3>Better interviews</h3><p class="muted">Students arrive with real examples, in STAR order, not general answers.</p></div>
-        <div><h3>A monthly report</h3><p class="muted">The skills your students most often cannot prove, without names. Where to put the next workshop.</p></div>
-        <div><h3>Less CV review time</h3><p class="muted">More time on the one thing each student should do next.</p></div>
-      </div>
 
-      <div class="unis-card" style="margin-top:var(--s8)">
-        <div>
-          <h2 class="h-section" style="font-size:var(--fs-2xl)">Example: what your office would see</h2>
-          <p class="lead" style="margin-top:var(--s3)">Names appear only if a student decides to share a check. Idea for a workshop: “Show the result”, one hour to add a number to a class project.</p>
+    <div class="wrap section" id="report">
+      <h2 class="h-section" style="font-size:var(--fs-2xl)">The report your office gets every month</h2>
+      <p class="lead" style="margin-top:var(--s3);max-width:62ch">Built from the checks your students make. No names: a group with fewer than 10 students is hidden, and a name only appears if a student decides to share a check.</p>
+
+      <article class="report-sheet draw" aria-labelledby="rs-title">
+        <header class="rs-head">
+          <div>
+            <p class="rs-kicker">CareerOS · Monthly report</p>
+            <h3 id="rs-title">Business and Marketing · November 2026</h3>
+          </div>
+          <span class="tag">Demo data</span>
+        </header>
+        <p class="rs-sum"><b>120 students</b> checked <b>312 real offers</b> this month. Most of what they could not prove was not a missing skill: it was a project with no result.</p>
+
+        <div class="rs-grid">
+          <section aria-labelledby="rs-a">
+            <h4 id="rs-a">What they most often could not prove</h4>
+            <p class="rs-key"><span class="rs-dot is-partly"></span>Partly proven (a project, no result) <span class="rs-dot is-missing"></span>Missing</p>
+            <ul class="rs-bars" role="list">
+              <li><span class="rs-name">Presenting results</span><span class="rs-bar" aria-hidden="true"><i class="is-partly" style="--w:31"></i><i class="is-missing" style="--w:15"></i></span><span class="rs-num">46 students<small>31 partly · 15 missing</small></span></li>
+              <li><span class="rs-name">Reporting</span><span class="rs-bar" aria-hidden="true"><i class="is-partly" style="--w:27"></i><i class="is-missing" style="--w:14"></i></span><span class="rs-num">41 students<small>27 partly · 14 missing</small></span></li>
+              <li><span class="rs-name">Excel</span><span class="rs-bar" aria-hidden="true"><i class="is-partly" style="--w:9"></i><i class="is-missing" style="--w:14"></i></span><span class="rs-num">23 students<small>9 partly · 14 missing</small></span></li>
+              <li><span class="rs-name">SQL</span><span class="rs-bar" aria-hidden="true"><i class="is-partly" style="--w:3"></i><i class="is-missing" style="--w:16"></i></span><span class="rs-num">19 students<small>3 partly · 16 missing</small></span></li>
+              <li><span class="rs-name">Teamwork</span><span class="rs-bar" aria-hidden="true"><i class="is-partly" style="--w:10"></i><i class="is-missing" style="--w:2"></i></span><span class="rs-num">12 students<small>10 partly · 2 missing</small></span></li>
+            </ul>
+          </section>
+          <section aria-labelledby="rs-b">
+            <h4 id="rs-b">By degree</h4>
+            <div class="rs-table-wrap">
+              <table class="rs-table">
+                <thead><tr><th scope="col">Degree</th><th scope="col">Students</th><th scope="col">Most often missing</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Marketing</th><td>48</td><td>Presenting results</td></tr>
+                  <tr><th scope="row">Business Administration</th><td>40</td><td>Reporting</td></tr>
+                  <tr><th scope="row">Digital Business</th><td>25</td><td>SQL</td></tr>
+                  <tr class="is-hidden"><th scope="row">Tourism</th><td>7</td><td>Hidden: fewer than 10 students</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
-        <figure class="uni-report">
-          <figcaption><b>Checks where it was missing (120 checks)</b><span class="tag">Demo data</span></figcaption>
-          <ul role="list">
-            <li><span>Presenting results · 46 of 120</span><i style="--w:38%"></i></li>
-            <li><span>Reporting · 41 of 120</span><i style="--w:34%"></i></li>
-            <li><span>Excel · 23 of 120</span><i style="--w:19%"></i></li>
-            <li><span>Teamwork · 9 of 120</span><i style="--w:8%"></i></li>
-          </ul>
-        </figure>
-      </div>
 
-      <div class="grid-split" style="display:grid;gap:var(--s6);margin-top:var(--s8);align-items:start">
+        <div class="rs-action">
+          <p class="rs-kicker">Suggested workshop</p>
+          <p><b>“Show the result”, one hour.</b> Each student adds a number or an outcome to one class project. 31 students could turn Presenting results from partly proven to proven.</p>
+          <p class="pen-note rs-pen" aria-hidden="true">next workshop</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="wrap section-tight">
+      <h2 class="h-section" style="font-size:var(--fs-2xl)">How a pilot works</h2>
+      <ol class="flow flow-cards" aria-label="A six-week pilot">
+        <li><b>Week 1</b><span>We set up a code for your students and show your team the report (one hour).</span></li>
+        <li><b>Weeks 2 to 5</b><span>Students check real offers from your job board and link their own projects.</span></li>
+        <li><b>Week 6</b><span>Your first report, and the workshop it points to.</span></li>
+      </ol>
+    </div>
+
+    <div class="wrap section">
+      <div class="grid-split" style="display:grid;gap:var(--s6);align-items:start">
         <div class="price">
           <p class="eyebrow" style="color:var(--night-muted)">Price</p>
           <p class="figure-num">€9,900</p>
           <p>Per year, per university, + VAT. The season pass for all your students (free for them), the monthly report, and one training session for your team. The same as about 520 season passes. Prices are a proposal for this student project.</p>
+          <p class="price-why">What changes for your office: students arrive at interviews with real examples in STAR order, and your team spends less time on general CV reviews.</p>
         </div>
         <form class="form-card" id="uni-form" novalidate aria-labelledby="book">
           <h2 id="book" style="font-size:var(--fs-xl);letter-spacing:-.02em">Book a 20-minute demo</h2>
-          <div class="field"><label class="label" for="u-name">Your name</label><input class="input" id="u-name" autocomplete="name" required aria-describedby="u-name-error"><p class="error" id="u-name-error" hidden>Please write your name.</p></div>
-          <div class="field"><label class="label" for="u-email">Work email</label><input class="input" id="u-email" type="email" autocomplete="email" required aria-describedby="u-email-error"><p class="error" id="u-email-error" hidden>This email looks incomplete. Example: name@university.edu</p></div>
-          <div class="field"><label class="label" for="u-uni">University</label><input class="input" id="u-uni" autocomplete="organization" required aria-describedby="u-uni-error"><p class="error" id="u-uni-error" hidden>Please write the name of your university.</p></div>
+          <div class="field"><label class="label" for="u-name">Your name</label><input class="input" id="u-name" autocomplete="name" maxlength="120" required aria-describedby="u-name-error"><p class="error" id="u-name-error" hidden>Please write your name.</p></div>
+          <div class="field"><label class="label" for="u-email">Work email</label><input class="input" id="u-email" type="email" inputmode="email" autocomplete="email" maxlength="200" required aria-describedby="u-email-error"><p class="error" id="u-email-error" hidden>This email looks incomplete. Example: name@university.edu</p></div>
+          <div class="field"><label class="label" for="u-uni">University</label><input class="input" id="u-uni" autocomplete="organization" maxlength="160" required aria-describedby="u-uni-error"><p class="error" id="u-uni-error" hidden>Please write the name of your university.</p></div>
           <button class="btn btn-primary btn-l" type="submit">Book a demo</button>
-          <p class="form-alert is-ok" id="uni-done" tabindex="-1" hidden>Thank you. This is a student project: no email is sent, but this is where your request would go.</p>
-          <p class="small muted">We only use these details to answer you.</p>
+          <p class="form-alert is-ok" id="uni-done" tabindex="-1" hidden>Request saved. We will answer at your work email to find a time.</p>
+          <p class="form-alert is-error" id="uni-fail" tabindex="-1" role="alert" hidden>We could not send it. Check your connection and try again.</p>
+          <p class="small muted">Saved in our database in the EU and used only to answer you.</p>
         </form>
       </div>
     </div>'''

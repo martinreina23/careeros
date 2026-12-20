@@ -12,6 +12,7 @@ const users = new Map();      // id -> {id,email,password,meta,confirmed}
 const tokens = new Map();     // access -> {uid, exp}
 const refreshes = new Map();  // refresh -> uid
 const tables = { projects: [], checks: [] };
+const demoRequests = [];
 const log = [];
 
 const rid = () => crypto.randomBytes(16).toString('hex');
@@ -55,7 +56,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204);
 
   // Test helpers (not part of Supabase)
-  if (path === '/__test/state') return send(res, 200, { users: [...users.values()].map(u => ({ id: u.id, email: u.email, confirmed: u.confirmed })), projects: tables.projects, checks: tables.checks, log });
+  if (path === '/__test/state') return send(res, 200, { users: [...users.values()].map(u => ({ id: u.id, email: u.email, confirmed: u.confirmed })), projects: tables.projects, checks: tables.checks, demoRequests, log });
   if (path === '/__test/expire') { tokens.forEach(t => { t.exp = now() - 10; }); return send(res, 200, { ok: true }); }
   if (path === '/__test/link') {
     const u = byEmail(url.searchParams.get('email'));
@@ -107,6 +108,15 @@ const server = http.createServer(async (req, res) => {
   }
   if (path === '/auth/v1/logout') return send(res, 204);
   if (path === '/auth/v1/recover') return send(res, 200, {});
+
+  // ---- Demo requests: insert only, for anyone with the public key ----
+  if (path === '/rest/v1/demo_requests') {
+    if (req.method !== 'POST') return send(res, 401, { code: '42501', message: 'permission denied for table demo_requests' });
+    const r = body || {};
+    if (!(r.name && r.email && r.university && String(r.email).indexOf('@') > 0)) return send(res, 400, { code: '23514', message: 'check constraint' });
+    demoRequests.push({ name: r.name, email: r.email, university: r.university, created_at: new Date().toISOString() });
+    return send(res, 201);
+  }
 
   // ---- REST with Row Level Security ----
   const u = authUser(req);

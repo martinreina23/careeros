@@ -4,7 +4,6 @@
 NAV = [
   ('today', 'index.html', 'today', 'Today', ''),
   ('applications', 'applications.html', 'board', 'Applications', 'apps'),
-  ('check', 'check.html', 'scan', 'Check a job', ''),
   ('interview', 'interview.html', 'interview', 'Interview prep', ''),
   ('proof', 'proof.html', 'folder', 'My proof', 'proof'),
 ]
@@ -19,6 +18,7 @@ def shell(page, title, desc, main):
         f'    <a href="{href}"{" aria-current=\"page\"" if key == page else ""}><svg class="icon" aria-hidden="true"><use href="#i-{ic}"></use></svg>{label}</a>'
         for key, href, ic, label in TABS)
     settings_cur = ' aria-current="page"' if page == 'settings' else ''
+    check_cur = ' aria-current="page"' if page == 'check' else ''
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,7 +51,7 @@ def shell(page, title, desc, main):
         <a class="logo" href="../index.html"><svg class="logo-mark" aria-hidden="true"><use href="#i-mark"></use></svg>CareerOS</a>
         <button class="btn btn-ghost btn-icon side-close" type="button" data-action="close-menu" aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
       </div>
-      <a class="btn btn-primary side-new" href="check.html"><svg aria-hidden="true"><use href="#i-plus"></use></svg>New check</a>
+      <a class="btn btn-primary side-new" href="check.html"{check_cur}><svg aria-hidden="true"><use href="#i-plus"></use></svg>Check an offer</a>
       <nav aria-label="App">
         <p class="side-group">Your job search</p>
         <ul role="list">
@@ -78,10 +78,9 @@ def shell(page, title, desc, main):
         <form class="search" role="search" action="applications.html">
           <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
           <label class="visually-hidden" for="q">Search your applications</label>
-          <input class="search-input" id="q" name="q" type="search" placeholder="Search applications" autocomplete="off" enterkeyhint="search">
-          <kbd aria-hidden="true">/</kbd>
+          <input class="search-input" id="q" name="q" type="search" placeholder="Search or jump to…" autocomplete="off" enterkeyhint="search">
+          <button class="search-jump" type="button" data-action="open-cmdk" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Jump to a page, an application or a guide (Ctrl K)">Ctrl K</button>
         </form>
-        <button class="cmdk-btn" type="button" data-action="open-cmdk" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>Jump to<kbd aria-hidden="true">Ctrl K</kbd></button>
         <div class="topbar-right">
           <span class="save-state" id="save-state" role="status" aria-live="polite"></span>
           <a class="avatar-link" href="settings.html" aria-label="Your account settings"><span class="avatar" data-user="initials" aria-hidden="true"></span></a>
@@ -131,15 +130,15 @@ SK = '<div class="stats">' + '<span class="skeleton sk-stat"></span>' * 4 + '</d
 pages = {
  'index': ('today', 'Today', 'Your week in CareerOS: one step for each application, your deadlines and what you still cannot prove.', f'''        <div class="page-head">
           <div><span class="date" id="today-date"></span><h1 id="hello">Your week</h1><p id="hello-sub">One step for each application, your deadlines, and what you still cannot prove.</p></div>
-          <div class="head-actions"><a class="btn btn-primary" href="check.html"><svg aria-hidden="true"><use href="#i-plus"></use></svg>Check a job</a></div>
+          <div class="head-actions"><a class="btn btn-secondary" href="check.html"><svg aria-hidden="true"><use href="#i-plus"></use></svg>Check an offer</a></div>
         </div>
         <div id="view" aria-busy="true">{SK}</div>'''),
  'applications': ('applications', 'Applications', 'Every offer you checked, by stage: preparing, applied, interview, offer.', f'''        <div class="page-head">
           <div><h1>Applications</h1><p id="apps-sub">Every offer you checked, with its stage, deadline and next step.</p></div>
-          <div class="head-actions"><a class="btn btn-primary" href="check.html"><svg aria-hidden="true"><use href="#i-plus"></use></svg>New check</a></div>
+          <div class="head-actions"><a class="btn btn-secondary" href="check.html"><svg aria-hidden="true"><use href="#i-plus"></use></svg>Check an offer</a></div>
         </div>
         <div id="view" aria-busy="true">{SK}</div>'''),
- 'check': ('check', 'Check a job', 'Paste one job offer, link your proof to each requirement and get one next step.', f'''        <div id="view" aria-busy="true"><span class="skeleton sk-line" style="width:40%;margin-bottom:24px"></span><div class="check-grid"><span class="skeleton sk-card" style="height:420px"></span><span class="skeleton sk-card" style="height:420px"></span></div></div>'''),
+ 'check': ('check', 'Check an offer', 'Paste one job offer, link your proof to each requirement and get one next step.', f'''        <div id="view" aria-busy="true"><span class="skeleton sk-line" style="width:40%;margin-bottom:24px"></span><div class="check-grid"><span class="skeleton sk-card" style="height:420px"></span><span class="skeleton sk-card" style="height:420px"></span></div></div>'''),
  'interview': ('interview', 'Interview prep', 'For each requirement: the question you may hear and your real example in STAR order.', f'''        <div id="view" aria-busy="true"><span class="skeleton sk-line" style="width:40%;margin-bottom:24px"></span><span class="skeleton sk-card" style="height:360px"></span></div>'''),
  'proof': ('proof', 'My proof', 'Your class projects, jobs and courses, and the skills each one proves.', f'''        <div class="page-head">
           <div><h1>My proof</h1><p>Class projects, jobs and courses. A project with a result proves its skills.</p></div>

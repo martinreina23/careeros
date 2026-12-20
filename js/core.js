@@ -298,7 +298,7 @@
         skill: partly.skill,
         projectId: partly.project.id,
         title: 'Add the result to “' + partly.project.name + '”.',
-        why: listText(same) + (many ? ' are' : ' is') + ' partly proven. A result, like a number or an outcome, makes ' + (many ? 'them' : 'it') + ' proven.',
+        why: listText(same) + (many ? ' are' : ' is') + ' partly proven. A result, like a number or an outcome, makes ' + (many ? 'them' : 'it') + ' proven. It comes first because it is the quickest win.',
         time: 'About 5 minutes',
         action: 'Add the result now'
       };
@@ -310,7 +310,9 @@
         type: 'task',
         skill: missing.skill,
         title: TASKS[missing.skill] || 'Find one project that shows ' + label(missing.skill) + '.',
-        why: label(missing.skill) + ' is missing. Already did something that shows it? Add it with the button. If not, this task gives you a first proof.',
+        why: (missingRows.length > 1
+          ? label(missing.skill) + (QUICK[missing.skill] ? ' is the quickest of your ' + missingRows.length + ' missing skills (' + QUICK[missing.skill].toLowerCase() + ').' : ' is the first of your ' + missingRows.length + ' missing skills.')
+          : label(missing.skill) + ' is missing.') + ' Already did something that shows it? Add it with the button. If not, this task gives you a first proof.',
         time: QUICK[missing.skill] || 'One or two evenings',
         action: 'Add a project for it'
       };
@@ -326,6 +328,55 @@
     };
   }
 
+  /* An offer shown as a job post: title, company, headings, bullets, and
+     what CareerOS found marked with the highlighter. One builder for the
+     demo and the app, so the demo never promises a look the app lacks.
+     marks: [{ skill, optional }]. Returns [header, body] elements. */
+  function offerPost(text, marks, level) {
+    const hn = Math.min(5, Math.max(2, level || 3));   // heading level, so the page outline stays in order
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+    const lines = String(text || '').split('\n');
+    const optional = {};
+    marks.forEach(r => { optional[r.skill] = r.optional; });
+    const done = new Set();
+    let n = 0;
+    const marked = line => {
+      const frag = document.createDocumentFragment();
+      const ranges = [];
+      marks.forEach(r => {
+        const id = r.skill;
+        if (done.has(id) || !SKILL[id]) return;
+        let best = null;
+        SKILL[id].re.forEach(re => { const m = re.exec(line); if (m && (!best || m.index < best.a)) best = { a: m.index, b: m.index + m[0].length, id: id }; });
+        if (best && !ranges.some(x => best.a < x.b && x.a < best.b)) { ranges.push(best); done.add(id); }
+      });
+      ranges.sort((x, y) => x.a - y.a);
+      let at = 0;
+      ranges.forEach(r => { frag.append(line.slice(at, r.a)); const m = el('mark', optional[r.id] ? 'is-optional' : '', line.slice(r.a, r.b)); m.style.setProperty('--i', n++); frag.append(m); at = r.b; });
+      frag.append(line.slice(at));
+      return frag;
+    };
+    const head = el('header', 'jp-head');
+    const title = (lines[0] || 'Job offer').trim(), company = (lines[1] || '').trim();
+    const names = el('div');
+    names.append(el('h' + hn, 'jp-title', title), el('p', 'jp-meta', company.replace(/\.?\s*Fictional company for this demo\.?/i, '')));
+    head.append(el('span', 'jp-logo', (company || title).charAt(0).toUpperCase()), names);
+    const body = el('div', 'jp-body');
+    let list = null;
+    lines.slice(2).forEach(raw => {
+      const line = raw.trim();
+      if (!line) { list = null; return; }
+      if (/^[-*•·]/.test(line)) {
+        if (!list) { list = el('ul'); body.append(list); }
+        const li = el('li'); li.append(marked(line.replace(/^[-*•·]\s*/, ''))); list.append(li);
+      } else if (/:$/.test(line) || (line.split(/\s+/).length <= 5 && !/[.]$/.test(line))) {
+        list = null; body.append(el('h' + (hn + 1), null, line.replace(/:$/, '')));
+      } else { list = null; const para = el('p'); para.append(marked(line)); body.append(para); }
+    });
+    if (/Fictional company/i.test(text)) body.append(el('p', 'jp-note', 'Fictional company, for this demo.'));
+    return [head, body];
+  }
+
   /* Applications: each saved check is one application. */
   const STAGES = [
     { id: 'preparing', label: 'Preparing' },
@@ -337,7 +388,7 @@
   const stageLabel = id => (STAGES.find(x => x.id === id) || STAGES[0]).label;
 
   window.CareerCore = {
-    SKILLS, SKILL, label, QUICK, QUESTIONS, TASKS, SAMPLE_OFFER, SAMPLES, EXAMPLE_PROJECTS, STAGES, stageLabel,
+    SKILLS, SKILL, label, QUICK, QUESTIONS, TASKS, SAMPLE_OFFER, SAMPLES, EXAMPLE_PROJECTS, STAGES, stageLabel, offerPost,
     detectSkills, titleOf, companyOf, projectsFor, autoLink, statusOf, buildRows, countStatus, summaryText, nextStep,
     listText, lowerFirst, endDot, isDay, toDay, fromDay, daysUntil, whenText, dayText
   };

@@ -14,6 +14,36 @@ Findings used:
 
 ---
 
+## 0000000. v4 (20 December 2026): fixes from a screen-by-screen review
+
+How we decided: we captured every screen (24 on desktop, 25 on a phone) and asked three questions in order: does it work (severity 0–4, Designing Websites That Work slide 36), is it clear in five seconds and does it say what to do next (slides 23, 24, 52, 58; CRO P3 · 04), and does it look made by AI (the 15 patterns Adrian Krebs counted in 500 Show HN sites). What already worked and the team liked (3D hero, the highlighter story, the stacked cards, the paper and pen look) was not touched. References: Linear (product shown real and specific, a path with arrows instead of numbers, the same structure in every view) and Attio (one full scene with specific data).
+
+| # | Element | Problem we found | Rule / source | How we check it |
+|---|---|---|---|---|
+| A1 | Applications, list view on a phone: each application is a card | The table was squeezed: titles in 5 lines, deadline cut | CSS·JS 22 (360 px) | Test on a phone: rows are cards, no sideways scroll |
+| A2 | Universities form saves the request (Supabase table `demo_requests`, insert only, no reads from the web) | It sent nothing, and said "we only use these details to answer you" | Heuristic 1; honest forms (CRO P2) | Test: the request is in the database |
+| A3 | Demo starts with Lucía's answers (from the app's example projects); the next step says why it is that one | It started at "0 of 6" and suggested English without saying why | Heuristic 2; tone (first impression) | Test: "3 proven", "quickest win" |
+| A4 | The app shows the offer as a job post, built by the same code as the demo (`core.js offerPost`) | The demo promised a look the app did not have | Heuristic 4 | Test: job post with marks in the app |
+| A5 | One name, "Check an offer"; one main button per screen | 3 names for one action ("New check", "Check a job", "Check an offer") | Labels (slide 52); heuristic 4 | Test: the old names are gone |
+| A6 | One search box; "Ctrl K" inside it opens Jump to | Two search controls side by side | Heuristic 8 | Test: the button opens Jump to |
+| A7 | A draft has one main button: Save | Two main buttons on an unsaved check | CRO P3 · 04 (one action) | Test |
+| B1 | A new user's Today shows only the welcome | 6 empty cards | Empty states that say what to do (slides 23-24) | Test |
+| B2 | Today: set-up shrinks to one line; this week comes first, the numbers last | The welcome took the first phone screen | One job per page | Test |
+| B3 | Interview sheet grouped by project: one story answers several questions | 6 questions open, the same project repeated | Heuristic 8 | Test |
+| B4 | Universities page built around the monthly report (demo data), a 6-week pilot and the real form | A template: 3 equal cards, price, form; the buyer never saw the report | Krebs (templated grid); F4 (the university pays) | Test: report on the page |
+| B5 | FAQ links to pricing instead of repeating it | Two price lists that could disagree | Heuristic 4 | Test |
+| B6 | One line explains "with a result" in the demo | The three answers were not explained | Heuristic 10 | Test |
+| C1 | Hero: no badge above the title; audience in the subtitle; one line of proof (NACE) next to the promise | Krebs pattern 13; ticks were features, not proof | Hero anatomy (slide 58: proof next to the claim) | Test |
+| C2 | Statistics band removed (its data is in the hero) | Krebs pattern 9 | — | Test |
+| C3 · C4 | A path with arrows (Offer → Proof → Next step → Interview) that lights up as you scroll; cards named, not numbered | Numbered steps twice (Krebs pattern 12) | Linear's map instead of numbers | Test |
+| C5 | "Your next step", not capitals | Krebs pattern 11 | — | Read |
+| C6 | Grey second line kept only where it adds (2 on the home page); titles wrap evenly (`text-wrap: balance`) | The same formula in every section | — | Read |
+| C7 · C8 | Hand notes at most one per screen; "no score" said once | Repetition reads as generated | Slide 28 (script: one accent line) | Read |
+
+Result: the home page has 0 clear Krebs patterns (2 borderline: the hero glow and the frosted header). Tests 128 of 128; axe 0 problems at 1440 and 390 (touch); no small targets at 360-768 px; Lighthouse mobile home 99 · 100 · 100 · 100 (CLS 0), universities 100 · 100 · 100 · 100; W3C 0 errors.
+
+Before publishing: run `supabase/schema.sql` again in the Supabase SQL editor (it adds `demo_requests`; it can be run more than once). Until then the form says it could not send.
+
 ## 000000. v3.4 (19 December 2026): built for the phone first
 
 Arnau's mobile rules: *at 360 px, no sideways scroll and touch targets of 44 px or more* (CSS·JS slide 22); main action within thumb reach, less typing, no intrusive pop-ups, test on real devices (CRO P3, slide 13); targets of 44 × 44 (CRO P3, 9.2). Deliverable: three screenshots and CLS (`docs/responsive/`).

@@ -76,3 +76,24 @@ $$;
 
 revoke execute on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- ------------------------------------------------------------------
+-- Demo requests from university careers offices (universities.html).
+-- Anyone can send one; nobody can read them through the API.
+-- The team reads them in the dashboard: Table Editor -> demo_requests.
+-- No sequence (uuid key), so insert is the only right anon needs.
+-- ------------------------------------------------------------------
+create table if not exists public.demo_requests (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  name text not null check (char_length(name) between 1 and 120),
+  email text not null check (char_length(email) between 3 and 200 and position('@' in email) > 1),
+  university text not null check (char_length(university) between 1 and 160)
+);
+alter table public.demo_requests enable row level security;
+revoke all on public.demo_requests from anon, authenticated;
+grant insert on public.demo_requests to anon, authenticated;
+drop policy if exists "anyone can send a demo request" on public.demo_requests;
+create policy "anyone can send a demo request" on public.demo_requests
+  for insert to anon, authenticated with check (true);
+

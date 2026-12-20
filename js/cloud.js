@@ -275,6 +275,12 @@
       await dataRequest('/rest/v1/checks?user_id=eq.' + encodeURIComponent(uid()), { method: 'DELETE' });
       await dataRequest('/rest/v1/projects?user_id=eq.' + encodeURIComponent(uid()), { method: 'DELETE' });
     },
+    // Careers offices asking for a demo. Anyone may write a request; nobody can
+    // read them through the web (only the team, in the Supabase dashboard).
+    requestDemo(r) {
+      if (!enabled) return Promise.reject(new CloudError('offline', MESSAGES.network, 0));
+      return request('/rest/v1/demo_requests', { method: 'POST', auth: false, headers: { Authorization: 'Bearer ' + KEY, Prefer: 'return=minimal' }, body: { name: r.name, email: r.email, university: r.university } });
+    },
     async deleteAccount() {
       await dataRequest('/rest/v1/rpc/delete_my_account', { method: 'POST', body: {} });
       setSession(null);

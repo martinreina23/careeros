@@ -152,9 +152,11 @@
       track('story_played');
     }
 
+    const nodes = $$('#story-flow [data-step]');
     function show(n) {
       stage.dataset.step = String(n);
       steps.forEach(s => s.classList.toggle('is-on', Number(s.dataset.step) === n));
+      nodes.forEach(x => x.classList.toggle('is-on', Number(x.dataset.step) === n));
       if (n >= 1 && !reduce) play(n > 1);
     }
     if (reduce) { stage.dataset.step = '3'; stage.classList.add('is-done'); steps.forEach(s => s.classList.add('is-on')); }
@@ -214,45 +216,9 @@
     function closeEdit() { demo.hidden = true; post.hidden = false; more.hidden = false; editBtn.hidden = false; fold(false); }
     editBtn.addEventListener('click', () => openEdit(current));
 
-    // The offer as a job post: title, company, headings, bullets; what CareerOS found is marked.
+    // The offer as a job post (the same builder as the app: core.js offerPost).
     function renderPost(text, found) {
-      const lines = text.split('\n');
-      const ids = found.map(r => r.id), optional = {};
-      found.forEach(r => { optional[r.id] = r.optional; });
-      const done = new Set();
-      let n = 0;
-      const marked = line => {
-        const frag = document.createDocumentFragment();
-        const ranges = [];
-        ids.forEach(id => {
-          if (done.has(id)) return;
-          let best = null;
-          C.SKILL[id].re.forEach(re => { const m = re.exec(line); if (m && (!best || m.index < best.index)) best = { a: m.index, b: m.index + m[0].length, id: id }; });
-          if (best && !ranges.some(r => best.a < r.b && r.a < best.b)) { ranges.push(best); done.add(id); }
-        });
-        ranges.sort((x, y) => x.a - y.a);
-        let at = 0;
-        ranges.forEach(r => { frag.append(line.slice(at, r.a)); const m = el('mark', optional[r.id] ? 'is-optional' : '', line.slice(r.a, r.b)); m.style.setProperty('--i', n++); frag.append(m); at = r.b; });
-        frag.append(line.slice(at));
-        return frag;
-      };
-      const head = el('header', 'jp-head');
-      const title = (lines[0] || 'Job offer').trim(), company = (lines[1] || '').trim();
-      head.append(el('span', 'jp-logo', (company || title).charAt(0).toUpperCase()), (() => { const d = el('div'); d.append(el('h3', 'jp-title', title), el('p', 'jp-meta', company.replace(/\.?\s*Fictional company for this demo\.?/i, ''))); return d; })());
-      const body = el('div', 'jp-body');
-      let list = null;
-      lines.slice(2).forEach(raw => {
-        const line = raw.trim();
-        if (!line) { list = null; return; }
-        if (/^[-*•·]/.test(line)) {
-          if (!list) { list = el('ul'); body.append(list); }
-          const li = el('li'); li.append(marked(line.replace(/^[-*•·]\s*/, ''))); list.append(li);
-        } else if (/:$/.test(line) || (line.split(/\s+/).length <= 5 && !/[.]$/.test(line))) {
-          list = null; body.append(el('h4', null, line.replace(/:$/, '')));
-        } else { list = null; const p = el('p'); p.append(marked(line)); body.append(p); }
-      });
-      if (/Fictional company/i.test(text)) body.append(el('p', 'jp-note', 'Fictional company, for this demo.'));
-      post.replaceChildren(head, body);
+      post.replaceChildren(...C.offerPost(text, found.map(r => ({ skill: r.id, optional: r.optional }))));
     }
 
     function show(text, how) {
@@ -267,7 +233,7 @@
       current = t;
       closeEdit();
       renderPost(t, found);
-      result(found);
+      result(found, how !== 'paste' && how !== 'typed');
       if (how) track('demo_offer_read', { requirements: found.length, how: how });
       return true;
     }
@@ -288,14 +254,25 @@
       show(t, 'paste');
     });
 
-    function result(found) {
+    // Lucía's projects (the app's example data) answer the sample offers, so the first
+    // result you see is a real mix, not "0 of 6". Your own offer starts empty.
+    const exampleFor = id => {
+      const ps = C.EXAMPLE_PROJECTS.filter(p => p.skills.indexOf(id) >= 0);
+      const done = ps.find(p => p.result);
+      return done ? { st: 'proven', p: done } : ps.length ? { st: 'partly', p: ps[0] } : { st: 'missing', p: null };
+    };
+    function result(found, preset) {
       const answers = {};
       const head = el('div');
-      head.append(el('h3', null, 'This offer asks for ' + found.length + ' things'), el('p', 'small muted', 'Be honest: can you prove each one with a project, a job or a course?'));
+      head.append(el('h3', null, 'This offer asks for ' + found.length + ' things'),
+        el('p', 'small muted', preset ? 'These are Lucía’s answers, from her own projects. Change them to yours.' : 'Be honest: can you prove each one with a project, a job or a course?'));
+      const legend = el('p', 'demo-legend small');
+      legend.append(el('b', null, 'With a result'), document.createTextNode(' = you can name a number or an outcome, like “used by 4 classmates”.'));
+      head.append(legend);
       const list = el('ul', 'demo-list');
       list.setAttribute('role', 'list');
       found.forEach((r, i) => {
-        answers[r.id] = 'missing';
+        answers[r.id] = preset ? exampleFor(r.id).st : 'missing';
         const li = el('li', 'demo-item');
         li.style.setProperty('--i', i);
         const fs = el('fieldset');
@@ -305,7 +282,7 @@
         [['proven', 'Yes, with a result'], ['partly', 'Yes, no result'], ['missing', 'Not yet']].forEach(([v, t]) => {
           const lab = el('label');
           const inp = el('input');
-          inp.type = 'radio'; inp.name = 'ans-' + r.id; inp.value = v; inp.checked = v === 'missing';
+          inp.type = 'radio'; inp.name = 'ans-' + r.id; inp.value = v; inp.checked = v === answers[r.id];
           inp.addEventListener('change', () => { answers[r.id] = v; paint(); });
           const sp = el('span', null, t); sp.dataset.v = v;
           lab.append(inp, sp);
@@ -330,7 +307,10 @@
       function paint() {
         const rows = found.map(r => {
           const st = answers[r.id];
-          const project = st === 'missing' ? null : { id: 'demo-' + r.id, name: 'your ' + C.label(r.id) + ' project', result: st === 'proven' ? 'yes' : '', skills: [r.id] };
+          const ex = exampleFor(r.id).p;
+          const project = st === 'missing' ? null : ex
+            ? { id: ex.id, name: ex.name, result: st === 'proven' ? 'yes' : '', skills: [r.id] }
+            : { id: 'demo-' + r.id, name: 'your ' + C.label(r.id) + ' project', result: st === 'proven' ? 'yes' : '', skills: [r.id] };
           return { skill: r.id, optional: r.optional, project: project, status: st };
         });
         const c = C.countStatus(rows);
@@ -342,7 +322,7 @@
         const nx = C.nextStep(rows);
         const box = el('section', 'next');
         box.setAttribute('aria-label', 'Your next step');
-        box.append(el('p', 'next-kicker', 'YOUR NEXT STEP'), el('h4', null, nx.title), el('p', null, nx.why));
+        box.append(el('p', 'next-kicker', 'Your next step'), el('h4', null, nx.title), el('p', null, nx.why));
         nextBox.replaceChildren(box);
       }
       paint();
@@ -396,11 +376,18 @@
         if (!ok && !first) first = i;
       });
       if (first) { first.focus(); return; }
-      const done = $('#uni-done');
-      done.hidden = false;
-      done.focus();
-      track('demo_requested');
-      uni.reset();
+      const done = $('#uni-done'), fail = $('#uni-fail'), btn = $('button[type=submit]', uni);
+      done.hidden = true; fail.hidden = true;
+      btn.disabled = true; btn.setAttribute('aria-busy', 'true'); btn.lastChild.textContent = 'Sending…';
+      const cloud = window.CareerCloud;
+      const send = cloud && cloud.enabled ? cloud.requestDemo({ name: $('#u-name').value.trim(), email: $('#u-email').value.trim(), university: $('#u-uni').value.trim() }) : Promise.reject(new Error('offline'));
+      send.then(() => {
+        done.hidden = false; done.focus();
+        track('demo_requested');
+        uni.reset();
+      }).catch(() => {
+        fail.hidden = false; fail.focus();
+      }).then(() => { btn.disabled = false; btn.removeAttribute('aria-busy'); btn.lastChild.textContent = 'Book a demo'; });
     });
   }
   /* 7. THE WALL OF APPLICATIONS (fictional offers, decoration) --- */
