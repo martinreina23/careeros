@@ -906,3 +906,11 @@ main > section, main > div { overflow-x: clip; }
 }
 @media (prefers-reduced-motion: reduce) { .js .draw .rs-bar i { width: calc(var(--w) * 2%); transition: none; } }
 
+/* Demo rows: the offer's words under each skill (a classmate did not know what "Reporting" asked for) */
+.demo-item { grid-template-areas: "skill" "quote" "answer"; }
+.demo-item .demo-skill { grid-area: skill; }
+.demo-item .answer { grid-area: answer; }
+.demo-quote { grid-area: quote; margin-top: -4px; font-size: 12.5px; line-height: 1.4; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (min-width: 30em) { .demo-item { grid-template-areas: "skill answer" "quote answer"; } }
+@media (max-width: 59.99em) { .demo-item { grid-template-areas: "skill" "quote" "answer"; } }
+

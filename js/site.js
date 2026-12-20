@@ -288,7 +288,9 @@
           lab.append(inp, sp);
           group.append(lab);
         });
-        fs.append(lg, group);
+        const quote = C.snippet(current, r.id);
+        const qp = el('p', 'demo-quote', quote ? '“' + quote + '”' : C.meaning(r.id));
+        fs.append(lg, group, qp);
         li.append(fs);
         list.append(li);
       });

@@ -83,7 +83,7 @@ js/hero3d.js          The 3D scene, built from src/hero3d.js (only the parts of 
 src/hero3d.js         Source of the 3D scene
 img/                  Logo, AI renders (ChatGPT), cut-out objects for the layers, 3D still
 supabase/schema.sql   Tables, security rules (RLS), delete my account
-tests/                e2e.js (128 checks, 22 of them on a phone at 360 px) against mock-supabase.js; render-art.* renders the 3D still
+tests/                e2e.js (132 checks, 22 of them on a phone at 360 px) against mock-supabase.js; render-art.* renders the 3D still
 tools/                build_pages.py writes the inner pages and the 21 guides; build_app_pages.py the 6 app pages
 decisions.md          Why every element is there      ai-log.md   How we used AI
 ```
@@ -102,7 +102,7 @@ decisions.md          Why every element is there      ai-log.md   How we used AI
 
 | Check | Result |
 |---|---|
-| End-to-end tests (`tests/e2e.js`) | 128 of 128 pass (v4 adds 17: report and real form on universities, the demo's real answers, job post in the app, one name per action, one search box, Today for new users, interview by project; v3.4 adds 21 phone checks at 360 px with touch: no sideways scroll, thumb bar, folded offer, 44 px answers, link message, stacked tables, board chips, save button low, 16 px fields; v3.2 adds paste, clip, skills from your words and LinkedIn import; v3.1 added menu, pricing, comparison, guides, Jump to, history and pipeline): closed app, `?next`, errors, sign up, board, check, interview, proof, XSS, settings, log out, open redirect, expired and broken sessions, demo → account, delete account |
+| End-to-end tests (`tests/e2e.js`) | 132 of 132 pass (v4 adds 21: what each skill means and the offer's own words per requirement, report and real form on universities, the demo's real answers, job post in the app, one name per action, one search box, Today for new users, interview by project; v3.4 adds 21 phone checks at 360 px with touch: no sideways scroll, thumb bar, folded offer, 44 px answers, link message, stacked tables, board chips, save button low, 16 px fields; v3.2 adds paste, clip, skills from your words and LinkedIn import; v3.1 added menu, pricing, comparison, guides, Jump to, history and pipeline): closed app, `?next`, errors, sign up, board, check, interview, proof, XSS, settings, log out, open redirect, expired and broken sessions, demo → account, delete account |
 | axe-core (WCAG 2.2 AA + best practices) | 0 violations on 21 pages and states (Jump to open included), at 1440 and 390 px |
 | Lighthouse mobile, home | Performance 98, Accessibility 100, Best practices 100, SEO 100 (LCP 2.0 s, CLS 0, tap targets pass) |
 | Phone and tablet (v3.4) | Every page and app screen at 360, 390, 430 and 768 px with touch: no sideways scroll, 0 targets under 44 px, every field 16 px. Screenshots at 390 / 768 / 1440 px in `docs/responsive/`. Why each change: `decisions.md`, v3.4 |

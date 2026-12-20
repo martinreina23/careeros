@@ -40,7 +40,9 @@ How we decided: we captured every screen (24 on desktop, 25 on a phone) and aske
 | C6 | Grey second line kept only where it adds (2 on the home page); titles wrap evenly (`text-wrap: balance`) | The same formula in every section | — | Read |
 | C7 · C8 | Hand notes at most one per screen; "no score" said once | Repetition reads as generated | Slide 28 (script: one accent line) | Read |
 
-Result: the home page has 0 clear Krebs patterns (2 borderline: the hero glow and the frosted header). Tests 128 of 128; axe 0 problems at 1440 and 390 (touch); no small targets at 360-768 px; Lighthouse mobile home 99 · 100 · 100 · 100 (CLS 0), universities 100 · 100 · 100 · 100; W3C 0 errors.
+| D1 | Each skill says what it means (project dialog), and each requirement shows the words of the offer it comes from (app and demo). The dialog shows only the suggested skills; "Show all 21 skills" opens the rest | **First real user feedback** (a classmate, voice note, 20 Dec 2026): after entering, "Reporting", "Sales"… were not clear: "explain more what it refers to" | Heuristic 2 (match the real world) and 6 (recognition: the offer's own words next to the label); a real user, not our guess | Tests: meanings in the dialog, quotes in the result and the demo |
+
+Result: the home page has 0 clear Krebs patterns (2 borderline: the hero glow and the frosted header). Tests 132 of 132; axe 0 problems at 1440 and 390 (touch); no small targets at 360-768 px; Lighthouse mobile home 99 · 100 · 100 · 100 (CLS 0), universities 100 · 100 · 100 · 100; W3C 0 errors.
 
 Before publishing: run `supabase/schema.sql` again in the Supabase SQL editor (it adds `demo_requests`; it can be run more than once). Until then the form says it could not send.
 

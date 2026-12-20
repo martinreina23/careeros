@@ -353,14 +353,16 @@ details.card[open] > summary .icon { transform: rotate(180deg); }
 .project .tags { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .project-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); padding-top: var(--s3); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--fs-xs); }
 /* Skills as pills; the ones found in your words get a highlighter mark */
-.skill-picks { display: flex; flex-wrap: wrap; gap: 6px; }
-.skill-picks label { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px 0 10px; border: 1px solid var(--line); border-radius: var(--r-pill); background: #FFFFFF; font-size: 13px; font-weight: 500; color: var(--ink-2); cursor: pointer; transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease); }
+.skill-picks { display: grid; gap: 6px; }
+@media (min-width: 40em) { .skill-picks { grid-template-columns: 1fr 1fr; } }
+.skill-picks label { position: relative; display: flex; align-items: flex-start; gap: 10px; min-height: var(--tap); padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; font-size: 13px; font-weight: 500; color: var(--ink-2); cursor: pointer; transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease); }
 .skill-picks label:hover { border-color: var(--line-strong); }
-.skill-picks input { width: 14px; height: 14px; margin: 0; accent-color: var(--ink); }
-.skill-picks label:has(input:checked) { border-color: var(--ink); background: var(--ink); color: #FFFFFF; font-weight: 600; }
+.skill-picks input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--ink); }
+.skill-picks label:has(input:checked) { border-color: var(--ink); background: var(--ink); color: #FFFFFF; }
+.skill-picks label:has(input:checked) .sp-means { color: rgba(255, 255, 255, .78); }
 .skill-picks label:has(input:checked) input { accent-color: var(--highlight); }
 .skill-picks label:has(input:focus-visible) { box-shadow: 0 0 0 3px rgba(36, 64, 160, .35); }
-.skill-picks label.is-found::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -3px; height: 3px; border-radius: 2px; background: var(--highlight); }
+.skill-picks label.is-found::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -3px; height: 3px; border-radius: 2px; background: var(--highlight); }
 .skills-found { margin-bottom: var(--s3); }
 .skills-found.is-on { color: var(--ink); font-weight: 600; }
 
@@ -522,3 +524,14 @@ details.card[open] > summary .icon { transform: rotate(180deg); }
 .sg-questions .qa:last-child { border-bottom: 0; }
 @media print { .story-group { break-inside: avoid; } .story-group:not([open]) .sg-body { display: block; } }
 
+/* Project dialog: what each skill means; only the suggested ones until you ask for all */
+.sp-text { display: grid; gap: 2px; }
+.sp-name { font-weight: 600; }
+.sp-means { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.skill-picks:not(.is-all) label:not(.is-shown) { display: none; }
+.skill-picks.is-empty:not(.is-all) { display: none; }
+.sp-more { margin-top: var(--s2); }
+/* Each requirement shows the offer's own words, so "Reporting" says what this offer means by it */
+.req-quote { grid-column: 1 / -1; margin-top: -4px; font-size: var(--fs-s); color: var(--muted); }
+
+.sp-more { justify-self: start; width: auto; padding: 0; border: 0; background: none; font: 600 var(--fs-s) var(--font); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

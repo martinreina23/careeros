@@ -787,6 +787,12 @@
       return h('section', { class: 'intake' }, h('div', { class: 'intake-top' }, drop, ways), form);
     }
 
+    // What the offer means by the skill: its own words, or a plain meaning if you added it yourself.
+    function reqQuote(skill) {
+      const q = C.snippet(current().text, skill);
+      return q ? h('p', { class: 'req-quote' }, h('span', { class: 'visually-hidden', text: 'In the offer: ' }), '“' + q + '”')
+               : h('p', { class: 'req-quote', text: C.meaning(skill) });
+    }
     function reqRow(r, i, reqs) {
       const options = C.projectsFor(r.skill, db.projects);
       const sel = h('select', { class: 'select', 'aria-label': 'Proof for ' + C.label(r.skill), onchange: e => {
@@ -800,6 +806,7 @@
       return h('li', { class: 'req', style: '--i:' + i },
         h('div', { class: 'req-name' }, C.label(r.skill), r.optional ? h('span', { class: 'tag', text: 'Nice to have' }) : null),
         statusEl(row.status),
+        reqQuote(r.skill),
         h('div', { class: 'req-proof' }, sel,
           h('button', { class: 'btn btn-ghost btn-icon', type: 'button', 'aria-label': 'Remove ' + C.label(r.skill), title: 'Remove', onclick: () => { setReqs(reqs.filter((_, k) => k !== i)); track('requirement_edited', { change: 'removed' }); } }, svg('x'))),
         row.status === 'partly' ? h('p', { class: 'req-note', text: 'Add a result to “' + row.project.name + '” and this becomes proven.' }) : null);
@@ -1119,7 +1126,10 @@
   function initProjectDialog() {
     const d = $('#project-dialog');
     const picks = $('#pd-skills');
-    C.SKILLS.forEach(s => picks.append(h('label', null, h('input', { type: 'checkbox', value: s.id, name: 'skill' }), s.label)));
+    C.SKILLS.forEach(s => picks.append(h('label', null, h('input', { type: 'checkbox', value: s.id, name: 'skill' }),
+      h('span', { class: 'sp-text' }, h('span', { class: 'sp-name', text: s.label }), h('span', { class: 'sp-means', text: C.meaning(s.id) })))));
+    const more = h('button', { class: 'link-btn sp-more', type: 'button', 'aria-controls': 'pd-skills', 'aria-expanded': 'false', onclick: () => showAllSkills(!picks.classList.contains('is-all')) }, 'Show all ' + C.SKILLS.length + ' skills');
+    picks.after(more);
     $('#project-form').addEventListener('submit', async e => {
       if (e.submitter && e.submitter.value !== 'save') return;
       e.preventDefault();
@@ -1128,7 +1138,7 @@
       $('#pd-name').setAttribute('aria-invalid', String(!name)); $('#pd-name-error').hidden = Boolean(name);
       $('#pd-skills-error').hidden = skills.length > 0;
       if (!name) { $('#pd-name').focus(); return; }
-      if (!skills.length) { $('input', picks).focus(); return; }
+      if (!skills.length) { showAllSkills(true); $('input', picks).focus(); return; }
       const base = projectCtx && projectCtx.project;
       const link = $('#pd-link').value.trim();
       const p = { id: base ? base.id : cloud.newId(), name: name.slice(0, 120), what: $('#pd-what').value.trim().slice(0, 2000), result: $('#pd-result').value.trim().slice(0, 1000), link: isUrl(link) ? link.slice(0, 500) : '', skills: skills };
@@ -1143,8 +1153,15 @@
     });
     $$('[data-action="add-project"]').forEach(b => b.addEventListener('click', () => openProject({ onSaved: () => { if (page === 'proof') renderProof(); } })));
     // The skills are marked from what you write; a skill you click yourself stays as you left it.
-    picks.addEventListener('change', e => { if (e.target.name === 'skill') e.target.dataset.touched = '1'; });
+    picks.addEventListener('change', e => { if (e.target.name === 'skill') { e.target.dataset.touched = '1'; e.target.closest('label').classList.add('is-shown'); } });
     ['#pd-name', '#pd-what', '#pd-result'].forEach(sel => $(sel).addEventListener('input', autoSkills));
+  }
+  // Only the skills that matter are shown at first (found in your words, or ticked); the rest are one tap away.
+  function showAllSkills(all) {
+    const picks = $('#pd-skills'), more = $('.sp-more');
+    picks.classList.toggle('is-all', all);
+    more.setAttribute('aria-expanded', String(all));
+    more.textContent = all ? 'Show only the suggested skills' : 'Show all ' + C.SKILLS.length + ' skills';
   }
   function autoSkills() {
     const text = ['#pd-name', '#pd-what', '#pd-result'].map(sel => $(sel).value).join('\n');
@@ -1157,7 +1174,9 @@
       if (isFound) i.dataset.auto = '1'; else delete i.dataset.auto;
     });
     const out = $('#pd-found');
-    out.textContent = found.length ? 'Found in what you wrote: ' + found.map(C.label).join(', ') + '. Change them if they are not right.' : 'Write what you did: we mark the skills we find in it. You can change them.';
+    out.textContent = found.length ? 'Found in what you wrote: ' + found.map(C.label).join(', ') + '. Change them if they are not right.' : 'Write what you did: we suggest the skills it shows. You can also choose them yourself.';
+    $$('#pd-skills label').forEach(l => l.classList.toggle('is-shown', l.classList.contains('is-found') || l.querySelector('input').checked));
+    $('#pd-skills').classList.toggle('is-empty', !$$('#pd-skills label.is-shown').length);
     out.classList.toggle('is-on', found.length > 0);
   }
   function openProject(ctx) {
@@ -1169,6 +1188,7 @@
     $('#pd-result').value = p ? p.result : '';
     $('#pd-link').value = p ? p.link : '';
     $$('#pd-skills input').forEach(i => { i.checked = p ? p.skills.indexOf(i.value) >= 0 : i.value === projectCtx.skill; delete i.dataset.touched; delete i.dataset.auto; if (i.checked) i.dataset.touched = '1'; });
+    showAllSkills(false);
     autoSkills();
     ['#pd-name-error', '#pd-skills-error'].forEach(s => { $(s).hidden = true; });
     $('#pd-name').removeAttribute('aria-invalid');

@@ -105,6 +105,7 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   await p.waitForSelector('.req');
   ok('offer read: 6 requirements', (await p.$$('.req')).length === 6);
   ok('the offer is shown as a job post, marked with the highlighter (same as the demo)', (await p.$$('.offer-paper.job-post mark')).length === 6 && await p.isVisible('.offer-paper .jp-title'));
+  ok('each requirement shows the words of the offer it comes from', (await p.textContent('.req-quote >> nth=1')).includes('weekly reports'));
   ok('optional skill marked apart', (await p.$$('.offer-paper mark.is-optional')).length === 1);
   ok('next step shown before saving', (await p.textContent('#next-title')).includes('Add the result'));
   await p.click('#save-check');
@@ -181,6 +182,8 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   await p.goto(S + 'app/proof.html'); await ready(p);
   await p.click('.head-actions [data-action="add-project"]');
   await p.fill('#pd-what', 'Built a Power BI dashboard and wrote SQL queries for the sales team.');
+  ok('project: each skill says what it means (Reporting, Sales…)', (await p.textContent('#pd-skills label:has(input[value="reporting"])')).includes('regular report') && (await p.textContent('#pd-skills label:has(input[value="sales"])')).includes('closing the sale'));
+  ok('project: only the suggested skills show; all of them are one tap away', await p.isVisible('#pd-skills input[value="reporting"]') && !(await p.isVisible('#pd-skills input[value="leadership"]')) && await p.isVisible('.sp-more'));
   ok('project: skills found in your words are marked', await p.isChecked('#pd-skills input[value="sql"]') && await p.isChecked('#pd-skills input[value="reporting"]') && (await p.textContent('#pd-found')).includes('SQL'));
   await p.click('#pd-skills input[value="sql"]');
   await p.fill('#pd-what', 'Built a Power BI dashboard and wrote SQL queries for the sales team. ');
@@ -294,6 +297,7 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   await p2.check('input[name="ans-excel"][value="proven"]', { force: true });
   await p2.check('input[name="ans-reporting"][value="proven"]', { force: true });
   ok('demo: the next step follows your answers', (await p2.textContent('.next h4')) !== before && (await p2.textContent('.next h4')).includes('Apply now'));
+  ok('demo: each skill shows the words of the offer', (await p2.textContent('.demo-item:has(input[name="ans-reporting"]) .demo-quote')).includes('weekly reports'));
   ok('demo: explains what "with a result" means', (await p2.textContent('.demo-legend')).includes('a number or an outcome'));
   await Promise.all([p2.waitForURL(/signup\.html\?from=demo/), p2.click('.demo-cta a')]);
   ok('demo: signup says the offer comes along', (await p2.textContent('#signup-note')).includes('demo offer'));

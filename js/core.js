@@ -328,6 +328,50 @@
     };
   }
 
+  /* What each skill means, in plain words (a classmate could not tell what
+     "Reporting" or "Sales" asked for). One line each, shown next to the name. */
+  const MEANS = {
+    excel: 'Spreadsheets: tables, formulas, pivot tables and charts.',
+    teamwork: 'Working with others towards one shared result.',
+    communication: 'Explaining ideas clearly, in writing or when presenting.',
+    reporting: 'Turning numbers into a regular report or dashboard that others use.',
+    english: 'Studying or working in English.',
+    spanish: 'Studying or working in Spanish.',
+    analytics: 'Reading website data in Google Analytics: visits, sources, pages.',
+    data: 'Answering a question with data and a clear conclusion.',
+    social: 'Posting for a brand on Instagram, TikTok or LinkedIn.',
+    writing: 'Writing short texts that sell or inform: posts, ads, emails.',
+    design: 'Making visuals with Canva, Figma or Adobe.',
+    sql: 'Getting answers from a database with SQL queries.',
+    python: 'Writing small programs to automate or analyse something.',
+    crm: 'Keeping customers and follow-ups in a CRM, like HubSpot.',
+    abtest: 'Trying two versions to see which one works better.',
+    seo: 'Getting a page found on Google: SEO or Google Ads.',
+    pm: 'Planning work: tasks, dates and people, in Trello or Asana.',
+    research: 'Finding out what customers or competitors do: surveys, analysis.',
+    customer: 'Helping customers in person, by phone or by chat.',
+    sales: 'Convincing people to buy, and closing the sale.',
+    leadership: 'Leading a group: sharing out the work and keeping it on track.',
+  };
+  const meaning = id => MEANS[id] || '';
+
+  /* The words of the offer where a skill was found, so "Reporting" shows
+     what this offer means by it: “Build weekly reports on campaign results”. */
+  function snippet(text, id) {
+    if (!SKILL[id]) return '';
+    const lines = String(text || '').split('\n');
+    for (const raw of lines) {
+      const line = raw.trim().replace(/^[-*•·]\s*/, '');
+      let m = null;
+      SKILL[id].re.some(re => (m = re.exec(line)));
+      if (!m) continue;
+      if (line.length <= 90) return line.replace(/[.:;]$/, '');
+      const a = Math.max(0, m.index - 40), b = Math.min(line.length, m.index + m[0].length + 40);
+      return (a > 0 ? '…' : '') + line.slice(a, b).trim() + (b < line.length ? '…' : '');
+    }
+    return '';
+  }
+
   /* An offer shown as a job post: title, company, headings, bullets, and
      what CareerOS found marked with the highlighter. One builder for the
      demo and the app, so the demo never promises a look the app lacks.
@@ -388,7 +432,7 @@
   const stageLabel = id => (STAGES.find(x => x.id === id) || STAGES[0]).label;
 
   window.CareerCore = {
-    SKILLS, SKILL, label, QUICK, QUESTIONS, TASKS, SAMPLE_OFFER, SAMPLES, EXAMPLE_PROJECTS, STAGES, stageLabel, offerPost,
+    SKILLS, SKILL, label, QUICK, QUESTIONS, TASKS, SAMPLE_OFFER, SAMPLES, EXAMPLE_PROJECTS, STAGES, stageLabel, offerPost, MEANS, meaning, snippet,
     detectSkills, titleOf, companyOf, projectsFor, autoLink, statusOf, buildRows, countStatus, summaryText, nextStep,
     listText, lowerFirst, endDot, isDay, toDay, fromDay, daysUntil, whenText, dayText
   };
