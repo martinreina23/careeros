@@ -33,6 +33,7 @@ def shell(page, title, desc, main):
   <link rel="preload" href="../fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/ui.css">
   <link rel="stylesheet" href="../css/app.css">
   <link rel="stylesheet" href="../css/guide.css">
   <!-- The app is closed: without a session, this sends you to the login page before anything paints. -->
@@ -41,6 +42,7 @@ def shell(page, title, desc, main):
   <script src="../js/config.js" defer></script>
   <script src="../js/cloud.js" defer></script>
   <script src="../js/core.js" defer></script>
+  <script src="../js/vendor/number-flow.js" defer></script>
   <script src="../js/guide.js" defer></script>
   <script src="../js/app.js" defer></script>
 </head>
@@ -144,7 +146,7 @@ pages = {
  'interview': ('interview', 'Interview prep', 'For each requirement: the question you may hear and your real example in STAR order.', f'''        <div id="view" aria-busy="true"><span class="skeleton sk-line" style="width:40%;margin-bottom:24px"></span><span class="skeleton sk-card" style="height:360px"></span></div>'''),
  'proof': ('proof', 'My proof', 'Your class projects, jobs and courses, and the skills each one proves.', f'''        <div class="page-head">
           <div><h1>My proof</h1><p>Class projects, jobs and courses. A project with a result proves its skills.</p></div>
-          <div class="head-actions"><button class="btn btn-secondary" type="button" data-action="import-linkedin"><svg aria-hidden="true"><use href="#i-download"></use></svg>Import from LinkedIn</button><button class="btn btn-primary" type="button" data-action="add-project"><svg aria-hidden="true"><use href="#i-plus"></use></svg>Add a project</button><input type="file" id="li-file" accept=".zip,.csv" multiple hidden></div>
+          <div class="head-actions"><button class="btn btn-secondary" type="button" data-action="import-linkedin"><svg aria-hidden="true"><use href="#i-download"></use></svg>Import from LinkedIn</button><button class="btn btn-secondary" type="button" data-action="add-project"><svg aria-hidden="true"><use href="#i-plus"></use></svg>Add a project</button><input type="file" id="li-file" accept=".zip,.csv" multiple hidden></div>
         </div>
         <div id="view" aria-busy="true">{SK}</div>'''),
  'settings': ('settings', 'Settings', 'Your CareerOS account: name, password, your data and deleting your account.', f'''        <div class="page-head"><div><h1>Settings</h1><p>Your account and your data. Everything is kept in the EU, and only you can see it.</p></div></div>

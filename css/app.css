@@ -491,8 +491,8 @@ details.card[open] > summary .icon { transform: rotate(180deg); }
 @media (max-width: 40em) { .step-row .btn { justify-self: stretch; } }
 
 /* Today: once set up has started, it is one line, so this week comes first */
-.onboard-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-bottom: var(--s5); padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; font-size: var(--fs-s); }
-.onboard-line .segments { display: grid; grid-template-columns: repeat(4, 22px); gap: 4px; }
+.onboard-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin: var(--s4) 0; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; font-size: var(--fs-s); }
+.onboard-line .segments { display: grid; margin: 0; grid-template-columns: repeat(4, 22px); gap: 4px; }
 .onboard-line .segments span { height: 5px; border-radius: 3px; background: var(--surface-2); }
 .onboard-line .segments span.on { background: var(--highlight); }
 .onboard-line p { flex: 1 1 220px; margin: 0; color: var(--ink-2); }
@@ -543,3 +543,33 @@ details.card[open] > summary .icon { transform: rotate(180deg); }
 .req-quote { grid-column: 1 / -1; margin-top: -4px; font-size: var(--fs-s); color: var(--muted); }
 
 .sp-more { justify-self: start; width: auto; padding: 0; border: 0; background: none; font: 600 var(--fs-s) var(--font); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* 20. DO THIS NEXT ------------------------------------------
+   Every screen opens with one dark card: what to do now, and why.
+   It is the "item" of shadcn/ui (css/ui.css) in our night blue. The
+   first step in Today uses the same look. */
+.up-next.ui-item { position: relative; gap: var(--s4) var(--s5); margin-bottom: var(--s5); padding: var(--s5); border: 0; border-radius: 20px; background: radial-gradient(130% 150% at 85% 0%, #243A70 0%, #14213F 48%, var(--night) 100%); color: #FFFFFF; }
+.up-next.ui-item > section { flex: 1 1 320px; gap: var(--s2); min-width: 0; }
+.up-next .un-k { display: block; color: rgba(255, 255, 255, .78); font-size: var(--fs-s); font-weight: 600; }
+.up-next.ui-item > section > h2 { display: block; width: auto; overflow: visible; color: #FFFFFF; font-size: clamp(1.25rem, 2.2vw, 1.7rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; }
+.up-next.ui-item > section > p:not(.un-k) { display: block; overflow: visible; color: rgba(255, 255, 255, .78); font-size: var(--fs-s); }
+.up-next .btn-primary { min-height: 48px; padding: 0 var(--s5); font-size: var(--fs-m); border-color: var(--cta); }
+.up-next :focus-visible { box-shadow: 0 0 0 3px var(--night), 0 0 0 5px #FFFFFF; }
+@media (min-width: 40em) { .up-next.ui-item { padding: var(--s5) var(--s6); } }
+
+.steps-list .step-row.is-first { grid-template-columns: auto minmax(0, 1fr); gap: var(--s4); margin: 0; padding: var(--s5); background: radial-gradient(130% 150% at 85% 0%, #243A70 0%, #14213F 48%, var(--night) 100%); color: #FFFFFF; }
+.step-row.is-first h3 { font-size: clamp(1.25rem, 2.2vw, 1.7rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; }
+.step-row.is-first .meta, .step-row.is-first .due { color: rgba(255, 255, 255, .78); }
+.step-row.is-first .due.is-soon { color: #FFB9A8; }
+.step-row.is-first .btn-primary { grid-column: 2; justify-self: start; min-height: 48px; padding: 0 var(--s5); font-size: var(--fs-m); border-color: var(--cta); }
+.step-row.is-first :focus-visible { box-shadow: 0 0 0 3px var(--night), 0 0 0 5px #FFFFFF; }
+@media (min-width: 40em) { .steps-list .step-row.is-first { padding: var(--s6); } }
+.g-invite { display: grid; gap: var(--s3); padding: var(--s5); border-bottom: 1px solid var(--line); background: var(--highlight-soft); }
+.g-invite p { font-weight: 600; }
+/* In a check, "Your next step" is the same dark card once the application is saved */
+.next:has(.btn-primary) { border: 0; background: radial-gradient(130% 150% at 85% 0%, #243A70 0%, #14213F 48%, var(--night) 100%); color: rgba(255, 255, 255, .82); }
+.next:has(.btn-primary) :is(h2, h3, h4) { color: #FFFFFF; }
+.next:has(.btn-primary) :is(p, .next-kicker, .next-time) { color: rgba(255, 255, 255, .8); }
+.next:has(.btn-primary) .hand { color: #B9C9FF; }
+.next:has(.btn-primary) .btn-primary { min-height: 48px; border-color: var(--cta); }
+.next:has(.btn-primary) .btn-outline { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .3); color: #FFFFFF; }

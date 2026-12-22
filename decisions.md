@@ -14,6 +14,34 @@ Findings used:
 
 ---
 
+## 0000000000. v4.3 (22 December 2026): understood at first sight, guided, and why this one and not another
+
+What Adrián asked, from Arnau's feedback: anyone must get the idea at once, see why to pay for this and not for another tool, and be led to the next step on every screen. And the parts should be ones that already work, not invented by us or by an AI.
+
+| # | Change | Why | How we check it |
+|---|---|---|---|
+| 1 | Home: three short lines (what you prove, what is missing, what to do first) and, next to the offer, the answer: "2 of 4 already proven. Do this first" | You saw the offer (what goes in) but not the result (what comes out) | Test: 3 lines and the price before any scroll |
+| 2 | The yellow button opens a guided check with no account: one question per screen, answers you tap | Value before the account. Before, the button asked for an email first | Test: from the button to a saved application |
+| 3 | The offer is always on the left (on top on a phone): the camera goes to the words each question is about, and the mark turns green, orange or stays empty | You always know what we ask about and why | Test: the marked words are inside the picture |
+| 4 | "Not sure" counts as partly proven. Never as proven | Our rule: no result, no proof | Test |
+| 5 | The answers travel to the new account and become projects and a saved application | Nobody answers twice | Test, with an attack text in an answer |
+| 6 | New second section, "Others polish your CV. This gives you proof to show.": five tools, what you get, price for the same three months | Why pay for this one? | Prices from the pages of Huntr and Teal; Jobscan and Big Interview from reviews, and the page says so |
+| 7 | App: every screen starts with one dark card, "Do this next", with the only yellow button | A screen with five cards does not say where to start | Test on 3 screens |
+| 8 | Interview sheet: one question at a time, "I said it, next" | A list of six questions is homework; one question is a step | Test |
+| 9 | Empty screens: only one button (before, the same button appeared up to three times) | One job per page | Captures |
+
+Ready-made parts, and what we did with them:
+
+| Part | From | Where | What we changed |
+|---|---|---|---|
+| Questionnaire, input, key hint, table, item | shadcn/ui, in its version for plain HTML: Basecoat 1.5.0, MIT | Guided check, price table, "Do this next" | Our colours; "ui-" in front of each class so they do not mix with ours (`tools/build_ui.mjs`) |
+| Numbers that roll | NumberFlow 0.6.2, MIT | Guided check | Nothing |
+| 3D | Three.js, MIT | Home | Our own scene |
+
+Why not 21st.dev directly: its components are React and Tailwind, and this site is plain HTML, CSS and JavaScript. Basecoat gives the same shadcn/ui parts without React.
+
+Limits: the desk with the camera over the offer is ours, because no library has it. Our older buttons, forms and dialogs are still ours too. Nobody outside the team has tried the guided check yet: five people who have never seen it is the next test.
+
 ## 000000000. v4.2 (22 December 2026): Arnau's feedback after the presentation
 
 | What he said | What was wrong | What we changed |
@@ -296,7 +324,7 @@ Why adapt and not copy: those libraries are made for React and Tailwind; our sit
 | Local storage wrapped in `try/catch` | The site works even if storage is blocked |
 | Events with `dataLayer.push` (no personal data) | Ready for a tag manager; no analytics loaded, so no cookies |
 | Inter stored with the site, `font-display: swap`, preload | No third-party request, text shows at once |
-| No framework, no library | Every line can be explained; JavaScript is the heaviest code on most pages |
+| No framework (since v4.3: a few ready-made parts, see the top) | Every line can be explained; JavaScript is the heaviest code on most pages |
 | One wow moment, with CSS only | On the home page the highlighter and the pen mark the job offer; off with reduced motion |
 | Rules, not boxes | Sections are separated by a 2 px ink rule and lists by hairlines, like a document. Only the things you work on are "sheets" with a soft shadow. Plans are rows, not three price cards; questions open with `<details>` |
 

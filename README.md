@@ -73,6 +73,9 @@ today.html, check.html, checks.html, proof.html, interview.html, account.html
 css/base.css          Tokens, type, buttons, forms, status, dialog (shared)
 css/site.css          The website            css/auth.css   Log in and sign up
 css/app.css           The app
+css/guide.css         The guided check (home and app)      js/guide.js
+css/ui.css            shadcn/ui parts from Basecoat (MIT), built by tools/build_ui.mjs
+js/vendor/            NumberFlow (MIT), not changed
 js/guard.js           Closes the app without a session (runs in <head>)
 js/cloud.js           Accounts and data: Supabase Auth and Data API with fetch(), no library
 js/core.js            The product rules: read an offer, status, next step (shared by demo and app)
@@ -83,7 +86,7 @@ js/hero3d.js          The 3D scene, built from src/hero3d.js (only the parts of 
 src/hero3d.js         Source of the 3D scene
 img/                  Logo, AI renders (ChatGPT), cut-out objects for the layers, 3D still
 supabase/schema.sql   Tables, security rules (RLS), delete my account
-tests/                e2e.js (148 checks, 38 of them on a phone) against mock-supabase.js; render-art.* renders the 3D still
+tests/                e2e.js (170 checks) against mock-supabase.js; render-art.* renders the 3D still
 tools/                build_pages.py writes the inner pages and the 21 guides; build_app_pages.py the 6 app pages
 decisions.md          Why every element is there      ai-log.md   How we used AI
 ```
@@ -102,7 +105,7 @@ decisions.md          Why every element is there      ai-log.md   How we used AI
 
 | Check | Result |
 |---|---|
-| End-to-end tests (`tests/e2e.js`) | 148 of 148 pass (v4.2 adds 4: yellow only on the main button, one per first screen, and the home says what you get and what it costs; v4.1 added 12 phone checks that things fit: notes inside their paper and board, the ring round the result, the header over the hero, one-line path and titles, Jump to from the phone search box; v4 adds 21: what each skill means and the offer's own words per requirement, report and real form on universities, the demo's real answers, job post in the app, one name per action, one search box, Today for new users, interview by project; v3.4 adds 21 phone checks at 360 px with touch: no sideways scroll, thumb bar, folded offer, 44 px answers, link message, stacked tables, board chips, save button low, 16 px fields; v3.2 adds paste, clip, skills from your words and LinkedIn import; v3.1 added menu, pricing, comparison, guides, Jump to, history and pipeline): closed app, `?next`, errors, sign up, board, check, interview, proof, XSS, settings, log out, open redirect, expired and broken sessions, demo → account, delete account |
+| End-to-end tests (`tests/e2e.js`) | 170 of 170 pass (v4.3 adds 22: the guided check at home and in the app, prices next to other tools, one yellow button per screen; v4.2 added 4: yellow only on the main button, one per first screen, and the home says what you get and what it costs; v4.1 added 12 phone checks that things fit: notes inside their paper and board, the ring round the result, the header over the hero, one-line path and titles, Jump to from the phone search box; v4 adds 21: what each skill means and the offer's own words per requirement, report and real form on universities, the demo's real answers, job post in the app, one name per action, one search box, Today for new users, interview by project; v3.4 adds 21 phone checks at 360 px with touch: no sideways scroll, thumb bar, folded offer, 44 px answers, link message, stacked tables, board chips, save button low, 16 px fields; v3.2 adds paste, clip, skills from your words and LinkedIn import; v3.1 added menu, pricing, comparison, guides, Jump to, history and pipeline): closed app, `?next`, errors, sign up, board, check, interview, proof, XSS, settings, log out, open redirect, expired and broken sessions, demo → account, delete account |
 | axe-core (WCAG 2.2 AA + best practices) | 0 violations on 21 pages and states (Jump to open included), at 1440 and 390 px |
 | Lighthouse mobile, home | Performance 98, Accessibility 100, Best practices 100, SEO 100 (LCP 2.0 s, CLS 0, tap targets pass) |
 | Phone and tablet (v3.4) | Every page and app screen at 360, 390, 430 and 768 px with touch: no sideways scroll, 0 targets under 44 px, every field 16 px. Screenshots at 390 / 768 / 1440 px in `docs/responsive/`. Why each change: `decisions.md`, v3.4 |

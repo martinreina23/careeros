@@ -334,7 +334,7 @@ pricing = f'''    <section class="desk-hero" aria-labelledby="pr-title">
           <p class="eyebrow">Pricing</p>
           <h1 id="pr-title" class="h-section" style="margin-top:12px">Pay once,<br><span class="h-quiet">or not at all.</span></h1>
           <p class="lead">Your first offer is free. You pay €19, once, when you apply to more: each new offer starts with your projects already linked. If your university is a partner, you pay nothing.</p>
-          <div class="hero-actions"><a class="btn btn-primary btn-l" href="signup.html">Check my first offer free<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a><a class="btn btn-secondary btn-l" href="universities.html#book">For universities</a></div>
+          <div class="hero-actions"><a class="btn btn-primary btn-l" href="index.html#start">Check an offer now<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a><a class="btn btn-secondary btn-l" href="universities.html#book">For universities</a></div>
         </div>
         {desk(price_sheet, 'Price list. Free: €0, the demo and one real offer. Season pass: €19 once, VAT included, 3 months, our pick for one season. University licence: €9,900 a year plus VAT.')}
       </div>
@@ -405,6 +405,7 @@ cmp_data = [
     ('Interview preparation', 'Answers from your own projects', 'Interview tracker (Huntr)', 'AI practice (new)', 'Answer builder, simulator, AI feedback', 'If you ask'),
     ('Tracks applications by stage', TICK(240), 'Yes', 'Yes', UNK, NO),
     ('A version for universities', TICK(320), 'Huntr: yes', 'Yes, “Organizations”', 'Yes, career centers', 'ChatGPT Edu'),
+    ('Price for three months', '€19, once', 'Huntr Pro $90 · Teal+ $79', '$89.95 (reviewers)', '$99 (reviewers)', 'Free or paid'),
 ]
 cmp_rows = '\n'.join('            <tr><th scope="row">' + r[0] + '</th>' + ''.join(f'<td>{x}</td>' for x in r[1:]) + '</tr>' for r in cmp_data)
 uses = [
@@ -435,7 +436,7 @@ compare = f'''    <section class="desk-hero" aria-labelledby="cmp-h">
           </tbody>
         </table>
       </div>
-      <p class="small muted" style="margin-top:var(--s3)">Checked on each tool’s own home page on 19 December 2026. “—” means its home page does not say. Names belong to their owners; tell us if something changed.</p>
+      <p class="small muted" style="margin-top:var(--s3)">Checked on each tool’s own home page on 19 December 2026. “—” means its home page does not say. Prices checked on 22 December 2026: Huntr and Teal on their own pricing pages; “reviewers” means we only found it in reviews from 2026. Names belong to their owners; tell us if something changed.</p>
 
       <h2 class="h-section h-mid">When to use what</h2>
       <ol class="uses" role="list">

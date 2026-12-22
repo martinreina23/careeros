@@ -78,6 +78,39 @@
     if (document.readyState === 'complete') idle(load); else window.addEventListener('load', () => idle(load));
   }
 
+  // No live 3D here (small screen, reduce motion, no WebGL)? Show the offer already marked.
+  else if (stage3d) { const still = $('.hero-still', stage3d); if (still) { const src = still.closest('picture').querySelector('source'); if (src) src.media = 'all'; } }
+
+  /* 2b. THE GUIDED CHECK, WITHOUT AN ACCOUNT -------------------
+     The yellow button opens the same guide as in the app. Its files
+     load when the page is idle (or on the first press), so they do not
+     slow the first screen. At the end, the plan waits in this tab
+     until the account exists. */
+  const starts = $$('[data-guide]');
+  if (starts.length && window.CareerCore) {
+    let ready = null;
+    const get = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
+    const css = href => new Promise((ok, no) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = ok; l.onerror = no; document.head.append(l); });
+    const loadGuide = () => ready || (ready = Promise.all([css('css/guide.css'), get('js/vendor/number-flow.js').catch(() => {}), get('js/guide.js')]).catch(e => { ready = null; throw e; }));
+    let n = 0;
+    const openGuide = () => loadGuide().then(() => {
+      if ($('.co-guide')) return;
+      track('guide_started', { where: 'home' });
+      window.CareerGuide.start({ C: window.CareerCore, pick: true, projects: [], newId: () => 'g' + (++n),
+        saveLabel: loggedIn ? 'Save it in my CareerOS' : 'Keep my plan: free account',
+        saveNote: loggedIn ? '' : 'Name, email, password. No card.',
+        onSave: (projects, map, text) => {
+          try { sessionStorage.setItem('careeros.demo', JSON.stringify({ text: text.slice(0, 20000), projects: projects, map: map })); } catch (x) { /* fine */ }
+          track('guide_finished', { where: 'home', projects: projects.length });
+          location.href = loggedIn ? 'app/check.html?demo=1' : 'signup.html?from=demo';
+        } });
+    }).catch(() => { location.hash = '#demo'; });
+    starts.forEach(a => a.addEventListener('click', e => { e.preventDefault(); openGuide(); }));
+    if (location.hash === '#start') openGuide();
+    const whenIdle = window.requestIdleCallback || (fn => setTimeout(fn, 1500));
+    window.addEventListener('load', () => setTimeout(() => whenIdle(() => loadGuide().catch(() => {})), 1500));
+  }
+
   /* 3. NUMBERS THAT COUNT UP ONCE ------------------------------ */
   const nums = $$('[data-count-to]');
   if (nums.length && !reduce && 'IntersectionObserver' in window) {

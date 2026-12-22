@@ -257,6 +257,20 @@
     return { type: n.type, title: n.title, time: n.time, href: 'check.html?id=' + id, action: n.type === 'result' ? 'Add result' : 'Do it' };
   }
 
+  // "Do this next": the first thing on every screen. One sentence, one yellow button.
+  function upNext(kicker, title, meta, button) {
+    return h('section', { class: 'ui-item up-next', 'aria-label': 'Do this next' },
+      h('section', null, h('p', { class: 'un-k', text: kicker }), h('h2', { text: title }), meta ? h('p', { text: meta }) : null),
+      h('div', null, button));
+  }
+  function appNext(c, kicker) {
+    const s = stepFor(c), m = metaOf(c);
+    return upNext(kicker || 'Do this next', s.title, [c.title + (m.company ? ' · ' + m.company : ''), s.time].filter(Boolean).join(' · '),
+      h('a', Object.assign({ class: 'btn btn-primary', href: s.href }, s.external ? { target: '_blank', rel: 'noopener noreferrer' } : {}), s.action, svg('arrow')));
+  }
+  // The same button twice on one screen makes you think: with an empty screen, only the big one stays.
+  function headButton(sel, showIt) { const b = $('.page-head ' + sel); if (b) b.hidden = !showIt; }
+
   function coLogo(name) {
     const t = String(name || '?').trim();
     let n = 0; for (let i = 0; i < t.length; i++) n = (n + t.charCodeAt(i)) % 5;
@@ -446,6 +460,7 @@
     const greet = hour < 12 ? 'Good morning' : hour < 20 ? 'Good afternoon' : 'Good evening';
     $('#hello').textContent = greet + (firstName() ? ', ' + firstName() : '');
     const active = sortApps(db.checks.filter(isActive));
+    headButton('a[href="check.html"]', db.checks.length > 0);
     $('#hello-sub').textContent = active.length
       ? 'You have ' + active.length + ' application' + (active.length > 1 ? 's' : '') + ' in progress. Here is one step for each.'
       : 'Start with one real offer: your first next step comes in under 10 minutes.';
@@ -463,9 +478,10 @@
     try { hideOnboard = localStorage.getItem('careeros.onboard.hidden') === '1'; } catch (e) { /* blocked storage */ }
     const hideIt = () => { try { localStorage.setItem('careeros.onboard.hidden', '1'); } catch (e) { /* fine */ } renderToday(); };
     const nextSetup = steps.find(s => !s.done);
+    let setupLine = null;   // it goes under this week's work: first what to do, then the set-up
     if (db.checks.length && doneN < 4 && !hideOnboard) {
       // Set up is under way: it shrinks to one line, so this week comes first.
-      out.push(h('section', { class: 'onboard-line', 'aria-label': 'Set up your job search' },
+      setupLine = (h('section', { class: 'onboard-line', 'aria-label': 'Set up your job search' },
         h('div', { class: 'segments', 'aria-hidden': 'true' }, steps.map(st => h('span', { class: st.done ? 'on' : '' }))),
         h('p', null, h('b', { text: 'Set up: ' + doneN + ' of 4 done.' }), ' Next: ', h('a', { href: nextSetup.href, text: nextSetup.text })),
         h('button', { class: 'link-btn', type: 'button', onclick: hideIt }, 'Hide')));
@@ -569,7 +585,7 @@
       li.append(h('a', { class: 'gap-guide', href: '../skills/' + sk + '.html' }, 'How to prove it', hidden(C.label(sk)), svg('arrow')));
     });
     if (!db.checks.length) { out.push(week); view.replaceChildren(...out); return; }
-    out.push(h('div', { class: 'grid-2' }, week, h('div', { class: 'stack' }, dl, gp, fn)), stats);
+    out.push(h('div', { class: 'grid-2' }, week, h('div', { class: 'stack' }, dl, gp, fn)), ...(setupLine ? [setupLine] : []), stats);
     view.replaceChildren(...out);
   }
 
@@ -590,6 +606,7 @@
       ? db.checks.filter(isActive).length + ' active · ' + db.checks.filter(c => metaOf(c).status === 'interview').length + ' in interview. ' + (touch() ? 'Use the menu on each card to change its stage.' : 'Drag a card or use its menu to change the stage.')
       : 'Every offer you checked, with its stage, deadline and next step.';
 
+    headButton('a[href="check.html"]', db.checks.length > 0);
     if (!db.checks.length) {
       view.replaceChildren(h('div', { class: 'card empty' },
         h('img', { src: '../img/obj-note.webp', alt: '', width: '200', height: '181' }),
@@ -651,7 +668,8 @@
         cols.forEach(c => io.observe(c));
       }
     }
-    view.replaceChildren(toolbar, ...(jump ? [jump] : []), body);
+    const first = q ? null : sortApps(db.checks.filter(isActive))[0];
+    view.replaceChildren(...(first ? [appNext(first)] : []), toolbar, ...(jump ? [jump] : []), body);
   }
   function setMode(m) { boardMode = m; try { localStorage.setItem('careeros.view', m); } catch (e) { /* fine */ } renderApplications(); }
 
@@ -672,6 +690,35 @@
 
 
   /* 8. CHECK A JOB -------------------------------------------- */
+  // What the home page guide left in this tab. It is only text from this browser, but we
+  // still rebuild it field by field: nothing unexpected reaches the account.
+  function readPlan() {
+    try {
+      const d = JSON.parse(sessionStorage.getItem('careeros.demo') || 'null');
+      if (!d || !d.text || !Array.isArray(d.projects) || !d.map) return null;
+      const known = C.SKILLS.map(s => s.id), str = (v, n) => String(v || '').slice(0, n);
+      const ids = {};
+      const projects = d.projects.slice(0, 20).map(p => { const id = cloud.newId(); ids[p.id] = id; return { id: id, name: str(p.name, 120), what: str(p.what, 600), result: str(p.result, 300), link: '', skills: (Array.isArray(p.skills) ? p.skills : []).filter(s => known.indexOf(s) >= 0) }; }).filter(p => p.name);
+      const text = str(d.text, 20000);
+      const reqs = C.detectSkills(text).map(r => ({ skill: r.id, optional: r.optional, projectId: ids[d.map[r.id]] || C.autoLink(r.id, db.projects) }));
+      return reqs.length ? { text: text, projects: projects, reqs: reqs } : null;
+    } catch (e) { return null; }
+  }
+  async function savePlan(plan) {
+    try {
+      if (plan.projects.length) await data.saveProjects(plan.projects);
+      const now = new Date().toISOString();
+      const c = { id: cloud.newId(), title: C.titleOf(plan.text), text: plan.text, reqs: plan.reqs, savedAt: now, meta: { company: (C.companyOf(plan.text) || '').slice(0, 80), status: 'preparing', deadline: '', url: '', notes: '', practiced: [], planned: '', history: [{ stage: 'preparing', at: now }] } };
+      await data.saveCheck(c);
+      try { sessionStorage.removeItem('careeros.demo'); } catch (err) { /* fine */ }
+      track('check_saved', { requirements: c.reqs.length, from: 'home_guide' });
+      location.replace('check.html?id=' + encodeURIComponent(c.id) + '&saved=1');
+    } catch (e) {
+      view.replaceChildren(h('div', { class: 'card empty' }, h('h2', { text: 'We could not save your plan' }), h('p', { text: 'Your answers are still in this tab. Check the connection and try again.' }),
+        h('div', { class: 'head-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: () => location.reload() }, 'Try again'))));
+    }
+  }
+
   // The offer with the words CareerOS found marked by the highlighter.
   function renderCheck() {
     const id = params.get('id');
@@ -686,6 +733,9 @@
     let draft = check ? null : { text: '', reqs: [] };
     if (!check && params.get('demo')) {
       try { const d = JSON.parse(sessionStorage.getItem('careeros.demo') || 'null'); if (d && d.text) draft.text = String(d.text).slice(0, 20000); } catch (e) { /* fine */ }
+      // The guided check done on the home page: it comes with the projects and the answers, so save it all.
+      const plan = readPlan();
+      if (plan) { savePlan(plan); view.replaceChildren(h('p', { class: 'muted', role: 'status', text: 'Saving your plan…' })); return; }
       // The offer from the home page demo is read again here, with your own projects.
       draft.reqs = C.detectSkills(draft.text).map(r => ({ skill: r.id, optional: r.optional, projectId: C.autoLink(r.id, db.projects) }));
       if (draft.reqs.length) track('demo_offer_imported', { requirements: draft.reqs.length });
@@ -911,7 +961,7 @@
       if (!window.CareerGuide) return;
       const c = current();
       track('guide_started', { questions: c.reqs.filter(r => !r.projectId).length });
-      window.CareerGuide.start({ h: h, svg: svg, C: C, newId: cloud.newId, text: c.text, reqs: c.reqs, confirm: confirmBox,
+      window.CareerGuide.start({ C: C, newId: cloud.newId, text: c.text, reqs: c.reqs, confirm: confirmBox,
         projects: db.projects.map(p => Object.assign({}, p, { skills: p.skills.slice() })),
         onSave: async (list, map) => {
           if (list.length) await data.saveProjects(list);
@@ -996,6 +1046,14 @@
       const act = sortApps(db.checks.filter(isActive));
       view.replaceChildren(
         h('div', { class: 'page-head' }, h('div', null, h('h1', { text: 'Interview prep' }), h('p', { text: 'Choose an application. For each requirement you get the question you may hear and your real example.' }))),
+        act.length ? (() => {
+          // The interview stage goes first; without one, the application that is closest.
+          const c = act.find(x => metaOf(x).status === 'interview') || act[0], n = rowsOf(c).length;
+          const left = rowsOf(c).filter(r => metaOf(c).practiced.indexOf(r.skill) < 0).length;
+          return upNext('Do this next', left ? 'Practise for ' + c.title + '.' : 'You practised every answer for ' + c.title + '.',
+            left ? left + ' of ' + n + ' questions to practise · one at a time' : 'Read it once more the day before.',
+            h('a', { class: 'btn btn-primary', href: 'interview.html?id=' + encodeURIComponent(c.id) }, left ? 'Start with one question' : 'Open the sheet', svg('arrow')));
+        })() : null,
         act.length ? h('div', { class: 'projects' }, act.map(c => {
           const m = metaOf(c), rows = rowsOf(c);
           const done = m.practiced.filter(sk => rows.some(r => r.skill === sk)).length;
@@ -1023,6 +1081,20 @@
         h('p', { class: 'qa-q', text: '“' + (C.QUESTIONS[r.skill] || 'Tell me about your experience with ' + C.label(r.skill) + '.') + '”' }),
         r.project ? null : h('p', { class: 'req-note', style: 'font-size:var(--fs-s)', text: 'No proof yet. Be honest: say what you know, and what you are doing to learn it. A first step: ' + (C.TASKS[r.skill] || 'find one project that shows it.') }),
         h('div', { class: 'qa-foot' }, h('label', { class: 'practised' }, practiseBox(r), 'I practised this answer out loud')));
+      // One question at a time: say it out loud, press the button, and the next one comes.
+      const nowQuestion = () => {
+        const r = rows.find(x => m.practiced.indexOf(x.skill) < 0);
+        if (!rows.length) return null;
+        if (!r) return upNext('All practised', 'You are ready for this interview.', 'Read the sheet once more the day before.', h('a', { class: 'btn btn-primary', href: 'applications.html' }, 'See my applications', svg('arrow')));
+        const say = r.project ? 'Use “' + r.project.name + '”' + (r.project.result ? '. End with the result: ' + C.lowerFirst(C.endDot(r.project.result)) : '. It has no result yet, so say what you did.') : 'No proof yet. Be honest: say what you are doing to learn it.';
+        return upNext('Say it out loud · question ' + (done + 1) + ' of ' + rows.length, C.QUESTIONS[r.skill] || 'Tell me about your experience with ' + C.label(r.skill) + '.', say,
+          h('button', { class: 'btn btn-primary', type: 'button', id: 'said-it', onclick: async () => {
+            current = await saveMeta(current, { practiced: metaOf(current).practiced.concat(r.skill) });
+            track('answer_practised', { skill: r.skill, how: 'one_by_one' });
+            paint();
+            const b = $('#said-it'); if (b) b.focus({ preventScroll: true });
+          } }, svg('check'), 'I said it, next'));
+      };
       const groups = [];
       rows.forEach(r => {
         const key = r.project ? r.project.id : 'none';
@@ -1058,6 +1130,7 @@
         h('div', { class: 'page-head' },
           h('div', null, h('h1', { text: 'Interview sheet' }), h('p', { text: current.title + (m.company ? ' · ' + m.company : '') })),
           h('div', { class: 'head-actions' }, h('button', { class: 'btn btn-outline', type: 'button', onclick: () => window.print() }, svg('printer'), 'Print'), h('a', { class: 'btn btn-secondary', href: 'check.html?id=' + encodeURIComponent(current.id), text: 'Open the check' }))),
+        nowQuestion(),
         h('div', { class: 'stat', style: 'margin-bottom:var(--s4)' }, h('p', { class: 'stat-label' }, svg('check'), 'Practised out loud'), h('p', { class: 'stat-num' }, String(done), h('small', { text: ' of ' + rows.length })),
           h('div', { class: 'dots', 'aria-hidden': 'true' }, rows.map(r => h('span', { class: m.practiced.indexOf(r.skill) >= 0 ? 'on' : '' })))),
         h('div', { class: 'story-groups' }, items.length ? items : h('p', { class: 'card card-body muted', text: 'This application has no requirements yet.' })));
@@ -1068,6 +1141,7 @@
 
   /* 10. MY PROOF ---------------------------------------------- */
   function renderProof() {
+    headButton('[data-action="add-project"]', db.projects.length > 0);
     if (!db.projects.length) {
       view.replaceChildren(h('div', { class: 'card empty' }, h('img', { src: '../img/obj-proof.webp', alt: '', width: '220', height: '219' }),
         h('h2', { text: 'Your proof lives here' }), h('p', { text: 'Add a class project, a job or a course. Give it a result (a number or an outcome) and its skills count as proven in every offer.' }),
@@ -1104,7 +1178,19 @@
               await data.deleteProject(p.id); toast('Project deleted'); renderProof();
             } }, svg('trash'), hidden('Delete ' + p.name)))));
     }));
-    view.replaceChildren(map, grid);
+    // What to do now: the result that proves most, or the skill most offers ask for.
+    const open = db.projects.filter(p => !(p.result && p.result.trim()) && p.skills.length).sort((a, b) => b.skills.length - a.skills.length)[0];
+    const times = sk => db.checks.filter(isActive).filter(c => (c.reqs || []).some(r => r.skill === sk && !r.optional)).length;
+    // The same skill the other screens ask you to fix first, so the advice never changes from page to page.
+    const task = sortApps(db.checks.filter(isActive)).map(c => (rowsOf(c).length ? C.nextStep(rowsOf(c)) : {})).find(n => n.type === 'task' && n.skill);
+    const gap = task ? task.skill : null;
+    const names = open ? open.skills.map(C.label) : [];
+    const now = open ? upNext('Do this next', 'Add a result to “' + open.name + '”.', 'It proves ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0]) + ' · about 5 minutes',
+      h('button', { class: 'btn btn-primary', type: 'button', onclick: () => openProject({ project: open, focus: 'result', onSaved: renderProof }) }, 'Add the result', svg('arrow')))
+      : gap ? upNext('Do this next', 'Show your ' + (/^[A-Z]{2,}|Excel|Google|Python|Canva|Spanish|English/.test(C.label(gap)) ? C.label(gap) : C.lowerFirst(C.label(gap))) + '.', times(gap) + ' of your applications ask' + (times(gap) === 1 ? 's' : '') + ' for it, and you have no proof yet',
+        h('button', { class: 'btn btn-primary', type: 'button', onclick: () => openProject({ skill: gap, onSaved: renderProof }) }, 'Add a project', svg('arrow')))
+      : upNext('Do this next', 'Everything you have is proven. Check another offer.', 'Your projects are used again by themselves', h('a', { class: 'btn btn-primary', href: 'check.html' }, 'Check an offer', svg('arrow')));
+    view.replaceChildren(now, map, grid);
   }
 
 

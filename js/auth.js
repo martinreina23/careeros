@@ -163,7 +163,7 @@
   /* ---------- SIGN UP PAGE ---------- */
   if (page === 'signup') {
     const fromDemo = params.get('from') === 'demo';
-    if (fromDemo) show($('#signup-note'), 'Your demo offer comes with you: it will be your first check.');
+    if (fromDemo) show($('#signup-note'), (sessionStorage.getItem('careeros.demo') || '').indexOf('"map"') > 0 ? 'Your plan is ready. Create your account and it will be waiting for you.' : 'Your demo offer comes with you: it will be your first check.');
 
     cloud.ready.then(() => { if (cloud.isLoggedIn()) go(next); });
 

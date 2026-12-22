@@ -18,6 +18,7 @@
   <link rel="preload" href="img/hero-still.webp" as="image" type="image/webp" fetchpriority="high" media="(min-width: 60em)">
   <link rel="preload" href="img/hero-checked.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width: 59.99em)">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/ui.css">
   <link rel="stylesheet" href="css/site.css">
   <script>document.documentElement.classList.add('js');</script>
   <script src="js/icons.js" defer></script>
@@ -69,25 +70,56 @@
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <h1 id="hero-title" class="h-display">Know what to fix<br>before you apply.</h1>
-          <p class="hero-lead">CareerOS is a web app for final-year Business and Marketing students. Paste one job offer and you get:</p>
+          <p class="hero-lead">For Business and Marketing students in their final year. Paste one job offer and see:</p>
           <ul class="hero-gets" role="list">
-            <li><svg aria-hidden="true"><use href="#i-check"></use></svg><span><b>Every requirement, checked</b> against your own projects: proven, partly proven or missing.</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"></use></svg><span><b>The one thing to do first,</b> and how long it takes.</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"></use></svg><span><b>Your interview answers,</b> built from what you have really done.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-proven"></use></svg><span>What you can <b>already prove</b></span></li>
+            <li><svg aria-hidden="true"><use href="#i-missing"></use></svg><span>What is <b>still missing</b></span></li>
+            <li><svg aria-hidden="true"><use href="#i-clock"></use></svg><span><b>What to do first,</b> and how long it takes</span></li>
           </ul>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-l" href="signup.html">Check my first offer free<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-            <a class="btn btn-secondary btn-l" href="#demo">Try it, no account</a>
+            <a class="btn btn-primary btn-l" href="#start" data-guide>Check an offer now<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+            <a class="btn btn-secondary btn-l" href="#story">How it works</a>
           </div>
-          <p class="hero-terms">No card. After the first offer, €19 once for 3 months, or free with your university.</p>
-          <p class="hero-proof"><b>Why it matters:</b> 96.1&nbsp;% of employers want good communication; only 53.5&nbsp;% see it in new graduates. <span class="source">NACE, Job Outlook 2025 (237 employers)</span></p>
+          <p class="hero-terms">No account to try it. Your first offer is free; after that, €19 once for 3 months, or free with your university.</p>
         </div>
         <div class="hero-3d" id="hero-3d">
           <picture><source media="(max-width: 59.99em), (prefers-reduced-motion: reduce)" srcset="img/hero-checked.webp">
           <img class="hero-still" src="img/hero-still.webp" width="1100" height="940" alt="A printed job offer. CareerOS marks Excel, written communication and teamwork with a blue marker, writes pen notes next to each one and shows Excel as partly proven and Communication as proven." fetchpriority="high"></picture>
+          <div class="hero-result" aria-hidden="true">
+            <p class="hr-n"><b>2 of 4</b> already proven</p>
+            <p class="hr-k">Do this first</p>
+            <p class="hr-t">Add the number to your Excel project</p>
+            <p class="hr-m"><svg><use href="#i-clock"></use></svg>5 minutes</p>
+          </div>
         </div>
+        <p class="hero-proof"><b>Why it matters:</b> 96.1&nbsp;% of employers want good communication; only 53.5&nbsp;% see it in new graduates. <span class="source">NACE, Job Outlook 2025 (237 employers)</span></p>
       </div>
       <div class="hero-glow" aria-hidden="true"></div>
+    </section>
+
+    <!-- 2. THE VALUE: why this and not another tool you pay for -->
+    <section class="section value" id="value" aria-labelledby="value-title">
+      <div class="wrap value-grid">
+        <div class="value-copy">
+          <h2 id="value-title" class="h-section">Others polish your CV.<br><span class="h-quiet">This gives you proof to show.</span></h2>
+          <p class="lead">A better CV gets you read. In the interview they ask: “show me”. CareerOS gets you ready for that question.</p>
+          <a class="btn btn-ink btn-l" href="#start" data-guide>See it with one offer<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+        </div>
+        <div>
+          <table class="ui-table value-table">
+            <caption class="visually-hidden">What you get and what you pay for three months: CareerOS and four other tools</caption>
+            <thead><tr><th scope="col">Tool</th><th scope="col">What you get</th><th scope="col" class="v-price">3 months</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Huntr Pro</th><td data-label="You get">A job tracker and CVs rewritten by AI</td><td data-label="3 months" class="v-price">$90</td></tr>
+              <tr><th scope="row">Jobscan</th><td data-label="You get">A score: your CV against the keywords</td><td data-label="3 months" class="v-price">$89.95</td></tr>
+              <tr><th scope="row">Teal+</th><td data-label="You get">A CV builder with AI writing</td><td data-label="3 months" class="v-price">$79</td></tr>
+              <tr><th scope="row">ChatGPT</th><td data-label="You get">The words you ask for, true or not</td><td data-label="3 months" class="v-price">Free or paid</td></tr>
+              <tr class="is-ours"><th scope="row">CareerOS</th><td data-label="You get">What you can prove for each offer, what to fix first, and your interview answers</td><td data-label="3 months" class="v-price">€19 <small>once</small></td></tr>
+            </tbody>
+          </table>
+          <p class="source">Three-month prices: Huntr and Teal, their own pricing pages; Jobscan, as listed by reviewers in 2026, because its plan page needs an account. Checked on 22 December 2026. Good tools: if you need a CV, use one. <a href="compare.html">See the full comparison</a></p>
+        </div>
+      </div>
     </section>
 
     <!-- 3. THE STORY, told in layers while you scroll -->
@@ -150,6 +182,7 @@
     </section>
 
     <!-- 4. TRY IT: value before any account (CRO: show the value first) -->
+    <span id="start"></span>
     <section class="section demo" id="demo" aria-labelledby="demo-title">
       <div class="wrap">
         <div class="section-head demo-head">
@@ -395,7 +428,7 @@
         <h2 id="final-title" class="h-section">Start with<br><span class="final-mark">one offer.</span></h2>
         <p>See what you can prove, what is missing and what to do first. The first one is free. <a class="final-price" href="pricing.html">See pricing</a></p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-l" href="signup.html">Check my first offer free</a>
+          <a class="btn btn-primary btn-l" href="#start" data-guide>Check an offer now</a>
           <a class="btn btn-secondary btn-l" href="login.html">Log in</a>
         </div>
       </div>
@@ -404,7 +437,7 @@
 
   <!-- On a phone: the main action where the thumb is, once the hero is gone (CRO P3 · 13) -->
   <div class="m-cta" id="m-cta" aria-hidden="true">
-    <a class="btn btn-primary" href="signup.html" tabindex="-1" data-when="out">Check an offer free</a>
+    <a class="btn btn-primary" href="#start" data-guide tabindex="-1" data-when="out">Check an offer now</a>
     <a class="btn btn-primary" href="app/index.html" tabindex="-1" data-when="in" hidden>Open my CareerOS</a>
     <a class="btn btn-secondary" href="#demo" tabindex="-1">Try it</a>
   </div>
