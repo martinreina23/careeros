@@ -82,7 +82,9 @@
 
 /* 3. RESET -------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color-scheme: light; }
+/* A tap answers at once: no double-tap zoom wait, no grey flash (the :active state is the answer) */
+a, button, input, select, textarea, label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0;
   font-family: var(--font);
@@ -252,7 +254,7 @@ mark, .mark {
 .dialog[open] { animation: pop var(--t-panel) var(--ease); }
 .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: var(--s5) var(--s5) 0; }
 .dialog-head h2 { font-size: var(--fs-l); letter-spacing: -.01em; }
-.dialog-body { padding: var(--s4) var(--s5); overflow: auto; }
+.dialog-body { padding: var(--s4) var(--s5); overflow: auto; overscroll-behavior: contain; }
 .dialog-foot { display: flex; justify-content: flex-end; gap: var(--s2); padding: var(--s4) var(--s5) var(--s5); border-top: 1px solid var(--line); }
 
 

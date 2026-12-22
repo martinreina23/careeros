@@ -230,7 +230,7 @@
 .demo-offer { display: grid; gap: var(--s3); align-content: start; padding: var(--s5); border-bottom: 1px solid var(--line); }
 @media (min-width: 60em) { .demo-offer { padding: var(--s6); border-bottom: 0; border-right: 1px solid var(--line); } }
 .demo-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-.demo-tabs button { min-height: 36px; padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--r-pill); background: #FFFFFF; font-size: var(--fs-s); font-weight: 600; color: var(--ink-2); cursor: pointer; transition: all var(--t-fast) var(--ease); }
+.demo-tabs button { min-height: 36px; padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--r-pill); background: #FFFFFF; font-size: var(--fs-s); font-weight: 600; color: var(--ink-2); cursor: pointer; transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
 .demo-tabs button:hover { border-color: var(--ink); color: var(--ink); }
 .demo-tabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
 .demo-text { min-height: 17rem; font-size: var(--fs-s); line-height: 1.65; background: #FCFCFD; }
@@ -908,7 +908,7 @@ main > section, main > div { overflow-x: clip; }
 .rs-name { font-weight: 600; }
 .rs-bar { display: flex; height: 10px; border-radius: 5px; background: var(--surface); overflow: hidden; }
 .rs-bar i { display: block; height: 100%; width: calc(var(--w) * 2%); }
-.js .draw .rs-bar i { width: 0; transition: width 700ms var(--ease) 200ms; }
+.js .draw .rs-bar i { clip-path: inset(0 100% 0 0); transition: clip-path 700ms var(--ease) 200ms; }
 .js .draw.is-in .rs-bar i { width: calc(var(--w) * 2%); }
 .rs-num { text-align: right; font-weight: 600; white-space: nowrap; }
 .rs-num small { display: block; font-size: var(--fs-xs); font-weight: 500; color: var(--muted); }

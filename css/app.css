@@ -250,7 +250,7 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
 .funnel li { display: grid; grid-template-columns: 5.5rem 1fr 2rem; align-items: center; gap: var(--s3); font-size: var(--fs-s); }
 .fn-label { font-weight: 600; }
 .fn-bar { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
-.fn-bar span { display: block; height: 100%; border-radius: 5px; background: var(--ink-2); transition: width 600ms var(--ease); }
+.fn-bar span { display: block; height: 100%; border-radius: 5px; background: var(--ink-2); }
 .fn-bar span[data-stage="applied"] { background: var(--pen); }
 .fn-bar span[data-stage="interview"] { background: #7C5CD6; }
 .fn-bar span[data-stage="offer"] { background: var(--proven); }
