@@ -15,7 +15,8 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="img/hero-still.webp" as="image" type="image/webp" fetchpriority="high">
+  <link rel="preload" href="img/hero-still.webp" as="image" type="image/webp" fetchpriority="high" media="(min-width: 60em)">
+  <link rel="preload" href="img/hero-checked.webp" as="image" type="image/webp" fetchpriority="high" media="(max-width: 59.99em)">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/site.css">
   <script>document.documentElement.classList.add('js');</script>
@@ -52,10 +53,10 @@
         </ul>
         <div class="nav-actions" data-when="out">
           <a class="btn btn-ghost" href="login.html">Log in</a>
-          <a class="btn btn-primary" href="signup.html">Start free</a>
+          <a class="btn btn-ink" href="signup.html">Start free</a>
         </div>
         <div class="nav-actions" data-when="in" hidden>
-          <a class="btn btn-primary" href="app/index.html">Open my CareerOS<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+          <a class="btn btn-ink" href="app/index.html">Open my CareerOS<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
         </div>
       </nav>
       <button class="btn btn-ghost btn-icon nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
@@ -67,16 +68,23 @@
     <section class="hero on-dark" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <h1 id="hero-title" class="h-display">Know what<br>you can prove.</h1>
-          <p class="hero-lead">For final-year Business and Marketing students. Paste one real job offer: CareerOS marks what you can prove with your own projects and gives you one next step, in under 10 minutes.</p>
+          <h1 id="hero-title" class="h-display">Know what to fix<br>before you apply.</h1>
+          <p class="hero-lead">CareerOS is a web app for final-year Business and Marketing students. Paste one job offer and you get:</p>
+          <ul class="hero-gets" role="list">
+            <li><svg aria-hidden="true"><use href="#i-check"></use></svg><span><b>Every requirement, checked</b> against your own projects: proven, partly proven or missing.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"></use></svg><span><b>The one thing to do first,</b> and how long it takes.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"></use></svg><span><b>Your interview answers,</b> built from what you have really done.</span></li>
+          </ul>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-l" href="signup.html">Start free<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+            <a class="btn btn-primary btn-l" href="signup.html">Check my first offer free<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
             <a class="btn btn-secondary btn-l" href="#demo">Try it, no account</a>
           </div>
-          <p class="hero-proof"><b>Saying is not proving.</b> 96.1&nbsp;% of employers want good communication; only 53.5&nbsp;% see it in new graduates. <span class="source">NACE, Job Outlook 2025 (237 employers)</span></p>
+          <p class="hero-terms">No card. After the first offer, €19 once for 3 months, or free with your university.</p>
+          <p class="hero-proof"><b>Why it matters:</b> 96.1&nbsp;% of employers want good communication; only 53.5&nbsp;% see it in new graduates. <span class="source">NACE, Job Outlook 2025 (237 employers)</span></p>
         </div>
         <div class="hero-3d" id="hero-3d">
-          <img class="hero-still" src="img/hero-still.webp" width="1100" height="940" alt="A printed job offer. CareerOS marks Excel, written communication and teamwork with a highlighter, writes pen notes next to each one and shows Excel as partly proven and Communication as proven." fetchpriority="high">
+          <picture><source media="(max-width: 59.99em), (prefers-reduced-motion: reduce)" srcset="img/hero-checked.webp">
+          <img class="hero-still" src="img/hero-still.webp" width="1100" height="940" alt="A printed job offer. CareerOS marks Excel, written communication and teamwork with a blue marker, writes pen notes next to each one and shows Excel as partly proven and Communication as proven." fetchpriority="high"></picture>
         </div>
       </div>
       <div class="hero-glow" aria-hidden="true"></div>
@@ -157,7 +165,7 @@
               <li><span class="src-dot"><svg aria-hidden="true"><use href="#i-link"></use></svg></span>Any site</li>
             </ul>
             <svg class="beam-svg" viewBox="0 0 160 136" preserveAspectRatio="none" aria-hidden="true">
-              <defs><linearGradient id="beam-g" x1="0" x2="1"><stop offset="0" stop-color="#FFD93D" stop-opacity="0"/><stop offset=".5" stop-color="#E9BE12"/><stop offset="1" stop-color="#14213D"/></linearGradient></defs>
+              <defs><linearGradient id="beam-g" x1="0" x2="1"><stop offset="0" stop-color="#C3D1FF" stop-opacity="0"/><stop offset=".5" stop-color="#3F62DB"/><stop offset="1" stop-color="#14213D"/></linearGradient></defs>
               <path class="b-base" d="M0 18 C 80 18 80 68 160 68"/><path class="b-base" d="M0 68 L 160 68"/><path class="b-base" d="M0 118 C 80 118 80 68 160 68"/>
               <path class="b-run" pathLength="100" style="--d:0s" d="M0 18 C 80 18 80 68 160 68"/><path class="b-run" pathLength="100" style="--d:.9s" d="M0 68 L 160 68"/><path class="b-run" pathLength="100" style="--d:1.8s" d="M0 118 C 80 118 80 68 160 68"/>
             </svg>
@@ -336,13 +344,35 @@
       </div>
     </section>
 
+    <!-- 7b. WHY PAY: what changes after the free offer -->
+    <section class="section pay" id="pay" aria-labelledby="pay-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="pay-title" class="h-section">The first offer is free.<br><span class="h-quiet">After that, €19 once.</span></h2>
+          <p class="lead">Each new offer asks for different things. The season pass saves you from starting again every time.</p>
+        </div>
+        <div class="ledger-wrap sheet-flat stack-sm" role="region" aria-label="Free and season pass" tabindex="0">
+          <table class="ledger ledger-2">
+            <caption class="visually-hidden">What you get for free and what you pay for</caption>
+            <thead><tr><th scope="col"><span class="visually-hidden">What</span></th><th scope="col">Your first offer · free</th><th scope="col"><span class="hl-pen">Every offer, 3 months · €19 once</span></th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Your projects</th><td data-label="First offer, free">You add them once</td><td data-label="Every offer, €19 once"><b>Already there:</b> linked to each new offer for you</td></tr>
+              <tr><th scope="row">Your interview answers</th><td data-label="First offer, free">For that offer</td><td data-label="Every offer, €19 once"><b>For every offer</b> you apply to</td></tr>
+              <tr><th scope="row">What stops you most</th><td data-label="First offer, free">What is missing in that offer</td><td data-label="Every offer, €19 once"><b>The skill you miss most</b> across all your offers</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <a class="arrow-link pay-more" href="pricing.html">See pricing<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
+      </div>
+    </section>
+
     <!-- 8. WHO PAYS: the careers office -->
     <section class="section unis" aria-labelledby="uni-title">
       <div class="wrap unis-card">
         <div>
           <p class="eyebrow">For careers offices</p>
           <h2 id="uni-title" class="h-section">See what your students cannot prove yet.</h2>
-          <p class="lead">Before they apply, without names. Free for students, paid by the university.</p>
+          <p class="lead">Your university pays €9,900 a year and every student uses it free. In return, its careers office sees which skills to teach next, without names.</p>
           <a class="arrow-link" href="universities.html">CareerOS for universities<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
         </div>
         <figure class="uni-report reveal">
@@ -365,9 +395,9 @@
       </picture>
       <div class="wrap final-copy">
         <h2 id="final-title" class="h-section">Start with<br><span class="final-mark">one offer.</span></h2>
-        <p>Free with your university. Your first next step in under 10 minutes. <a class="final-price" href="pricing.html">See pricing</a></p>
+        <p>See what you can prove, what is missing and what to do first. The first one is free. <a class="final-price" href="pricing.html">See pricing</a></p>
         <div class="hero-actions">
-          <a class="btn btn-primary btn-l" href="signup.html">Create my free account</a>
+          <a class="btn btn-primary btn-l" href="signup.html">Check my first offer free</a>
           <a class="btn btn-secondary btn-l" href="login.html">Log in</a>
         </div>
       </div>
@@ -376,7 +406,7 @@
 
   <!-- On a phone: the main action where the thumb is, once the hero is gone (CRO P3 · 13) -->
   <div class="m-cta" id="m-cta" aria-hidden="true">
-    <a class="btn btn-primary" href="signup.html" tabindex="-1" data-when="out">Start free</a>
+    <a class="btn btn-primary" href="signup.html" tabindex="-1" data-when="out">Check an offer free</a>
     <a class="btn btn-primary" href="app/index.html" tabindex="-1" data-when="in" hidden>Open my CareerOS</a>
     <a class="btn btn-secondary" href="#demo" tabindex="-1">Try it</a>
   </div>

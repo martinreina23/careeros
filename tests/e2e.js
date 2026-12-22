@@ -333,8 +333,18 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   ok('phone: the three answers are side by side, 44 px tall', seg.length === 3 && seg.every(x => x >= 44));
   await m.evaluate(t => { const dt = new DataTransfer(); dt.setData('text/plain', t); document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, 'https://www.linkedin.com/jobs/view/123456/');
   ok('phone: a pasted link gets a clear message, not a silent fail', (await m.textContent('#demo-error')).includes('That is a link') && await m.isVisible('#demo-error'));
+  // v4.2: Arnau's 60-30-10. Yellow is only the main button, and there is one per screen.
+  const YEL = 'rgb(255, 217, 61)';
+  for (const pg of ['index.html', 'pricing.html', 'universities.html']) {
+    await m.goto(S + pg);
+    const y = await m.evaluate(c => [...document.querySelectorAll('body *')].filter(e => getComputedStyle(e).backgroundColor === c && !e.matches('.btn-primary')).length, YEL);
+    const first = await m.evaluate(c => [...document.querySelectorAll('.btn')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.top < innerHeight && getComputedStyle(e).backgroundColor === c; }).length, YEL);
+    ok('yellow only on the main button, one on the first screen: ' + pg, y === 0 && first === 1, y + '/' + first);
+  }
+  await m.goto(S + 'index.html');
+  ok('home says what you get and what it costs before any scroll', (await m.$$('.hero-gets li')).length === 3 && (await m.textContent('.hero-terms')).includes('€19'));
   await m.goto(S + 'pricing.html');
-  ok('phone: pricing has no sideways scroll; each feature is a small card', await noSideways() && await m.$eval('.stack-sm .ledger td', e => getComputedStyle(e).display === 'block' && getComputedStyle(e, '::before').content.includes('Free')));
+  ok('phone: pricing has no sideways scroll; each feature is a small card', await noSideways() && await m.$eval('.stack-sm .ledger:has(.ledger-total) td', e => getComputedStyle(e).display === 'block' && getComputedStyle(e, '::before').content.includes('Free')));
   await m.goto(S + 'compare.html');
   ok('phone: comparison shows CareerOS next to one tool', await noSideways() && await m.isVisible('.ledger-wide thead th:nth-child(3)') && !(await m.isVisible('.ledger-wide thead th:nth-child(6)')));
   await m.click('.cmp-pick button:has-text("ChatGPT")');

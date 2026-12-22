@@ -14,6 +14,15 @@ Findings used:
 
 ---
 
+## 000000000. v4.2 (22 December 2026): Arnau's feedback after the presentation
+
+| What he said | What was wrong | What we changed |
+|---|---|---|
+| Yellow should be 10 %, for the call to action | The next-step card, the marks on the offer, the marker, the notes and the progress bars were yellow, and the main button was not. On the phone, the Check screen was 31 % yellow | Yellow is only the main button, one per screen. The next step is a white card with an ink edge. Marks, notes and marker are blue. The same phone screen is now about 2 % yellow (counted in pixels on the 390 px capture) |
+| I did not understand what the product is, and what the user gets first | The title was a slogan ("Know what you can prove") and the lead put everything in one sentence | The title is the benefit ("Know what to fix before you apply"). Then: what it is, for whom, and the three things you get. The button says what happens: "Check my first offer free" |
+| Why would the user pay? | Prices were on another page, without a reason | The price is under the button, and a new section compares the free first offer with the season pass |
+| (ours, from the same review) | Phones do not load the 3D, so they saw an offer with nothing marked | Phones now get the picture with the offer already checked |
+
 ## 00000000. v4.1 (20 December 2026): phone review, screen by screen
 
 Adrián sent two screenshots: the writing on the sticky notes did not follow the paper, and the circle round "Google Analytics" crossed the dash and the next word. Then he asked to check every phone screen, one capture at a time. We took 102 captures at 390 px (with real motion, as a phone user sees it), read them one by one, fixed what did not fit, and took them all again.
@@ -256,13 +265,14 @@ Why adapt and not copy: those libraries are made for React and Tailwind; our sit
 | White `#FFFFFF` | 60 %, the page and the "sheets" (the offer, forms, the next step) | The product is a printed offer on a desk: white paper, ink, a highlighter and a pen | Ink on white 16.0:1 |
 | Soft paper `#F4F6FA` | Bands and empty states only | A quiet change of surface without a box | Ink on it 14.8:1 |
 | Ink `#14213D` | 30 %, text, titles, buttons | Serious and calm, darker than LinkedIn blue `#0A66C2` so we do not look like them | Ink on white 16.0:1 |
-| Highlighter `#FFD93D` | 10 %, **only** the next step | "We highlight what you can prove", like a student highlights notes | Ink on yellow 11.6:1 · yellow as text 1.3:1, so never used for text |
-| Green `#157F4E` / amber `#8A5A00` / red `#B42D19` | Status icons | Semantic role, always with an icon and a word | 5.0 / 5.9 / 6.3:1 on white |
+| Action yellow `#FFD93D` | 10 % at most, **only** the main button of each screen (and the logo) | Arnau's slide 32: the accent is for the one action that matters. If everything is accent, nothing is | Ink on yellow 11.6:1 · yellow as text 1.3:1, so never used for text |
+| Green `#157F4E` / orange `#9A3F00` / red `#B42D19` | Status icons | Semantic role, always with an icon and a word | 5.0 / 5.9 / 6.3:1 on white |
 | Field border `#7A8597` | Inputs | Form fields need 3:1 | 3.7:1 on white |
+| Marker blue `#C3D1FF` | What CareerOS found in the offer | The same family as the pen: marked, but quieter than the button | Ink on it 10.6:1 |
 | Pen blue `#2440A0` | Small handwritten notes only: step numbers, "This week", the notes on the home offer | The student's own pen: a human trace, not decoration | 8.9:1 on white |
 | Inter (400, 600, 700) | All text | Made for screens, tall x-height, open licence | — |
 | Green / amber / red tints (`--proven-bg`…) | Status pills, the proof bar of each application, the left edge of each answer | The meaning of the status, read at a glance; always with an icon and a word | 6.0–6.3:1 |
-| Stage colours | Preparing (grey), Applied (pen blue), Interview (highlighter), Offer (green), Closed (dashed) | Where each application is, at a glance | 6.0–14.1:1 |
+| Stage colours | Preparing (grey), Applied (pen blue), Interview (violet), Offer (green), Closed (dashed) | Where each application is, at a glance | 6.0–14.1:1 |
 | Reenie Beanie | Pen notes, a few words at a time | A real ballpoint handwriting. Never for information you need: each note repeats or adds to plain text | — |
 | Scale 1.25 from 16 px: 16 · 20 · 25 · 31 · 39 · 49 · 61 · 76 · 95 | Every size | One ratio, reused everywhere (Designing Websites, slide 30) | Body 16 px, line height 1.5, 65 characters per line |
 

@@ -264,7 +264,7 @@ print('pages written')
 
 
 # ---------------------------------------------------------------- PEN AND PAPER
-# The same language as the home page: paper, the highlighter, blue pen
+# The same language as the home page: paper, the blue marker, blue pen
 # notes and the real objects. Pen strokes are SVG paths that draw
 # themselves when they come into view (site.js adds .is-in).
 PEN_PATHS = {
@@ -333,13 +333,25 @@ pricing = f'''    <section class="desk-hero" aria-labelledby="pr-title">
         <div>
           <p class="eyebrow">Pricing</p>
           <h1 id="pr-title" class="h-section" style="margin-top:12px">Pay once,<br><span class="h-quiet">or not at all.</span></h1>
-          <p class="lead">Free if your university is a partner. If not, one offer is free and a whole internship season costs €19, once.</p>
-          <div class="hero-actions"><a class="btn btn-primary btn-l" href="signup.html">Start free<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a><a class="btn btn-secondary btn-l" href="universities.html#book">For universities</a></div>
+          <p class="lead">Your first offer is free. You pay €19, once, when you apply to more: each new offer starts with your projects already linked. If your university is a partner, you pay nothing.</p>
+          <div class="hero-actions"><a class="btn btn-primary btn-l" href="signup.html">Check my first offer free<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a><a class="btn btn-secondary btn-l" href="universities.html#book">For universities</a></div>
         </div>
         {desk(price_sheet, 'Price list. Free: €0, the demo and one real offer. Season pass: €19 once, VAT included, 3 months, our pick for one season. University licence: €9,900 a year plus VAT.')}
       </div>
     </section>
     <div class="wrap section-tight">
+      <h2 class="h-section h-mid">What you pay for</h2>
+      <div class="ledger-wrap sheet-flat stack-sm" role="region" aria-label="Free and season pass" tabindex="0">
+        <table class="ledger ledger-2">
+          <caption class="visually-hidden">What you get for free and what you pay for</caption>
+          <thead><tr><th scope="col"><span class="visually-hidden">What</span></th><th scope="col">Your first offer · free</th><th scope="col"><span class="hl-pen">Every offer, 3 months · €19 once</span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Your projects</th><td data-label="First offer, free">You add them once</td><td data-label="Every offer, €19 once"><b>Already there:</b> linked to each new offer for you</td></tr>
+            <tr><th scope="row">Your interview answers</th><td data-label="First offer, free">For that offer</td><td data-label="Every offer, €19 once"><b>For every offer</b> you apply to</td></tr>
+            <tr><th scope="row">What stops you most</th><td data-label="First offer, free">What is missing in that offer</td><td data-label="Every offer, €19 once"><b>The skill you miss most</b> across all your offers</td></tr>
+          </tbody>
+        </table>
+      </div>
       <h2 class="h-section h-mid">What is in each plan</h2>
       <div class="ledger-wrap sheet-flat draw stack-sm" role="region" aria-label="Features in each plan" tabindex="0">
         <table class="ledger">
@@ -539,7 +551,7 @@ for i, s in enumerate(skills):
       <aside class="g-side">
         <p class="g-side-h">Does your offer ask for {lab}?</p>
         <p class="small muted">Paste it and see what you can prove. No account needed.</p>
-        <a class="btn btn-mark btn-block" href="index.html#demo">Check an offer</a>
+        <a class="btn btn-primary btn-block" href="index.html#demo">Check an offer</a>
         <p class="g-side-h" style="margin-top:var(--s6)">Other skills</p>
         <ul role="list">{''.join(f'<li><a href="skills/{r["id"]}.html">{r["label"]}</a></li>' for r in rel)}</ul>
         <a class="arrow-link small" href="skills.html">All 21 guides<svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>

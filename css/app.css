@@ -145,35 +145,36 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
 .stack { display: grid; gap: var(--s4); }
 .co-logo { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--surface-2); color: var(--ink); font-weight: 700; font-size: var(--fs-s); text-transform: uppercase; }
 .co-logo[data-tone="1"] { background: #E8EEFF; color: #2440A0; }
-.co-logo[data-tone="2"] { background: #FFF1D6; color: #7A4F00; }
+.co-logo[data-tone="2"] { background: #FDEBE0; color: #7A4F00; }
 .co-logo[data-tone="3"] { background: #E5F5EC; color: #0F6B40; }
 .co-logo[data-tone="4"] { background: #F7E8F2; color: #8A2462; }
 .proofbar { display: flex; gap: 3px; height: 6px; border-radius: 3px; overflow: hidden; }
 .proofbar span { border-radius: 3px; }
 .pb-proven { background: var(--proven); }
-.pb-partly { background: #D9A23A; }
+.pb-partly { background: #E07B39; }
 .pb-missing { background: #E3E6EB; }
 .stage { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .55rem; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 600; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
 .stage::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .8; }
 .stage[data-stage="applied"] { background: #E8EEFF; color: #2440A0; }
-.stage[data-stage="interview"] { background: var(--highlight-soft); color: #6B4E00; }
+.stage[data-stage="interview"] { background: #EFE9FF; color: #5B2BB5; }
 .stage[data-stage="offer"] { background: var(--proven-bg); color: var(--proven); }
 .stage[data-stage="closed"] { background: transparent; border: 1px dashed var(--line-strong); color: var(--muted); }
 .due { display: inline-flex; align-items: center; gap: .3rem; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
 .due .icon { width: 14px; height: 14px; }
 .due.is-soon { color: var(--missing); }
 
-/* The next step: the only yellow thing on a page */
+/* The next step: a white card with an ink edge. Only its button is yellow (Arnau's 10 %) */
 .next {
   position: relative;
   display: grid; gap: var(--s3);
   padding: var(--s5);
   border-radius: 16px;
-  background: var(--highlight);
+  border: 2px solid var(--ink);
+  background: #FFFFFF;
   color: var(--ink);
 }
 .next-kicker { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); font-size: var(--fs-xs); font-weight: 700; }
-.next-kicker .hand { font-size: 1.9rem; color: var(--ink); }
+.next-kicker .hand { font-size: 1.9rem; color: var(--pen); }
 .next h2, .next h3 { font-size: var(--fs-l); letter-spacing: -.02em; line-height: 1.25; }
 .next p { color: var(--ink-2); }
 .next .btn-primary { justify-self: start; }
@@ -205,6 +206,9 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
 .onboard ol { display: grid; gap: var(--s2); margin: var(--s5) 0 0; padding: 0; list-style: none; max-width: 520px; }
 .onboard li a, .onboard li > span { display: flex; align-items: center; gap: var(--s3); min-height: 44px; padding: 0 var(--s4); border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid var(--night-line); color: #FFFFFF; text-decoration: none; font-weight: 600; }
 .onboard li a:hover { background: rgba(255, 255, 255, .1); }
+/* The first step not done yet is the action of this screen */
+.onboard li:nth-child(1 of :not(.done)) a { background: var(--cta); border-color: var(--cta); color: var(--ink); }
+.onboard li:nth-child(1 of :not(.done)) .n { border-color: var(--ink); }
 .onboard li .n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .4); font-size: 12px; flex: none; }
 .onboard li.done .n { background: var(--highlight); border-color: var(--highlight); color: var(--ink); }
 .onboard li.done a, .onboard li.done > span { color: var(--night-muted); text-decoration: line-through; text-decoration-color: rgba(255, 255, 255, .3); }
@@ -248,7 +252,7 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
 .fn-bar { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; }
 .fn-bar span { display: block; height: 100%; border-radius: 5px; background: var(--ink-2); transition: width 600ms var(--ease); }
 .fn-bar span[data-stage="applied"] { background: var(--pen); }
-.fn-bar span[data-stage="interview"] { background: #E9BE12; }
+.fn-bar span[data-stage="interview"] { background: #7C5CD6; }
 .fn-bar span[data-stage="offer"] { background: var(--proven); }
 .fn-num { text-align: right; font-variant-numeric: tabular-nums; }
 .fn-rate { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); color: var(--ink-2); }
@@ -264,7 +268,7 @@ html:not(.has-session) .shell { visibility: hidden; }   /* the guard is sending 
 .tl-when { color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; }
 .gap-bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
 .gap-bar span { display: block; height: 100%; border-radius: 4px; background: var(--ink); transform-origin: left; animation: grow 700ms var(--ease) both; }
-.gaps li:first-child .gap-bar span { background: linear-gradient(90deg, #E9BE12, var(--highlight)); }
+.gaps li:first-child .gap-bar span { background: var(--pen); }
 @keyframes grow { from { transform: scaleX(0); } }
 
 /* 7. BOARD ---------------------------------------------------- */

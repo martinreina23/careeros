@@ -51,7 +51,7 @@ def shell(page, title, desc, main):
         <a class="logo" href="../index.html"><svg class="logo-mark" aria-hidden="true"><use href="#i-mark"></use></svg>CareerOS</a>
         <button class="btn btn-ghost btn-icon side-close" type="button" data-action="close-menu" aria-label="Close menu"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
       </div>
-      <a class="btn btn-primary side-new" href="check.html"{check_cur}><svg aria-hidden="true"><use href="#i-plus"></use></svg>Check an offer</a>
+      <a class="btn btn-ink side-new" href="check.html"{check_cur}><svg aria-hidden="true"><use href="#i-plus"></use></svg>Check an offer</a>
       <nav aria-label="App">
         <p class="side-group">Your job search</p>
         <ul role="list">

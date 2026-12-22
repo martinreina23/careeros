@@ -91,9 +91,9 @@ decisions.md          Why every element is there      ai-log.md   How we used AI
 ## Main decisions (details in `decisions.md`)
 
 - **A website that convinces, an app that is used** (Arnau, Designing Websites P1, slide 6). Big type and motion on the website; small type, hairlines and grey surfaces in the app.
-- **Three colours:** white, ink `#14213D` and the highlighter `#FFD93D`, which marks only what you can prove or the one thing to do next. Green, amber and red mean proven, partly and missing, always with an icon and a word. Pen blue only for handwritten notes.
+- **Three colours (60-30-10):** white, ink `#14213D` and yellow `#FFD93D`, which is only the main button of each screen (the logo is the one exception). What CareerOS marks on the offer is light blue `#C3D1FF`, from the same family as the pen `#2440A0`. Green, orange and red mean proven, partly and missing, always with an icon and a word.
 - **Two type families** (slide 28): Inter and a ballpoint handwriting. One scale, ratio 1.25 from 16 px.
-- **Motion with a meaning:** the highlighter marks requirements, the cap comes off, the sticky note with the next step lands, a card moves to "Applied". Short in the app (150–260 ms), longer only in the story. With "reduce motion", everything is still and complete.
+- **Motion with a meaning:** the blue marker marks requirements, the cap comes off, the sticky note with the next step lands, a card moves to "Applied". Short in the app (150–260 ms), longer only in the story. With "reduce motion", everything is still and complete.
 - **Progressive enhancement:** the 3D only loads on big screens with WebGL, after the page; phones get the picture. The story shows its final state without JavaScript.
 - **Security:** the app is closed in the browser (guard) and on the server (verify + Row Level Security). User text always goes in with `textContent` (no XSS). `?next=` only accepts our own app pages (no open redirect).
 - **Privacy:** no tracking tools, data in the EU, download (GDPR art. 20) and delete (art. 17) in Settings.

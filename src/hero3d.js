@@ -19,7 +19,7 @@ import {
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-const INK = '#14213D', YELLOW = '#FFD93D', PEN = '#2440A0', GREY = '#5B6478';
+const INK = '#14213D', MARK = '#3F62DB', PEN = '#2440A0', GREY = '#5B6478';
 const W = 2.1, H = 2.97;                 // the sheet, A4 proportions
 const TW = 1024, TH = 1448;              // its texture, in pixels
 
@@ -85,7 +85,7 @@ function makeSheet() {
       const k = s.marks[i] || 0;
       if (k > 0) {                                  // the highlighter stroke, slanted ends
         const x1 = p.x0 + (p.x1 - p.x0 + 16) * k;
-        g.fillStyle = 'rgba(255, 217, 61, .92)';
+        g.fillStyle = 'rgba(190, 207, 255, .92)';
         g.beginPath();
         g.moveTo(p.x0 - 10, y - 34); g.lineTo(x1, y - 36); g.lineTo(x1 - 6, y + 10); g.lineTo(p.x0 - 14, y + 12);
         g.closePath(); g.fill();
@@ -141,13 +141,13 @@ function makeChip(skill, word, color, bg) {
 /* ---------- the highlighter (tip at the origin, body along +Y) ---------- */
 function makeMarker() {
   const m = new Group();
-  const yellow = new MeshPhysicalMaterial({ color: YELLOW, roughness: .32, clearcoat: .7, clearcoatRoughness: .25 });
+  const body = new MeshPhysicalMaterial({ color: MARK, roughness: .32, clearcoat: .7, clearcoatRoughness: .25 });
   const ink = new MeshPhysicalMaterial({ color: INK, roughness: .38, clearcoat: .6, clearcoatRoughness: .3 });
-  const felt = new MeshStandardMaterial({ color: '#FFE14D', roughness: 1, emissive: '#3a2f00', emissiveIntensity: .25 });
+  const felt = new MeshStandardMaterial({ color: '#9DB4FF', roughness: 1, emissive: '#0a1440', emissiveIntensity: .25 });
   const add = (geo, mat, y) => { const o = new Mesh(geo, mat); o.position.y = y; o.castShadow = true; m.add(o); return o; };
   add(new BoxGeometry(.085, .1, .045), felt, .03);                       // chisel tip
-  add(new CylinderGeometry(.085, .118, .2, 40), yellow, .17);            // cone
-  add(new CylinderGeometry(.122, .122, 1.18, 48), yellow, .86);          // body
+  add(new CylinderGeometry(.085, .118, .2, 40), body, .17);            // cone
+  add(new CylinderGeometry(.122, .122, 1.18, 48), body, .86);          // body
   add(new CylinderGeometry(.126, .126, .05, 48), ink, .32);              // grip ring
   add(new CylinderGeometry(.125, .118, .16, 48), ink, 1.52);             // end cap
   const end = add(new SphereGeometry(.118, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), ink, 1.6);
@@ -205,7 +205,7 @@ export function mount(container, opts) {
   key.shadow.camera.left = -3; key.shadow.camera.right = 3; key.shadow.camera.top = 3; key.shadow.camera.bottom = -3;
   key.shadow.radius = 6; key.shadow.bias = -.0004; key.shadow.normalBias = .02;
   scene.add(key);
-  const rim = new DirectionalLight('#FFE27A', 1.6);   // the yellow light from behind: our one colour
+  const rim = new DirectionalLight('#BFD0FF', 1.6);   // a cool light from behind: yellow is kept for the button
   rim.position.set(4, 2.5, -3);
   scene.add(rim);
 
@@ -238,7 +238,7 @@ export function mount(container, opts) {
   cap.rotation.set(0, 0, .9);
   desk.add(cap);
 
-  const chips = [makeChip('Excel', 'Partly proven', '#8A5A00', '#FFF4D6'), makeChip('Communication', 'Proven', '#157F4E', '#E7F5EE')];
+  const chips = [makeChip('Excel', 'Partly proven', '#9A3F00', '#FDEBE0'), makeChip('Communication', 'Proven', '#0F6B40', '#E7F5EE')];
   placeChips(chips);
   chips.forEach(c => { c.scale.setScalar(.0001); desk.add(c); });
 
@@ -337,7 +337,7 @@ export function mount(container, opts) {
   return ready.then(() => {
     // Chips were drawn before the fonts were sure: draw them again.
     chips.splice(0, 2).forEach(c => desk.remove(c));
-    const fresh = [makeChip('Excel', 'Partly proven', '#8A5A00', '#FFF4D6'), makeChip('Communication', 'Proven', '#157F4E', '#E7F5EE')];
+    const fresh = [makeChip('Excel', 'Partly proven', '#9A3F00', '#FDEBE0'), makeChip('Communication', 'Proven', '#0F6B40', '#E7F5EE')];
     placeChips(fresh);
     fresh.forEach(c => { c.scale.setScalar(.0001); desk.add(c); chips.push(c); });
 
