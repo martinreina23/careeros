@@ -484,6 +484,11 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   ok('guide: Escape closes it and the focus goes back to the button', await g.evaluate(() => document.activeElement.id === 'open-guide'));
   await g.context().close();
 
+  const kp = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+  await kp.goto(S + 'index.html#start'); await kp.waitForSelector('.co-guide');
+  ok('home guide on a phone: the offer is whole, not folded as in the demo', await kp.$eval('.g-paper', e => getComputedStyle(e).maskImage === 'none' && e.scrollHeight - e.clientHeight < 4));
+  await kp.context().close();
+
   /* 19. The same guide on the home page, with no account: the answers travel to the new account */
   const k = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
   k.on('pageerror', e => errors.push('home guide: ' + e.message));

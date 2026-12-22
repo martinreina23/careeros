@@ -97,3 +97,5 @@ number-flow.g-num { --number-flow-mask-height: .15em; }
 
 .co-guide .g-paper :is(.jp-meta, li, p:not(.hand)) { color: var(--ink); }
 .co-guide.is-close .g-paper .jp-head :is(h3, p) { opacity: 1; }
+/* On the home page, phones fold the offer of the demo; here it is always whole */
+.co-guide .g-paper.job-post:not(.is-open) { max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
