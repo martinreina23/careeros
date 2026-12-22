@@ -255,7 +255,7 @@ mark, .mark {
 .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: var(--s5) var(--s5) 0; }
 .dialog-head h2 { font-size: var(--fs-l); letter-spacing: -.01em; }
 .dialog-body { padding: var(--s4) var(--s5); overflow: auto; overscroll-behavior: contain; }
-.dialog-foot { display: flex; justify-content: flex-end; gap: var(--s2); padding: var(--s4) var(--s5) var(--s5); border-top: 1px solid var(--line); }
+.dialog-foot { display: flex; justify-content: flex-end; gap: var(--s2); padding: var(--s4) var(--s5) var(--s5); border-top: 1px solid var(--line); position: sticky; bottom: 0; background: #FFFFFF; }
 
 
 /* 9. UTILITIES ---------------------------------------------- */

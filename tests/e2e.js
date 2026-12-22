@@ -445,6 +445,45 @@ const ready = p => p.waitForSelector('#view:not([aria-busy])', { timeout: 8000 }
   ok('phone fit: "Add a requirement…" is not cut', await f.$eval('#add-req', e => e.options[0].text === 'Add a requirement…'));
   await f.context().close();
 
+  /* 18. The guided check: a new user, no projects, one question per screen */
+  const g = await (await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
+  g.on('pageerror', e => errors.push('guide: ' + e.message));
+  await g.goto(S + 'signup.html');
+  await g.fill('#su-email', 'guide@example.com'); await g.fill('#su-pass', PASS);
+  await Promise.all([g.waitForURL(/app\//), g.click('#signup-form button[type=submit]')]); await ready(g);
+  await g.goto(S + 'app/check.html'); await ready(g); await g.click('.chip-btn >> nth=0'); await g.waitForSelector('.guide');
+  ok('guide: it opens by itself for a new user, over a page you cannot reach by mistake', await g.$eval('.shell', e => e.inert) && await g.$eval('.guide', e => e.getAttribute('aria-modal') === 'true'));
+  const total = await g.$$eval('.g-segs i', l => l.length);
+  await g.click('#g-start'); await g.waitForSelector('.g-opt');
+  ok('guide: one question, with answers to tap and no form', await g.$$eval('.g-card h2', l => l.length) === 1 && !(await g.$('.g-card input')) && await g.$$eval('.g-opt', l => l.every(x => x.getBoundingClientRect().height >= 44)));
+  ok('guide: every answer of the first question fits on a phone', await g.$$eval('.g-opt', l => l[l.length - 1].getBoundingClientRect().bottom <= innerHeight));
+  await g.waitForTimeout(1000);
+  ok('guide: the camera stops at the words the question is about', await g.evaluate(() => { const m = document.querySelector('mark.is-now').getBoundingClientRect(), s = document.querySelector('.g-stage').getBoundingClientRect(); return m.left >= s.left && m.right <= s.right && m.top >= s.top && m.bottom <= s.bottom - 20; }));
+  await g.click('.g-opt >> nth=0'); await g.waitForSelector('text=What came out of it?');
+  await g.click('.g-opt >> nth=0'); await g.click('.g-card button[type=submit]');
+  ok('guide: "Other people used it" with nothing written is not proof: it asks for a few words', await g.isVisible('#g-err'));
+  await g.fill('#g-value', '4 classmates'); await g.click('.g-card button[type=submit]');
+  await g.waitForSelector('.g-where:has-text("2 of")');
+  ok('guide: the mark on the offer turns green', await g.$$eval('mark[data-done=proven]', l => l.length) === 1);
+  await g.click('.g-back'); await g.waitForSelector('.g-where:has-text("1 of")');
+  ok('guide: Back undoes the last answer', !(await g.$('mark[data-done]')));
+  await g.click('.g-opt >> nth=0'); await g.waitForSelector('text=What came out of it?'); await g.click('.g-opt >> nth=3');
+  for (let i = 2; i <= total; i++) { await g.waitForSelector('.g-where:has-text("' + i + ' of")'); await g.click('.g-opt:has-text("Not yet")'); }
+  await g.waitForSelector('#g-save');
+  const said = await g.textContent('.g-result');
+  ok('guide: "not sure" counts as almost, never as proven', said.includes('You have something for 1 of') && said.includes('Almost: add a result') && !said.includes('You already have'));
+  ok('guide: the result has one yellow button and one first step', await g.$$eval('.guide .btn-primary', l => l.length) === 1 && await g.isVisible('.g-first'));
+  await g.click('#g-save'); await g.waitForURL(/id=/); await g.waitForSelector('.guide', { state: 'detached' });
+  ok('guide: it saves the application and gives the page back', await g.$eval('.shell', e => !e.inert) && await g.$$eval('.req', l => l.length) === total && await g.evaluate(() => scrollY < 5));
+  await g.goto(S + 'app/proof.html'); await ready(g);
+  ok('guide: the answers are now projects in My proof', (await g.textContent('#view')).includes('Class project'));
+  await g.goto(S + 'app/check.html'); await ready(g); await g.click('.chip-btn >> nth=1'); await g.waitForSelector('#open-guide');
+  ok('guide: once you have a project it waits for you to ask', !(await g.$('.guide')));
+  await g.click('#open-guide'); await g.waitForSelector('.guide'); await g.keyboard.press('Escape');
+  await g.waitForSelector('.guide', { state: 'detached' });
+  ok('guide: Escape closes it and the focus goes back to the button', await g.evaluate(() => document.activeElement.id === 'open-guide'));
+  await g.context().close();
+
   ok('no JavaScript errors or alerts', errors.length === 0, errors.join(' | '));
   } catch (e) {
     ok('test run stopped', false, e.message.split('\n')[0] + ' · errors: ' + (errors || []).join(' | '));

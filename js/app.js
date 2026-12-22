@@ -734,6 +734,9 @@
       editing = false;
       track('offer_pasted', { requirements: reqs.length });
       paint();
+      window.scrollTo(0, 0);
+      // First time: no projects yet. A list of red "Missing" would say the opposite of the truth, so we ask first.
+      if (!db.projects.length) openGuide();
       return true;
     }
 
@@ -890,6 +893,35 @@
           h('h3', { class: 'tl-title', text: 'History' }), timeline));
     }
 
+    async function saveDraft() {
+      const t = draft.text;
+      const fresh = { id: cloud.newId(), title: C.titleOf(t), text: t, reqs: draft.reqs, savedAt: new Date().toISOString(), meta: { company: (draft.company || C.companyOf(t) || '').slice(0, 80), status: 'preparing', deadline: '', url: draft.url || '', notes: '', practiced: [], planned: '', history: [{ stage: 'preparing', at: new Date().toISOString() }] } };
+      await data.saveCheck(fresh);
+      try { sessionStorage.removeItem('careeros.demo'); } catch (err) { /* fine */ }
+      track('check_saved', { requirements: fresh.reqs.length });
+      check = fresh; draft = null;
+      history.replaceState(null, '', 'check.html?id=' + encodeURIComponent(fresh.id));
+      toast('Saved to your applications');
+      paint();
+      window.scrollTo(0, 0);
+    }
+
+    // The guided check: one question per requirement that has no project yet.
+    function openGuide() {
+      if (!window.CareerGuide) return;
+      const c = current();
+      track('guide_started', { questions: c.reqs.filter(r => !r.projectId).length });
+      window.CareerGuide.start({ h: h, svg: svg, C: C, newId: cloud.newId, text: c.text, reqs: c.reqs, confirm: confirmBox,
+        projects: db.projects.map(p => Object.assign({}, p, { skills: p.skills.slice() })),
+        onSave: async (list, map) => {
+          if (list.length) await data.saveProjects(list);
+          const reqs = c.reqs.map(r => Object.assign({}, r, { projectId: map[r.skill] }));
+          track('guide_finished', { projects: list.length });
+          if (check) { check = Object.assign({}, check, { reqs: reqs }); await data.saveCheck(check); paint(); window.scrollTo(0, 0); }
+          else { draft.reqs = reqs; await saveDraft(); }
+        } });
+    }
+
     const headBox = h('div');
     function paintHead() {
       const c = current();
@@ -902,20 +934,7 @@
             await data.deleteCheck(check.id); location.replace('applications.html');
           } }, svg('trash')));
       } else if (!editing) {
-        actions.append(h('button', { class: 'btn btn-primary', type: 'button', id: 'save-check', onclick: async e => {
-          e.currentTarget.disabled = true;
-          const t = draft.text;
-          const fresh = { id: cloud.newId(), title: C.titleOf(t), text: t, reqs: draft.reqs, savedAt: new Date().toISOString(), meta: { company: (draft.company || C.companyOf(t) || '').slice(0, 80), status: 'preparing', deadline: '', url: draft.url || '', notes: '', practiced: [], planned: '', history: [{ stage: 'preparing', at: new Date().toISOString() }] } };
-          try {
-            await data.saveCheck(fresh);
-            try { sessionStorage.removeItem('careeros.demo'); } catch (err) { /* fine */ }
-            track('check_saved', { requirements: fresh.reqs.length });
-            check = fresh; draft = null;
-            history.replaceState(null, '', 'check.html?id=' + encodeURIComponent(fresh.id));
-            toast('Saved to your applications');
-            paint();
-          } catch (err) { e.target.disabled = false; }
-        } }, svg('check'), 'Save as application'));
+        actions.append(h('button', { class: 'btn btn-primary', type: 'button', id: 'save-check', onclick: async e => { const bt = e.currentTarget; bt.disabled = true; try { await saveDraft(); } catch (err) { bt.disabled = false; } } }, svg('check'), 'Save as application'));
       }
       headBox.replaceChildren(h('a', { class: 'crumb', href: 'applications.html' }, svg('back'), 'Applications'),
         h('div', { class: 'page-head' },
@@ -949,13 +968,14 @@
       const reqCard = h('section', { class: 'card', 'aria-labelledby': 'req-title' },
         h('div', { class: 'card-head' }, h('h2', { id: 'req-title', text: 'What they ask for' }), h('span', { class: 'small muted', text: cnt.total + ' requirements' })),
         h('div', { class: 'summary-line' }, statusEl('proven'), h('b', { text: String(cnt.proven) }), statusEl('partly'), h('b', { text: String(cnt.partly) }), statusEl('missing'), h('b', { text: String(cnt.missing) }), proofBar(cnt)),
-        !db.projects.length ? h('div', { class: 'card-body', style: 'border-bottom:1px solid var(--line)' }, h('p', { class: 'small', text: 'You have no projects yet, so everything is missing. Add your class projects, jobs or courses, or try with Lucía’s examples.' }),
+        !db.projects.length ? h('div', { class: 'card-body', style: 'border-bottom:1px solid var(--line)' }, h('p', { class: 'small', text: 'You have not told us what you have done yet. Answer one quick question for each requirement, or try with Lucía’s examples.' }),
           h('div', { class: 'row-actions', style: 'margin-top:var(--s3)' }, h('button', { class: 'btn btn-secondary btn-s', type: 'button', id: 'load-examples', onclick: async () => {
             const add = C.EXAMPLE_PROJECTS.map(ex => Object.assign({}, ex, { id: cloud.newId(), skills: ex.skills.slice() }));
             await data.saveProjects(add);
             setReqs(current().reqs.map(r => Object.assign({}, r, { projectId: r.projectId || C.autoLink(r.skill, db.projects) })));
             track('examples_loaded'); toast('Example projects added');
           } }, 'Load example projects'), h('button', { class: 'btn btn-outline btn-s', type: 'button', onclick: () => openProject({ onSaved: () => setReqs(current().reqs.map(r => Object.assign({}, r, { projectId: r.projectId || C.autoLink(r.skill, db.projects) }))) }) }, svg('plus'), 'Add a project'))) : null,
+        (!check ? c.reqs.some(r => !r.projectId) : !c.reqs.some(r => r.projectId)) ? h('div', { class: 'g-invite' }, h('p', { text: 'Not sure what counts? We ask, you tap.' }), h('button', { class: 'btn btn-ink', type: 'button', id: 'open-guide', style: 'justify-self:start', onclick: openGuide }, svg('target'), 'Guide me')) : null,
         h('ul', { class: 'reqs', role: 'list' }, reqs.map((r, i) => reqRow(r, i, c.reqs))),
         h('form', { class: 'add-req', onsubmit: e => { e.preventDefault(); if (!addSel.value) return; setReqs(c.reqs.concat([{ skill: addSel.value, optional: false, projectId: C.autoLink(addSel.value, db.projects) }])); track('requirement_edited', { change: 'added' }); } },
           addSel, h('button', { class: 'btn btn-secondary', type: 'submit' }, 'Add')));
@@ -964,7 +984,7 @@
       view.replaceChildren(headBox, h('div', { class: 'check-grid' }, left, right));
     }
     paint();
-    if (!check && !editing) track('check_start');
+    if (!check && !editing) { track('check_start'); if (!db.projects.length) openGuide(); }
   }
 
 

@@ -311,7 +311,7 @@
         skill: missing.skill,
         title: TASKS[missing.skill] || 'Find one project that shows ' + label(missing.skill) + '.',
         why: (missingRows.length > 1
-          ? label(missing.skill) + (QUICK[missing.skill] ? ' is the quickest of your ' + missingRows.length + ' missing skills (' + QUICK[missing.skill].toLowerCase() + ').' : ' is the first of your ' + missingRows.length + ' missing skills.')
+          ? label(missing.skill) + (QUICK[missing.skill] ? ' is the quickest of the ' + missingRows.length + ' required skills you still need (' + QUICK[missing.skill].toLowerCase() + ').' : ' is the first of the ' + missingRows.length + ' required skills you still need.')
           : label(missing.skill) + ' is missing.') + ' Already did something that shows it? Add it with the button. If not, this task gives you a first proof.',
         time: QUICK[missing.skill] || 'One or two evenings',
         action: 'Add a project for it'
@@ -396,7 +396,7 @@
       });
       ranges.sort((x, y) => x.a - y.a);
       let at = 0;
-      ranges.forEach(r => { frag.append(line.slice(at, r.a)); const m = el('mark', optional[r.id] ? 'is-optional' : '', line.slice(r.a, r.b)); m.style.setProperty('--i', n++); frag.append(m); at = r.b; });
+      ranges.forEach(r => { frag.append(line.slice(at, r.a)); const m = el('mark', optional[r.id] ? 'is-optional' : '', line.slice(r.a, r.b)); m.dataset.skill = r.id; m.style.setProperty('--i', n++); frag.append(m); at = r.b; });
       frag.append(line.slice(at));
       return frag;
     };
